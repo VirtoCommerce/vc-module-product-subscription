@@ -9,7 +9,7 @@
     </VcLabel>
 
     <VcVariantPickerGroup
-      :model-value="model"
+      :model-value="selectedLabel"
       type="text"
       size="sm"
       :columns="2"
@@ -23,8 +23,7 @@
         :key="option.key"
         type="text"
         size="sm"
-        :value="option.key"
-        :label="option.label"
+        :value="option.label"
         is-available
         :test-id="`${testId}-${option.key}`"
       />
@@ -54,9 +53,14 @@ const { t } = useI18n();
 const options = computed(() =>
   props.intervals.map((x) => ({ key: intervalKey(x.unit, x.count), label: intervalShortLabel(t, x.unit, x.count) })),
 );
-function select(key: string | string[] | undefined): void {
-  if (typeof key === "string") {
-    model.value = key;
+// A text VcVariantPicker shows its value (it has no separate label), so each picker's value is the frequency's label,
+// unique within a plan, and the choice is mapped back to the interval key.
+const selectedLabel = computed(() => options.value.find((x) => x.key === model.value)?.label);
+
+function select(label: string | string[] | undefined): void {
+  const option = typeof label === "string" ? options.value.find((x) => x.label === label) : undefined;
+  if (option) {
+    model.value = option.key;
   }
 }
 </script>

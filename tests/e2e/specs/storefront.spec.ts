@@ -31,7 +31,14 @@ test("the product page offers Subscribe & Save with a frequency", async ({ page 
   await expect(subscribe).toBeVisible();
   await expect(page.getByTestId("purchase-option-once")).toBeVisible();
   await subscribe.click();
-  await expect(page.getByTestId("purchase-option-frequency")).toBeVisible();
+  const frequency = page.getByTestId("purchase-option-frequency");
+  await expect(frequency).toBeVisible();
+  // each frequency reads as words ("2 weeks"), never as the interval key ("WEEK:2")
+  const labels = await frequency.locator(".vc-variant-picker__text").allInnerTexts();
+  expect(labels.length).toBeGreaterThan(0);
+  for (const label of labels) {
+    expect(label.trim()).toMatch(/^\d+ \p{L}+$/u);
+  }
 });
 
 // The account page lists upcoming deliveries by month. Each delivery card has a settings menu (⚙); what it offers is
