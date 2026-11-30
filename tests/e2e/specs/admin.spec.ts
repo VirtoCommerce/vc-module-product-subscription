@@ -213,21 +213,29 @@ test("the customer emails are rendered: created, reminder with the price, paymen
   // the platform's notification journal; without an SMTP server the messages stay unsent, but each is rendered
   const response = await page.request.post("/api/notifications/journal", { data: { take: 200 } });
   expect(response.ok()).toBeTruthy();
-  const { results } = (await response.json()) as { results: { notificationType: string; subject?: string; body?: string; to?: string }[] };
+  type Message = { notificationType: string; subject?: string; body?: string; to?: string; isContentRedacted?: boolean };
+  const { results } = (await response.json()) as { results: Message[] };
   const byType = (type: string) => results.filter((x) => x.notificationType === type);
+  // Notifications 3.1022+ keeps the rendered content out of the journal (VCST-7087): the API returns only the marker
+  // "[REDACTED] content-ref:{id}", so the body is checked only where a Notifications version still returns it
+  const hasContent = (message: Message) => !message.isContentRedacted && !message.body?.startsWith("[REDACTED]");
 
   const reminder = byType("RenewalReminderEmailNotification")[0];
   expect(reminder, "a renewal reminder").toBeTruthy();
   expect(reminder.subject).toMatch(/next delivery/i);
-  // the reminder carries the maximum price of the delivery (US auto-renewal rules)
-  // a money amount: the store currency's symbol ($220.50) or, without one, the code (220.50 USD)
-  expect(reminder.body).toMatch(/[$€£]\d[\d,]*\.\d{2}|\d+\.\d{2} [A-Z]{3}/);
-  expect(reminder.body).toContain("charge more than this without asking you");
   expect(reminder.to).toContain("@");
+  if (hasContent(reminder)) {
+    // the reminder carries the maximum price of the delivery (US auto-renewal rules)
+    // a money amount: the store currency's symbol ($220.50) or, without one, the code (220.50 USD)
+    expect(reminder.body).toMatch(/[$€£]\d[\d,]*\.\d{2}|\d+\.\d{2} [A-Z]{3}/);
+    expect(reminder.body).toContain("charge more than this without asking you");
+  } else {
+    expect(reminder.body, "the content reference of the reminder").toMatch(/content-ref:/);
+  }
 
-  const rendered = (type: string, message: { subject?: string; body?: string }) => {
+  const rendered = (type: string, message: Message) => {
     expect(message.subject?.trim(), `${type} subject`).toBeTruthy();
-    expect(message.body?.length ?? 0, `${type} body`).toBeGreaterThan(100);
+    if (hasContent(message)) expect(message.body?.length ?? 0, `${type} body`).toBeGreaterThan(100);
   };
   for (const type of ["SubscriptionCreatedEmailNotification", "RenewalPaymentActionRequiredEmailNotification"]) {
     const message = byType(type)[0];

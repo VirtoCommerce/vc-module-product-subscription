@@ -283,6 +283,10 @@ const B2C_VARIATIONS_PATH =
 // the B2C option that selects a variation with a price and a plan, and one that selects a variation without a price
 const B2C_OPTION_WITH_PLAN = process.env.E2E_B2C_OPTION_WITH_PLAN ?? "3x8 (24)";
 const B2C_OPTION_WITHOUT_PRICE = process.env.E2E_B2C_OPTION_WITHOUT_PRICE ?? "2x8 (16)";
+/** A B2C variant option: the picker's options are radios (a button before the picker became a radio group). */
+function variantOption(page: Page, name: string) {
+  return page.getByRole("radio", { name, exact: true });
+}
 const ROW_SUBSCRIBE = '[data-test-id^="purchase-option-subscribe-"]';
 const ROW_FREQUENCY = '[data-test-id^="purchase-option-frequency-"]';
 const CART_LINE_SUBSCRIPTION = '[data-test-id^="cart-line-subscription-change-"]';
@@ -296,9 +300,20 @@ async function openB2bVariations(page: Page) {
  * Takes the first variation row out of the cart: a line already in the cart brings its subscription with it (the row
  * shows the box ticked), and the scenarios start from a row that isn't bought yet.
  */
+/**
+ * The first variation row: the storefront draws its quantity stepper, the plugin adds the Subscribe & Save box in the
+ * row's slot, so the row is the nearest element around the plugin's part that also holds the stepper.
+ */
+function firstVariationRow(page: Page) {
+  return page
+    .locator(".purchase-options--compact")
+    .first()
+    .locator("xpath=ancestor::*[.//*[@data-test-id='quantity-stepper']][1]");
+}
+
 async function clearFirstVariationRow(page: Page) {
   await openB2bVariations(page);
-  const stepper = page.locator(".purchase-options--compact").first().getByTestId("quantity-stepper");
+  const stepper = firstVariationRow(page).getByTestId("quantity-stepper");
   for (let i = 0; i < 6; i++) {
     const value = await stepper.locator("input").inputValue();
     if (EMPTY.test(value)) return;
@@ -320,8 +335,8 @@ async function subscribeRow(row: ReturnType<Page["locator"]>) {
 test("each variation row offers Subscribe & Save, in the list and in the table", async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   await clearFirstVariationRow(page);
-  const row = page.locator(".purchase-options--compact").first();
-  // one checkbox under the row's own add-to-cart; the frequency only once it is ticked
+  const row = firstVariationRow(page);
+  // one checkbox beside the row's own add-to-cart; the frequency only once it is ticked
   await expect(row.getByTestId("quantity-stepper")).toBeVisible();
   await expect(row.locator(ROW_SUBSCRIBE)).not.toBeChecked();
   await expect(row.locator(ROW_FREQUENCY)).toHaveCount(0);
@@ -338,7 +353,7 @@ test("each variation row offers Subscribe & Save, in the list and in the table",
 test("a variation added with Subscribe & Save is subscribed in the cart", async ({ page }) => {
   test.setTimeout(240_000);
   await clearFirstVariationRow(page);
-  const row = page.locator(".purchase-options--compact").first();
+  const row = firstVariationRow(page);
   const stepper = row.getByTestId("quantity-stepper");
   // the variation's own cart line, by its name: other lines may be subscribed too, and the subscription part of a line
   // renders after the line itself, so counting subscribed lines races the page
@@ -369,16 +384,16 @@ test("the selected B2C variation offers the same purchase options as a simple pr
   // until a variation is selected there is nothing to buy
   await expect(page.getByTestId("purchase-option-subscribe")).toHaveCount(0);
 
-  await page.getByRole("button", { name: B2C_OPTION_WITH_PLAN, exact: true }).click();
+  await variantOption(page, B2C_OPTION_WITH_PLAN).click();
   await expect(page.getByTestId("purchase-option-once")).toBeVisible();
   await page.getByTestId("purchase-option-subscribe").click();
   await expect(page.getByTestId("purchase-option-frequency")).toBeVisible();
 
   // a variation without a price can't be bought: no purchase options
-  await page.getByRole("button", { name: B2C_OPTION_WITHOUT_PRICE, exact: true }).click();
+  await variantOption(page, B2C_OPTION_WITHOUT_PRICE).click();
   await expect(page.getByTestId("purchase-option-subscribe")).toHaveCount(0);
 
   // back to the first one: it starts again from one-time (nothing of it is in the cart)
-  await page.getByRole("button", { name: B2C_OPTION_WITH_PLAN, exact: true }).click();
+  await variantOption(page, B2C_OPTION_WITH_PLAN).click();
   await expect(page.getByTestId("purchase-option-frequency")).toHaveCount(0);
 });
