@@ -10,7 +10,7 @@
 
     <VcVariantPickerGroup
       :model-value="model"
-      type="text"
+      type="card"
       size="sm"
       :columns="2"
       :name="name"
@@ -21,13 +21,14 @@
       <VcVariantPicker
         v-for="option in options"
         :key="option.key"
-        type="text"
+        type="card"
         size="sm"
         :value="option.key"
-        :label="option.label"
         is-available
         :test-id="`${testId}-${option.key}`"
-      />
+      >
+        <span class="subscription-frequency-picker__label">{{ option.label }}</span>
+      </VcVariantPicker>
     </VcVariantPickerGroup>
   </div>
 </template>
@@ -68,6 +69,11 @@ function select(key: string | string[] | undefined): void {
   // The picker has no disabled state; while a change is saved the whole choice is inert.
   &--disabled {
     @apply opacity-60;
+  }
+
+  // Keeps the look of the former text tile: a card's content is start-aligned and inherits the black weight.
+  &__label {
+    @apply block text-center font-bold;
   }
 }
 </style>
