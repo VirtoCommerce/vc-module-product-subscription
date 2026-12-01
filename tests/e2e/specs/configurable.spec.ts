@@ -113,7 +113,8 @@ test("a configured line is subscribed in the cart and the checkout shows its com
     await pickOption(page, 0);
     await page.getByTestId("purchase-option-subscribe").click();
     await expectSignedIn(page);
-    await page.locator(".purchase-options").getByRole("button", { name: /add to cart/i }).click();
+    // the storefront's own add-to-cart, beside the plugin's purchase options
+    await page.locator(".product-price__actions").getByRole("button", { name: /add to cart/i }).click();
     // the choice is applied once the server has saved the line
     await expect(page.locator(".purchase-options__status")).toContainText("In your cart as a subscription", { timeout: 60_000 });
 
