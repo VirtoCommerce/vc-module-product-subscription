@@ -34,7 +34,7 @@ test("the product page offers Subscribe & Save with a frequency", async ({ page 
   const frequency = page.getByTestId("purchase-option-frequency");
   await expect(frequency).toBeVisible();
   // each frequency reads as words ("2 weeks"), never as the interval key ("WEEK:2")
-  const labels = await frequency.locator(".vc-variant-picker__text").allInnerTexts();
+  const labels = await frequency.getByRole("radio").allInnerTexts();
   expect(labels.length).toBeGreaterThan(0);
   for (const label of labels) {
     expect(label.trim()).toMatch(/^\d+ \p{L}+$/u);

@@ -9,8 +9,8 @@
     </VcLabel>
 
     <VcVariantPickerGroup
-      :model-value="selectedLabel"
-      type="text"
+      :model-value="model"
+      type="card"
       size="sm"
       :columns="2"
       :name="name"
@@ -21,12 +21,14 @@
       <VcVariantPicker
         v-for="option in options"
         :key="option.key"
-        type="text"
+        type="card"
         size="sm"
-        :value="option.label"
+        :value="option.key"
         is-available
         :test-id="`${testId}-${option.key}`"
-      />
+      >
+        <span class="subscription-frequency-picker__label">{{ option.label }}</span>
+      </VcVariantPicker>
     </VcVariantPickerGroup>
   </div>
 </template>
@@ -53,14 +55,9 @@ const { t } = useI18n();
 const options = computed(() =>
   props.intervals.map((x) => ({ key: intervalKey(x.unit, x.count), label: intervalShortLabel(t, x.unit, x.count) })),
 );
-// A text VcVariantPicker shows its value (it has no separate label), so each picker's value is the frequency's label,
-// unique within a plan, and the choice is mapped back to the interval key.
-const selectedLabel = computed(() => options.value.find((x) => x.key === model.value)?.label);
-
-function select(label: string | string[] | undefined): void {
-  const option = typeof label === "string" ? options.value.find((x) => x.label === label) : undefined;
-  if (option) {
-    model.value = option.key;
+function select(key: string | string[] | undefined): void {
+  if (typeof key === "string") {
+    model.value = key;
   }
 }
 </script>
@@ -72,6 +69,11 @@ function select(label: string | string[] | undefined): void {
   // The picker has no disabled state; while a change is saved the whole choice is inert.
   &--disabled {
     @apply opacity-60;
+  }
+
+  // Keeps the look of the former text tile: a card's content is start-aligned and inherits the black weight.
+  &__label {
+    @apply block text-center font-bold;
   }
 }
 </style>
