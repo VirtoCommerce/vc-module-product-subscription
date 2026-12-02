@@ -90,7 +90,8 @@ public partial class NotificationTemplatesTests
             output.Should().Contain(@"<a href=""https://shop.example.com/account/subscriptions?subscription=s1"" style=""color:#1f2933"">SUB-000209</a>");
             if (match.Groups["type"].Value == nameof(SubscriptionCancelledEmailNotification))
             {
-                output.Should().Contain(@"<a href=""https://shop.example.com/product/p1""");
+                // Subscribe again is a button (the store's accent colour) to the product page.
+                output.Should().Contain(@"<a href=""https://shop.example.com/product/p1"" style=""display:inline-block;margin-top:8px;background:#1f2933;color:#ffffff");
             }
         }
     }
