@@ -1,1 +1,1 @@
-Your delivery of {{ delivery_date_text }} is skipped
+{% if lines.size == 1 %}Your delivery of {{ lines[0].product_name }} on {{ delivery_date_text }} is skipped{% else %}Your delivery of {{ delivery_date_text }} is skipped{% endif %}

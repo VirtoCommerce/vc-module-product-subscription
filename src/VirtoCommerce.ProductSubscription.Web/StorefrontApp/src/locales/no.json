@@ -257,6 +257,7 @@
       "upcoming_hint": "Du kan endre eller hoppe over denne leveringen til vi sender påminnelsen noen dager før.",
       "cutoff_passed": "Klargjøres — endringer gjelder neste levering.",
       "needs_action": "Sendes så snart dette er løst.",
+      "respond_by": "Svar innen {date}, ellers blir denne leveringen ikke sendt.",
       "ordered_hint": "Bestilt — den er på vei.",
       "estimated_total": "Estimert totalbeløp",
       "total": "Totalt",

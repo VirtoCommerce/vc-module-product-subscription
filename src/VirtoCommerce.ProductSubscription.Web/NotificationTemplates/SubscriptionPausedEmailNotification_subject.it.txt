@@ -1,1 +1,1 @@
-Il tuo abbonamento è sospeso
+{% if lines.size == 1 %}Il tuo abbonamento a {{ lines[0].product_name }} è sospeso{% else %}I tuoi abbonamenti sono sospesi{% endif %}

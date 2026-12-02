@@ -1,1 +1,1 @@
-Your subscription is cancelled
+{% if lines.size > 1 %}Your subscriptions are cancelled{% else %}Your subscription is cancelled{% endif %}

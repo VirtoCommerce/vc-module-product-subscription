@@ -1,1 +1,1 @@
-您的订阅已暂停
+{% if lines.size == 1 %}您的 {{ lines[0].product_name }} 订阅已暂停{% else %}您的多个订阅已暂停{% endif %}

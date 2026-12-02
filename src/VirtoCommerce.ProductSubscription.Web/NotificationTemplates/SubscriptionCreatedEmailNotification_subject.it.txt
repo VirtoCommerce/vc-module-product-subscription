@@ -1,1 +1,1 @@
-Il tuo abbonamento è attivo
+Il tuo abbonamento su {{ store_name }} è attivo

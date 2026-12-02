@@ -1,1 +1,1 @@
-Ihr Abonnement wurde gekündigt
+{% if lines.size > 1 %}Ihre Abonnements wurden gekündigt{% else %}Ihr Abonnement wurde gekündigt{% endif %}

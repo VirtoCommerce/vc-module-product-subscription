@@ -22,6 +22,9 @@ public class SubscriptionEmailLine
     /// <summary>The line total of a delivery; empty in emails about subscriptions rather than a delivery.</summary>
     public string TotalText { get; set; }
 
+    /// <summary>The price of one delivery at sign-up (unit price after the subscription discount × quantity); empty when unknown.</summary>
+    public string PriceText { get; set; }
+
     /// <summary>The next delivery date of the subscription.</summary>
     public string NextDateText { get; set; }
 

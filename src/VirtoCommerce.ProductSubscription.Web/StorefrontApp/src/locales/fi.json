@@ -257,6 +257,7 @@
       "upcoming_hint": "Voit muuttaa tai ohittaa tämän toimituksen, kunnes lähetämme muistutuksen muutamaa päivää ennen.",
       "cutoff_passed": "Valmisteilla — muutokset koskevat seuraavaa toimitusta.",
       "needs_action": "Lähetetään heti, kun asia on ratkaistu.",
+      "respond_by": "Vastaa {date} mennessä, muuten tätä toimitusta ei lähetetä.",
       "ordered_hint": "Tilattu — matkalla.",
       "estimated_total": "Arvioitu summa",
       "total": "Yhteensä",

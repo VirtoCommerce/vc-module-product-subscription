@@ -1,1 +1,1 @@
-Доставка на {{ delivery_date_text }} пропущена
+{% if lines.size == 1 %}Доставка «{{ lines[0].product_name }}» на {{ delivery_date_text }} пропущена{% else %}Доставка на {{ delivery_date_text }} пропущена{% endif %}

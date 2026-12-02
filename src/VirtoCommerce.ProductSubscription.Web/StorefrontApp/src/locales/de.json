@@ -257,6 +257,7 @@
       "upcoming_hint": "Sie können diese Lieferung ändern oder überspringen, bis wir einige Tage vorher die Erinnerung senden.",
       "cutoff_passed": "Wird vorbereitet – Änderungen gelten für die nächste Lieferung.",
       "needs_action": "Wird versandt, sobald dies geklärt ist.",
+      "respond_by": "Bitte antworten Sie bis {date}, sonst wird diese Lieferung nicht versandt.",
       "ordered_hint": "Bestellt – ist unterwegs.",
       "estimated_total": "Voraussichtliche Summe",
       "total": "Gesamt",

@@ -257,6 +257,7 @@
       "upcoming_hint": "Vous pouvez modifier ou sauter cette livraison jusqu’à l’envoi du rappel, quelques jours avant.",
       "cutoff_passed": "En préparation — les modifications s’appliquent à la prochaine livraison.",
       "needs_action": "Expédiée dès que ce point est réglé.",
+      "respond_by": "Merci de répondre avant le {date}, sinon cette livraison ne sera pas expédiée.",
       "ordered_hint": "Commandée — elle est en route.",
       "estimated_total": "Total estimé",
       "total": "Total",

@@ -1,1 +1,1 @@
-Ihr Abonnement ist eingerichtet
+Ihr Abonnement bei {{ store_name }} ist eingerichtet

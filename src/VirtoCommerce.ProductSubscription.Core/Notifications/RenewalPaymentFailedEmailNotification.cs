@@ -4,4 +4,7 @@ namespace VirtoCommerce.ProductSubscription.Core.Notifications;
 public class RenewalPaymentFailedEmailNotification() : SubscriptionEmailNotificationBase(nameof(RenewalPaymentFailedEmailNotification))
 {
     public bool WillRetry { get; set; }
+
+    /// <summary>When the next automatic attempt is due, in the store's time zone; empty when none is scheduled.</summary>
+    public string NextAttemptText { get; set; }
 }

@@ -1,1 +1,1 @@
-Twoja subskrypcja została anulowana
+{% if lines.size > 1 %}Twoje subskrypcje zostały anulowane{% else %}Twoja subskrypcja została anulowana{% endif %}

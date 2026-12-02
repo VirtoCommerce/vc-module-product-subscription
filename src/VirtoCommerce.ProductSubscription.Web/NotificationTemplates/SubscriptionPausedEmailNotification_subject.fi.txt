@@ -1,1 +1,1 @@
-Kestotilauksesi on keskeytetty
+{% if lines.size == 1 %}Tuotteen {{ lines[0].product_name }} kestotilauksesi on keskeytetty{% else %}Kestotilauksesi on keskeytetty{% endif %}

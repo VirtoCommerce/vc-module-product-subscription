@@ -1,1 +1,1 @@
-定期購入を一時停止しました
+{% if lines.size == 1 %}{{ lines[0].product_name }}の定期購入を一時停止しました{% else %}複数の定期購入を一時停止しました{% endif %}

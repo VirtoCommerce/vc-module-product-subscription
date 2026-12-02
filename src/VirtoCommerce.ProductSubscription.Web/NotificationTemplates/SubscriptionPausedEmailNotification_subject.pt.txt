@@ -1,1 +1,1 @@
-Sua assinatura está pausada
+{% if lines.size == 1 %}A sua subscrição de {{ lines[0].product_name }} está em pausa{% else %}As suas subscrições estão em pausa{% endif %}

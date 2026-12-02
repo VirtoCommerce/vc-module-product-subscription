@@ -79,7 +79,15 @@ public static class SubscriptionEmailTexts
             ["month"] = ["Co {0} miesięcy", "Co miesiąc", "Co {0} miesiące", "Co {0} miesięcy"],
             ["year"] = ["Co {0} lat", "Co rok", "Co {0} lata", "Co {0} lat"],
         },
+        // "pt" is European Portuguese (pt-PT); Brazilian stores use "pt-BR".
         ["pt"] = new Dictionary<string, string[]>
+        {
+            ["day"] = ["Todos os dias", "De {0} em {0} dias"],
+            ["week"] = ["Todas as semanas", "De {0} em {0} semanas"],
+            ["month"] = ["Todos os meses", "De {0} em {0} meses"],
+            ["year"] = ["Todos os anos", "De {0} em {0} anos"],
+        },
+        ["pt-BR"] = new Dictionary<string, string[]>
         {
             ["day"] = ["Todo dia", "A cada {0} dias"],
             ["week"] = ["Toda semana", "A cada {0} semanas"],
@@ -120,7 +128,8 @@ public static class SubscriptionEmailTexts
         ["ja"] = ("{0}%オフ", "{0}お得"),
         ["no"] = ("Spar {0} %", "Spar {0}"),
         ["pl"] = ("Oszczędzasz {0}%", "Oszczędzasz {0}"),
-        ["pt"] = ("Economize {0}%", "Economize {0}"),
+        ["pt"] = ("Poupe {0}%", "Poupe {0}"),
+        ["pt-BR"] = ("Economize {0}%", "Economize {0}"),
         ["ru"] = ("Скидка {0}%", "Скидка {0}"),
         ["sv"] = ("Spara {0} %", "Spara {0}"),
         ["zh"] = ("节省 {0}%", "节省 {0}"),
@@ -141,7 +150,8 @@ public static class SubscriptionEmailTexts
         ["ja"] = new("{0}で定期購入をご利用いただいているため、このメールをお送りしています。", "", "定期購入ページ", "で定期購入を管理できます。"),
         ["no"] = new("Du får denne e-posten fordi du har et abonnement hos {0}.", " Administrer abonnementene dine på ", "abonnementssiden", "."),
         ["pl"] = new("Otrzymujesz tę wiadomość, ponieważ masz subskrypcję w sklepie {0}.", " Zarządzaj subskrypcjami na ", "stronie subskrypcji", "."),
-        ["pt"] = new("Você recebe este e-mail porque tem uma assinatura na loja {0}.", " Gerencie suas assinaturas na ", "página de assinaturas", "."),
+        ["pt"] = new("Recebe este e-mail porque tem uma subscrição na loja {0}.", " Faça a gestão das suas subscrições na ", "página de subscrições", "."),
+        ["pt-BR"] = new("Você recebe este e-mail porque tem uma assinatura na loja {0}.", " Gerencie suas assinaturas na ", "página de assinaturas", "."),
         ["ru"] = new("Вы получили это письмо, потому что у вас есть подписка в магазине {0}.", " Управлять подписками можно на ", "странице подписок", "."),
         ["sv"] = new("Du får det här mejlet eftersom du har en prenumeration hos {0}.", " Hantera dina prenumerationer på ", "prenumerationssidan", "."),
         ["zh"] = new("您收到此邮件是因为您在 {0} 有订阅。", "您可以在", "订阅页面", "管理订阅。"),
@@ -162,7 +172,14 @@ public static class SubscriptionEmailTexts
             return DefaultLanguage;
         }
 
-        var language = languageCode.Split(['-', '_'])[0].ToLowerInvariant();
+        var parts = languageCode.Split(['-', '_']);
+        var language = parts[0].ToLowerInvariant();
+        // Brazilian Portuguese has its own texts; any other Portuguese culture uses the European ones ("pt").
+        if (language == "pt" && parts.Length > 1 && parts[1].Equals("BR", StringComparison.OrdinalIgnoreCase))
+        {
+            return "pt-BR";
+        }
+
         // Norwegian Bokmål stores use "nb-NO"; its texts are filed under "no".
         if (language is "nb" or "nn")
         {

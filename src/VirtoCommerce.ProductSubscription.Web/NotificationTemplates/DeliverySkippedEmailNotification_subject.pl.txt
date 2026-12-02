@@ -1,1 +1,1 @@
-Dostawa zaplanowana na {{ delivery_date_text }} została pominięta
+{% if lines.size == 1 %}Dostawa produktu {{ lines[0].product_name }} zaplanowana na {{ delivery_date_text }} została pominięta{% else %}Dostawa zaplanowana na {{ delivery_date_text }} została pominięta{% endif %}

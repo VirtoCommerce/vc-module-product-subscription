@@ -136,7 +136,7 @@ public class ProductSubscriptionController(
     [HttpPost("subscriptions/{id}/cancel")]
     [Authorize(Permissions.Update)]
     public Task<ActionResult<Subscription>> CancelSubscription([FromRoute] string id, [FromQuery] string reason)
-        => Execute(() => subscriptionManager.CancelAsync(id, reason));
+        => Execute(() => subscriptionManager.CancelAsync(id, reason, byStore: true));
 
     [HttpPost("subscriptions/{id}/order-now")]
     [Authorize(Permissions.ProcessRenewals)]

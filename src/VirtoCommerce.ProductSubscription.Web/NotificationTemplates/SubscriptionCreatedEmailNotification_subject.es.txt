@@ -1,1 +1,1 @@
-Tu suscripción está activa
+Tu suscripción en {{ store_name }} está activa

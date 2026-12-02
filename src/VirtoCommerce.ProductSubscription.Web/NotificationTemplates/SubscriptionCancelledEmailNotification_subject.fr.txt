@@ -1,1 +1,1 @@
-Votre abonnement est annulé
+{% if lines.size > 1 %}Vos abonnements sont annulés{% else %}Votre abonnement est annulé{% endif %}

@@ -162,14 +162,17 @@ import type { PreparedLineItemType } from "@vc-frontend/core";
 import {
   acceptSubscriptionRenewal,
   cancelProductSubscription,
+  cancelProductSubscriptions,
   changeProductSubscription,
   getProductSubscriptions,
   getSubscriptionRenewals,
   orderProductSubscriptionNow,
   pauseProductSubscription,
+  pauseProductSubscriptions,
   resumeProductSubscription,
   retrySubscriptionRenewalPayment,
   skipProductSubscription,
+  skipProductSubscriptions,
   skipSubscriptionRenewal,
 } from "../api/graphql";
 import PurchaseOptionsModal from "../components/purchase-options-modal.vue";
@@ -633,11 +636,21 @@ function confirmSkip(renewal: RenewalFieldsFragment): void {
     products: many ? products : [],
     text: after,
     // An upcoming delivery has no renewal yet: each subscription skips its own next delivery, the one shown here.
+    // Several products go in one call, so the customer gets one email for the whole delivery.
     steps: isUpcoming(renewal)
-      ? targets.map((x) => ({
-          product: x.productName,
-          run: () => skipProductSubscription({ subscriptionId: x.id, expectedNextOrderDate: x.nextOrderDate }),
-        }))
+      ? many
+        ? [
+            {
+              run: () =>
+                skipProductSubscriptions({
+                  items: targets.map((x) => ({ subscriptionId: x.id, expectedNextOrderDate: x.nextOrderDate })),
+                }),
+            },
+          ]
+        : targets.map((x) => ({
+            product: x.productName,
+            run: () => skipProductSubscription({ subscriptionId: x.id, expectedNextOrderDate: x.nextOrderDate }),
+          }))
       : [{ run: () => skipSubscriptionRenewal({ renewalId: renewal.id }) }],
     done: () => notifySuccess(t("product_subscriptions.deliveries.skipped")),
   });
@@ -649,17 +662,17 @@ function confirmSkip(renewal: RenewalFieldsFragment): void {
  */
 function confirmPause(targets: SubscriptionType[]): void {
   const many = targets.length > 1;
-  confirmChange({
+  confirmChange<unknown>({
     title: t("product_subscriptions.deliveries.pause_title"),
     lead: many
       ? t("product_subscriptions.deliveries.pause_lead_many")
       : t("product_subscriptions.deliveries.pause_text", { product: targets[0]?.productName ?? "" }),
     products: many ? targets.map((x) => x.productName ?? "") : [],
     text: many ? t("product_subscriptions.deliveries.pause_after_many") : undefined,
-    steps: targets.map((x) => ({
-      product: x.productName,
-      run: () => pauseProductSubscription({ subscriptionId: x.id }),
-    })),
+    // Several products go in one call, so the customer gets one email listing them.
+    steps: many
+      ? [{ run: () => pauseProductSubscriptions({ subscriptionIds: targets.map((x) => x.id) }) }]
+      : targets.map((x) => ({ product: x.productName, run: () => pauseProductSubscription({ subscriptionId: x.id }) })),
     done: () => notifySuccess(t("product_subscriptions.deliveries.paused_done")),
   });
 }
@@ -667,17 +680,19 @@ function confirmPause(targets: SubscriptionType[]): void {
 /** Cancels subscriptions after a confirmation: all of a delivery's or one product's, as `confirmPause`. */
 function confirmCancel(targets: SubscriptionType[]): void {
   const many = targets.length > 1;
-  confirmChange({
+  confirmChange<unknown>({
     title: t("product_subscriptions.deliveries.cancel_title"),
     lead: many
       ? t("product_subscriptions.deliveries.cancel_lead_many")
       : t("product_subscriptions.deliveries.cancel_text", { product: targets[0]?.productName ?? "" }),
     products: many ? targets.map((x) => x.productName ?? "") : [],
     text: many ? t("product_subscriptions.deliveries.cancel_after_many") : undefined,
-    steps: targets.map((x) => ({
-      product: x.productName,
-      run: () => cancelProductSubscription({ subscriptionId: x.id }),
-    })),
+    steps: many
+      ? [{ run: () => cancelProductSubscriptions({ subscriptionIds: targets.map((x) => x.id) }) }]
+      : targets.map((x) => ({
+          product: x.productName,
+          run: () => cancelProductSubscription({ subscriptionId: x.id }),
+        })),
     done: () => notifySuccess(t("product_subscriptions.deliveries.cancelled_done")),
   });
 }

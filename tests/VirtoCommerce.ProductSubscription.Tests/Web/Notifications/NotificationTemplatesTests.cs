@@ -179,6 +179,74 @@ public partial class NotificationTemplatesTests
         }
     }
 
+    public static TheoryData<string, bool, int> EveryTemplateWithStoreSettingsAndLineCounts()
+    {
+        var data = new TheoryData<string, bool, int>();
+        foreach (var file in Directory.GetFiles(TemplatesPath).Select(Path.GetFileName))
+        {
+            foreach (var allowed in new[] { true, false })
+            {
+                foreach (var lines in new[] { 1, 2 })
+                {
+                    data.Add(file, allowed, lines);
+                }
+            }
+        }
+        return data;
+    }
+
+    /// <summary>
+    /// Every template renders whatever the store allows (skip, pause, card change) and with one or several products:
+    /// the plural and store-setting branches use only fields the model has.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(EveryTemplateWithStoreSettingsAndLineCounts))]
+    public async Task Template_renders_for_every_store_setting_and_product_count(string fileName, bool allowed, int lineCount)
+    {
+        var match = FileName().Match(fileName);
+        var model = CreateModel(typeof(SubscriptionEmailNotificationBase).Assembly.GetType(
+            $"{typeof(SubscriptionEmailNotificationBase).Namespace}.{match.Groups["type"].Value}"));
+        model.CanSkip = allowed;
+        model.CanPause = allowed;
+        model.CanChangeCard = allowed;
+        while (model.Lines.Count < lineCount)
+        {
+            model.Lines.Add(model.Lines[0]);
+        }
+        switch (model)
+        {
+            case SubscriptionCancelledEmailNotification cancelled:
+                cancelled.IsCancelledByStore = allowed;
+                break;
+            case RenewalPaymentFailedEmailNotification failed:
+                failed.WillRetry = allowed;
+                failed.NextAttemptText = allowed ? "December 10, 2026" : string.Empty;
+                break;
+        }
+
+        var context = new LiquidTemplateContext
+        {
+            StrictVariables = true,
+            TemplateLoaderLexerOptions = new LexerOptions { Lang = ScriptLang.Liquid, Mode = ScriptMode.Default },
+        };
+        var scriptObject = new ScriptObject();
+        scriptObject.Import(model);
+        context.PushGlobal(scriptObject);
+
+        var output = await Template.ParseLiquid(await ReadWithLayoutAsync(fileName)).RenderAsync(context);
+
+        output.Should().NotContain("{{").And.NotContain("{%");
+        if (match.Groups["type"].Value == nameof(RenewalPaymentFailedEmailNotification) && match.Groups["part"].Value == "body")
+        {
+            // The card-change button only when the store allows it; otherwise the store is named instead.
+            (output.Contains("account/subscriptions?subscription=s1\" style=\"display:inline-block", StringComparison.Ordinal)).Should().Be(allowed);
+        }
+        if (match.Groups["type"].Value == nameof(SubscriptionCreatedEmailNotification) && match.Groups["part"].Value == "subject")
+        {
+            output.Should().Contain("Shop");
+        }
+    }
+
     /// <summary>
     /// A body as the platform renders it: the template, then the layout (the renderer appends an include of the
     /// template's layout, which prints the captured <c>content</c> between the header and the footer).

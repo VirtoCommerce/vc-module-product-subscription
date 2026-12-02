@@ -1,1 +1,1 @@
-Abonnementet ditt er satt på pause
+{% if lines.size == 1 %}Abonnementet ditt på {{ lines[0].product_name }} er satt på pause{% else %}Abonnementene dine er satt på pause{% endif %}

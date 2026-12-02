@@ -1,1 +1,1 @@
-Your subscription is paused
+{% if lines.size == 1 %}Your subscription to {{ lines[0].product_name }} is paused{% else %}Your subscriptions are paused{% endif %}

@@ -168,7 +168,7 @@ Each operation acts on the signed-in customer's own subscriptions, renewals, car
 | Kind | Operations |
 |------|------------|
 | Queries | `productSubscriptions`, `productSubscription`, `subscriptionRenewals`, `subscriptionRenewal`, `savedPaymentMethods`, `subscriptionTerms`, `subscriptionOffers`, `cartSubscriptionItems` |
-| Mutations | `setCartItemSubscription`, `removeCartItemSubscription`, `acceptSubscriptionTerms`, `skipProductSubscription`, `pauseProductSubscription`, `resumeProductSubscription`, `cancelProductSubscription`, `changeProductSubscription`, `orderProductSubscriptionNow`, `acceptSubscriptionRenewal`, `skipSubscriptionRenewal`, `retrySubscriptionRenewalPayment`, `addSavedPaymentMethod`, `removeSavedPaymentMethod`, `setDefaultSavedPaymentMethod` |
+| Mutations | `setCartItemSubscription`, `removeCartItemSubscription`, `acceptSubscriptionTerms`, `skipProductSubscription`, `pauseProductSubscription`, `resumeProductSubscription`, `cancelProductSubscription`, `skipProductSubscriptions`, `pauseProductSubscriptions`, `cancelProductSubscriptions` (several subscriptions of one delivery, one email), `changeProductSubscription`, `orderProductSubscriptionNow`, `acceptSubscriptionRenewal`, `skipSubscriptionRenewal`, `retrySubscriptionRenewalPayment`, `addSavedPaymentMethod`, `removeSavedPaymentMethod`, `setDefaultSavedPaymentMethod` |
 | Fields on existing types | `Product.subscriptionOffer(storeId)`, `LineItemType.subscription` |
 
 ### Back Office

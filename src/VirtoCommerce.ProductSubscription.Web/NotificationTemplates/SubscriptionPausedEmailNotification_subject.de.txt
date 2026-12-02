@@ -1,1 +1,1 @@
-Ihr Abonnement ist pausiert
+{% if lines.size == 1 %}Ihr Abonnement für {{ lines[0].product_name }} ist pausiert{% else %}Ihre Abonnements sind pausiert{% endif %}
