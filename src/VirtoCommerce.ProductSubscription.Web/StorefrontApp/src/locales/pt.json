@@ -1,13 +1,13 @@
 {
   "product_subscriptions": {
     "navigation": {
-      "subscriptions": "Assinaturas"
+      "subscriptions": "Subscrições"
     },
     "intervals": {
-      "day": "Todo dia | A cada {count} dias",
-      "week": "Toda semana | A cada {count} semanas",
-      "month": "Todo mês | A cada {count} meses",
-      "year": "Todo ano | A cada {count} anos"
+      "day": "Todos os dias | A cada {count} dias",
+      "week": "Todas as semanas | A cada {count} semanas",
+      "month": "Todos os meses | A cada {count} meses",
+      "year": "Todos os anos | A cada {count} anos"
     },
     "intervals_short": {
       "day": "1 dia | {count} dias",
@@ -16,10 +16,10 @@
       "year": "1 ano | {count} anos"
     },
     "statuses": {
-      "PendingActivation": "Iniciando",
+      "PendingActivation": "A iniciar",
       "Active": "Ativa",
       "Paused": "Pausada",
-      "PastDue": "Pagamento pendente",
+      "PastDue": "Pagamento em atraso",
       "Cancelled": "Cancelada",
       "Scheduled": "Agendada",
       "Notified": "Próxima",
@@ -30,7 +30,7 @@
       "Authorized": "Confirmada",
       "Completed": "Entregue",
       "Failed": "Falha no pagamento",
-      "Skipped": "Pulada"
+      "Skipped": "Saltada"
     },
     "card_status": {
       "Active": "Ativo",
@@ -40,146 +40,146 @@
     },
     "common": {
       "retry": "Tentar novamente",
-      "subscription_number": "Assinatura {number}"
+      "subscription_number": "Subscrição {number}"
     },
     "errors": {
-      "generic": "Algo deu errado. Tente novamente.",
+      "generic": "Ocorreu um erro. Tente novamente.",
       "action_disabled": "Esta loja não permite isto. Contacte a loja.",
       "reasons": {
-        "PRODUCT_IN_CART_MORE_THAN_ONCE": "Este produto está no seu carrinho mais de uma vez. Assine cada uma das linhas dele, ou remova as outras, para assinar esta.",
-        "NO_OWN_PRICE": "Este produto não tem preço próprio. Escolha uma das variantes para assinar."
+        "PRODUCT_IN_CART_MORE_THAN_ONCE": "Este produto está no seu carrinho mais do que uma vez. Subscreva cada uma das suas linhas, ou remova as outras, para subscrever esta.",
+        "NO_OWN_PRICE": "Este produto não tem preço próprio. Escolha uma das variantes para subscrever."
       }
     },
     "purchase_options": {
       "title": "Opções de compra",
       "one_time": "Compra única",
-      "subscribe": "Assine e economize",
-      "benefit_reminder": "Enviamos um e-mail antes de cada entrega. Sem cobranças surpresa.",
-      "benefit_cancel": "Pule, pause ou cancele quando quiser.",
-      "sign_in_required": "Entre para assinar.",
-      "in_cart_subscription": "No seu carrinho como assinatura · {interval}",
+      "subscribe": "Subscrever e poupar",
+      "benefit_reminder": "Enviamos um e-mail antes de cada entrega. Sem cobranças inesperadas.",
+      "benefit_cancel": "Salte, pause ou cancele quando quiser.",
+      "sign_in_required": "Inicie sessão para subscrever.",
+      "in_cart_subscription": "No seu carrinho como subscrição · {interval}",
       "in_cart_once": "No seu carrinho como compra única",
       "deliver_every": "Frequência de entrega",
       "cancel": "Cancelar",
-      "save": "Salvar",
-      "configuration_note": "Cada entrega chega com esta configuração. Para alterá-la, crie uma nova assinatura."
+      "save": "Guardar",
+      "configuration_note": "Cada entrega chega com esta configuração. Para a alterar, crie uma nova subscrição."
     },
     "how_it_works": {
       "link": "Como funciona",
-      "title": "Como funcionam as assinaturas",
-      "lead": "Receba os produtos que você compra com frequência no seu cronograma, por um preço menor. Você mantém o controle: pule, altere ou cancele qualquer entrega antes do prazo.",
+      "title": "Como funcionam as subscrições",
+      "lead": "Receba os produtos que compra com frequência, ao seu ritmo e a um preço mais baixo. O controlo é seu: salte, altere ou cancele qualquer entrega antes do prazo.",
       "steps": {
         "title": "Como funciona",
         "choose": {
           "title": "Escolha a frequência",
-          "text": "Na página do produto, escolha \"Assine e economize\" e uma frequência de entrega. Seu primeiro pedido é enviado normalmente."
+          "text": "Na página do produto, escolha \"Subscrever e poupar\" e uma frequência de entrega. A sua primeira encomenda é enviada normalmente."
         },
         "remind": {
           "title": "Avisamos antes",
-          "text": "Antes de cada entrega, enviamos um e-mail com os itens, a data e o valor máximo que pode ser cobrado."
+          "text": "Antes de cada entrega, enviamos um e-mail com os artigos, a data e o valor máximo que pode ser cobrado."
         },
         "deliver": {
           "title": "Entregamos e cobramos",
-          "text": "O pedido é feito na data escolhida e cobrado, com o desconto da assinatura, no cartão salvo no checkout."
+          "text": "A encomenda é feita na data escolhida e cobrada, com o desconto da subscrição, no cartão guardado ao finalizar a compra."
         }
       },
       "rules": {
         "savings": {
-          "title": "Economia",
+          "title": "Poupança",
           "items": [
-            "O desconto aparece na página do produto antes de você assinar.",
-            "Alguns produtos economizam mais quando entregues com mais frequência.",
-            "O desconto vale para todas as entregas enquanto a assinatura estiver ativa."
+            "O desconto aparece na página do produto antes de subscrever.",
+            "Alguns produtos permitem poupar mais quando são entregues com maior frequência.",
+            "O desconto aplica-se a todas as entregas enquanto a subscrição estiver ativa."
           ]
         },
         "prices": {
           "title": "Preços",
           "items": [
-            "Cada entrega tem o preço da data do pedido, menos o seu desconto.",
+            "Cada entrega tem o preço da data da encomenda, menos o seu desconto.",
             "Nunca cobramos mais do que o valor do aviso.",
-            "Se o preço subir mais de 5%, pedimos que você revise a entrega antes de fazermos o pedido."
+            "Se o preço subir mais de 5%, pedimos-lhe que reveja a entrega antes de fazermos a encomenda."
           ]
         },
         "changes": {
-          "title": "Pular, pausar ou alterar",
+          "title": "Saltar, pausar ou alterar",
           "items": [
-            "Pule uma entrega, pause a assinatura ou altere a quantidade, a frequência ou a próxima data em \"Conta › Assinaturas\".",
-            "Alterações feitas antes do prazo, um dia antes da data do pedido, valem para a próxima entrega.",
-            "Se precisar dos itens antes, faça o pedido agora."
+            "Salte uma entrega, pause a subscrição ou altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\".",
+            "As alterações feitas antes do prazo, um dia antes da data da encomenda, aplicam-se à próxima entrega.",
+            "Se precisar dos artigos mais cedo, encomende agora."
           ]
         },
         "payment": {
           "title": "Pagamento",
           "items": [
-            "Cobramos no cartão salvo no checkout. Você pode trocar de cartão a qualquer momento.",
-            "O pagamento é autorizado quando o pedido é feito e cobrado no envio.",
-            "Se um pagamento falhar, tentamos de novo e enviamos um e-mail antes de pausar a assinatura."
+            "Cobramos no cartão guardado ao finalizar a compra. Pode trocar de cartão a qualquer momento.",
+            "O pagamento é autorizado quando a encomenda é feita e cobrado no envio.",
+            "Se um pagamento falhar, tentamos novamente e enviamos um e-mail antes de pausar a subscrição."
           ]
         },
         "cancel": {
           "title": "Cancele quando quiser",
           "items": [
-            "Cancele em um só passo em \"Conta › Assinaturas\". Sem ligações e sem taxas.",
-            "Entregas já pedidas não são afetadas.",
-            "Uma vez por ano, enviamos um resumo das suas assinaturas ativas."
+            "Cancele num só passo em \"Conta › Subscrições\". Sem chamadas e sem taxas.",
+            "As entregas já encomendadas não são afetadas.",
+            "Uma vez por ano, enviamos um resumo das suas subscrições ativas."
           ]
         },
         "availability": {
-          "title": "Sem estoque",
+          "title": "Sem stock",
           "items": [
-            "Se um item estiver indisponível, você pode revisar a entrega e pedir o restante.",
-            "Se você não responder, essa entrega é pulada e a próxima acontece como planejado."
+            "Se um artigo estiver indisponível, pode rever a entrega e encomendar o restante.",
+            "Se não responder, essa entrega é saltada e a seguinte decorre como planeado."
           ]
         }
       },
       "manage": {
-        "title": "Gerencie suas assinaturas",
-        "text": "Veja as próximas entregas e altere qualquer assinatura na sua conta.",
-        "button": "Ir para minhas assinaturas"
+        "title": "Gerir as suas subscrições",
+        "text": "Veja as próximas entregas e altere qualquer subscrição na sua conta.",
+        "button": "Ir para as minhas subscrições"
       }
     },
     "cart": {
-      "subscribe_button": "Assinar",
-      "subscribed": "Assinado",
+      "subscribe_button": "Subscrever",
+      "subscribed": "Subscrito",
       "change": "Alterar",
       "subscribed_hint": "Próxima entrega por volta de {date}. Enviamos um e-mail antes de cada entrega."
     },
     "checkout": {
-      "title": "Sua assinatura",
+      "title": "A sua subscrição",
       "deliver_every": "Frequência de entrega",
-      "agree": "Concordo com os termos da assinatura e com o salvamento do meu cartão para pagamentos automáticos.",
-      "required": "Aceite os termos para fazer o pedido.",
-      "items_failed": "Não foi possível verificar se este carrinho tem assinaturas. Tente novamente para fazer o pedido.",
-      "terms_failed": "Não foi possível carregar os termos da assinatura.",
+      "agree": "Concordo com os termos da subscrição e com a gravação do meu cartão para pagamentos automáticos.",
+      "required": "Aceite os termos para fazer a encomenda.",
+      "items_failed": "Não foi possível verificar se este carrinho tem subscrições. Tente novamente para fazer a encomenda.",
+      "terms_failed": "Não foi possível carregar os termos da subscrição.",
       "retry": "Tentar novamente",
-      "no_payment_method": "As assinaturas são pagas com um cartão salvo, e esta loja não tem nenhum método de pagamento que permita salvá-lo. Remova a assinatura para pagar uma única vez ou entre em contato com a loja.",
+      "no_payment_method": "As subscrições são pagas com um cartão guardado e esta loja não tem nenhum método de pagamento que permita guardá-lo. Remova a subscrição para pagar uma única vez ou contacte a loja.",
       "composition": "Inclui: {items}"
     },
     "mock_payment": {
-      "banner": "Método de pagamento de teste: nenhum cartão real é cobrado. Use um dos cartões de teste abaixo.",
+      "banner": "Método de pagamento de teste: nenhum cartão real é cobrado. Utilize um dos cartões de teste abaixo.",
       "test_cards": "Cartões de teste",
       "cards": {
         "success": "Sempre aprovado",
-        "three_ds_on_save": "3-D Secure no checkout",
+        "three_ds_on_save": "3-D Secure ao finalizar a compra",
         "three_ds_on_renewal": "3-D Secure nas renovações",
         "insufficient_funds": "Renovações: saldo insuficiente",
         "expired": "Cartão expirado",
         "recurring_cancelled": "Renovações: pagamento recorrente cancelado"
       },
-      "save_card": "Salvar este cartão para pagamentos futuros",
-      "save_card_required": "Sua assinatura é paga com este cartão, por isso ele será salvo com segurança. Você pode alterá-lo a qualquer momento.",
+      "save_card": "Guardar este cartão para pagamentos futuros",
+      "save_card_required": "A sua subscrição é paga com este cartão, por isso será guardado em segurança. Pode alterá-lo a qualquer momento.",
       "pay": "Pagar {amount}",
       "declined": "O pagamento foi recusado. Tente outro cartão.",
-      "three_ds_title": "Confirme com seu banco",
-      "three_ds_text": "Seu banco pede que você confirme o pagamento de {amount}. Esta é uma verificação 3-D Secure simulada.",
-      "three_ds_verify_card": "Seu banco pede que você confirme este cartão. Esta é uma verificação 3-D Secure simulada.",
+      "three_ds_title": "Confirme com o seu banco",
+      "three_ds_text": "O seu banco pede-lhe que confirme o pagamento de {amount}. Esta é uma verificação 3-D Secure simulada.",
+      "three_ds_verify_card": "O seu banco pede-lhe que confirme este cartão. Esta é uma verificação 3-D Secure simulada.",
       "three_ds_approve": "Aprovar",
       "three_ds_decline": "Recusar",
-      "three_ds_failed": "O pagamento não foi confirmado. Você pode tentar novamente."
+      "three_ds_failed": "O pagamento não foi confirmado. Pode tentar novamente."
     },
     "list": {
-      "title": "Assinaturas",
-      "load_failed": "Não foi possível carregar as suas assinaturas.",
+      "title": "Subscrições",
+      "load_failed": "Não foi possível carregar as suas subscrições.",
       "browse": "Ver produtos"
     },
     "renewal": {
@@ -188,31 +188,31 @@
       "confirm_payment": "Confirmar pagamento",
       "accept": "Confirmar entrega",
       "retry": "Tentar pagamento novamente",
-      "skip": "Pular esta entrega",
-      "view_order": "Pedido {number}",
+      "skip": "Saltar esta entrega",
+      "view_order": "Encomenda {number}",
       "accepted": "Entrega confirmada.",
-      "retried": "Nova tentativa de pagamento feita.",
-      "skipped": "Entrega pulada.",
+      "retried": "Nova tentativa de pagamento efetuada.",
+      "skipped": "Entrega saltada.",
       "messages": {
-        "notified": "Você pode alterar ou pular esta entrega até {cutoff}.",
-        "review": "Algo mudou desde o seu aviso. Confirme ou pule esta entrega.",
-        "ordered": "Seu pedido foi feito e o pagamento está sendo processado.",
-        "action": "Seu banco pediu que você confirme o pagamento.",
+        "notified": "Pode alterar ou saltar esta entrega até {cutoff}.",
+        "review": "Algo mudou desde o seu aviso. Confirme ou salte esta entrega.",
+        "ordered": "A sua encomenda foi feita e o pagamento está a ser processado.",
+        "action": "O seu banco pediu-lhe que confirme o pagamento.",
         "retry": "O cartão foi recusado. Tentaremos novamente em {date}.",
         "retry_soon": "O cartão foi recusado. Tentaremos novamente em breve.",
-        "authorized": "Seu cartão foi aprovado. A cobrança é feita quando o pedido é enviado.",
+        "authorized": "O seu cartão foi aprovado. A cobrança é feita quando a encomenda é enviada.",
         "completed": "Enviado e pago.",
-        "failed": "Não foi possível cobrar seu cartão. Escolha outro cartão e tente novamente.",
-        "skipped": "Esta entrega foi pulada.",
+        "failed": "Não foi possível cobrar o seu cartão. Escolha outro cartão e tente novamente.",
+        "skipped": "Esta entrega foi saltada.",
         "cancelled": "Esta entrega foi cancelada."
       },
       "review_reasons": {
-        "ITEMS_UNAVAILABLE": "Alguns itens desta entrega não estão disponíveis no momento.",
-        "NO_SHIPPING_METHOD": "Nenhum método de envio está disponível para o endereço de entrega.",
+        "ITEMS_UNAVAILABLE": "Alguns artigos desta entrega não estão disponíveis de momento.",
+        "NO_SHIPPING_METHOD": "Nenhum método de envio está disponível para a morada de entrega.",
         "PRICE_INCREASED": "O total subiu de {from} para {to}. Confirme o novo preço.",
         "UNHANDLED": "Esta entrega mudou desde o seu lembrete. Reveja-a.",
-        "CONFIGURATION_CHANGED": "Uma opção da sua configuração não pode mais ser pedida. Nunca enviamos uma configuração diferente: assine novamente com novas opções ou pule esta entrega.",
-        "NO_PAYMENT_METHOD": "O método de pagamento desta assinatura não pode mais ser usado. Escolha outro cartão e confirme a entrega."
+        "CONFIGURATION_CHANGED": "Uma opção da sua configuração já não pode ser encomendada. Nunca enviamos uma configuração diferente: subscreva novamente com novas opções ou salte esta entrega.",
+        "NO_PAYMENT_METHOD": "O método de pagamento desta subscrição já não pode ser utilizado. Escolha outro cartão e confirme a entrega."
       },
       "errors": {
         "AUTHENTICATION_REQUIRED": "O seu banco pediu-lhe para confirmar este pagamento.",
@@ -228,8 +228,8 @@
         "PROVIDER_UNAVAILABLE": "Não foi possível contactar o fornecedor de pagamentos. Tente novamente mais tarde.",
         "UNHANDLED": "Ocorreu um problema com o pagamento desta entrega."
       },
-      "subscribe_again": "Assinar novamente",
-      "skip_delivery": "Pular entrega"
+      "subscribe_again": "Subscrever novamente",
+      "skip_delivery": "Saltar entrega"
     },
     "deliveries": {
       "lead": "{count} ativas · próxima entrega: {date}",
@@ -237,27 +237,27 @@
       "in_days": "em {count} dia | em {count} dias",
       "days_ago": "há {count} dia | há {count} dias",
       "next_badge": "Próxima entrega",
-      "items": "{count} item | {count} itens",
-      "skip": "Pular entrega",
+      "items": "{count} artigo | {count} artigos",
+      "skip": "Saltar entrega",
       "change": "Alterar",
       "quantity": "Quantidade",
-      "settings": "Configurações da assinatura",
-      "pause": "Pausar assinatura",
-      "cancel": "Cancelar assinatura",
-      "pause_title": "Pausar a assinatura?",
-      "pause_text": "As entregas e cobranças de {product} param até você retomar a assinatura. As entregas já pedidas continuam chegando.",
-      "cancel_title": "Cancelar a assinatura?",
-      "cancel_text": "Não haverá mais entregas nem cobranças de {product}. As entregas já pedidas continuam chegando. Esta ação não pode ser desfeita.",
-      "paused_done": "Assinatura pausada.",
-      "cancelled_done": "Assinatura cancelada. As entregas já pedidas continuam chegando.",
-      "resumed": "Assinatura retomada.",
-      "updated": "Assinatura atualizada.",
-      "skipped": "Entrega pulada. Nada será cobrado por ela.",
-      "cutoff": "Você pode alterar ou pular até {date}.",
-      "upcoming_hint": "Você pode alterar ou pular esta entrega até enviarmos o aviso, alguns dias antes.",
-      "cutoff_passed": "Em preparação — as alterações valem para a próxima entrega.",
+      "settings": "Definições da subscrição",
+      "pause": "Pausar subscrição",
+      "cancel": "Cancelar subscrição",
+      "pause_title": "Pausar a subscrição?",
+      "pause_text": "As entregas e cobranças de {product} param até retomar a subscrição. As entregas já encomendadas continuam a chegar.",
+      "cancel_title": "Cancelar a subscrição?",
+      "cancel_text": "Não haverá mais entregas nem cobranças de {product}. As entregas já encomendadas continuam a chegar. Esta ação não pode ser anulada.",
+      "paused_done": "Subscrição pausada.",
+      "cancelled_done": "Subscrição cancelada. As entregas já encomendadas continuam a chegar.",
+      "resumed": "Subscrição retomada.",
+      "updated": "Subscrição atualizada.",
+      "skipped": "Entrega saltada. Nada será cobrado por ela.",
+      "cutoff": "Pode alterar ou saltar até {date}.",
+      "upcoming_hint": "Pode alterar ou saltar esta entrega até enviarmos o aviso, alguns dias antes.",
+      "cutoff_passed": "Em preparação — as alterações aplicam-se à próxima entrega.",
       "needs_action": "Será enviada assim que isso for resolvido.",
-      "ordered_hint": "Pedido feito — está a caminho.",
+      "ordered_hint": "Encomenda feita — está a caminho.",
       "estimated_total": "Total estimado",
       "total": "Total",
       "ships_to": "Envio para {address}",
@@ -267,24 +267,24 @@
       "cancelled_on": "Cancelada em {date}",
       "qty_every": "Qtd. {quantity} · {interval}",
       "resume": "Retomar agora",
-      "subscribe_again": "Assinar novamente",
-      "empty": "Nada agendado ainda.",
+      "subscribe_again": "Subscrever novamente",
+      "empty": "Ainda não há nada agendado.",
       "today": "hoje",
       "tomorrow": "amanhã",
-      "skip_title": "Pular esta entrega?",
-      "skip_lead_one": "Vamos pular a entrega de {date} ({product}).",
-      "skip_lead_many": "Vamos pular a entrega de {date} com estes itens:",
-      "skip_after": "Nada será cobrado por ela. Sua próxima entrega será em {next}. Todas as outras entregas continuam como planejado.",
-      "skip_after_no_next": "Nada será cobrado por ela. Todas as outras entregas continuam como planejado.",
-      "prices_estimate": "Os preços são estimativas baseadas nos preços atuais e podem mudar até a data do pedido.",
-      "pause_lead_many": "As entregas e cobranças destes produtos param até você retomar a assinatura:",
-      "pause_after_many": "As entregas já pedidas continuam chegando.",
+      "skip_title": "Saltar esta entrega?",
+      "skip_lead_one": "Vamos saltar a entrega de {date} ({product}).",
+      "skip_lead_many": "Vamos saltar a entrega de {date} com estes artigos:",
+      "skip_after": "Nada será cobrado por ela. A sua próxima entrega será em {next}. Todas as outras entregas continuam como planeado.",
+      "skip_after_no_next": "Nada será cobrado por ela. Todas as outras entregas continuam como planeado.",
+      "prices_estimate": "Os preços são estimativas baseadas nos preços atuais e podem mudar até à data da encomenda.",
+      "pause_lead_many": "As entregas e cobranças destes produtos param até retomar a subscrição:",
+      "pause_after_many": "As entregas já encomendadas continuam a chegar.",
       "cancel_lead_many": "Não haverá mais entregas nem cobranças destes produtos:",
-      "cancel_after_many": "As entregas já pedidas continuam chegando. Esta ação não pode ser desfeita.",
+      "cancel_after_many": "As entregas já encomendadas continuam a chegar. Esta ação não pode ser anulada.",
       "order_now": "Encomendar agora",
       "order_now_title": "Encomendar agora?",
       "ordered": "Encomenda feita.",
-      "ordered_needs_action": "O seu pedido precisa da sua atenção. Veja a entrega destacada nesta página.",
+      "ordered_needs_action": "A sua encomenda precisa da sua atenção. Veja a entrega destacada nesta página.",
       "partly_failed": "Concluído, exceto para {products}. {reason}",
       "card_label": "Pagar com",
       "choose_card": "Escolha um cartão",
@@ -300,13 +300,13 @@
       "card_changed": "Cartão atualizado."
     },
     "order": {
-      "badge": "Assinatura",
-      "automatic": "Feito automaticamente pela sua assinatura para a entrega de {date}.",
-      "subscriptions": "Assinatura {numbers}. | Assinaturas {numbers}.",
-      "manage": "Gerenciar assinaturas"
+      "badge": "Subscrição",
+      "automatic": "Feita automaticamente pela sua subscrição para a entrega de {date}.",
+      "subscriptions": "Subscrição {numbers}. | Subscrições {numbers}.",
+      "manage": "Gerir subscrições"
     },
     "configuration": {
-      "unavailable_value": "{name} — não está mais disponível",
+      "unavailable_value": "{name} — já não está disponível",
       "product_quantity": "{name} × {quantity}",
       "custom_text": "“{text}”",
       "separator": " · ",
