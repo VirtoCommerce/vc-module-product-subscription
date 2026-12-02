@@ -30,10 +30,6 @@
         "title": "Maximum payment attempts per 30 days",
         "description": "Card network limit (Visa allows 15)"
       },
-      "PaymentActionWaitDays": {
-        "title": "Days to wait for customer action",
-        "description": "How long to wait for 3-D Secure confirmation or a review before failing or skipping the renewal"
-      },
       "NumberTemplate": {
         "title": "Subscription number template",
         "description": ""
@@ -68,6 +64,10 @@
         "AllowChangeFrequency": {
           "title": "Customers can change the frequency",
           "description": "Let customers choose another delivery frequency offered by the plan"
+        },
+        "ResponseHours": {
+          "title": "Customer response time, hours",
+          "description": "How long the customer has to review a changed delivery or confirm a payment (3-D Secure). The emails state the deadline; after it the delivery is skipped or the payment fails"
         }
       },
       "AnnualReminder": {

@@ -35,6 +35,9 @@ public class RenewalType : ExtendableGraphType<Renewal>
         Field(x => x.OrderNumber, nullable: true);
         Field(x => x.AttemptCount);
         Field(x => x.NextAttemptDate, nullable: true);
+        Field<DateTimeGraphType>("respondBy")
+            .Description("While the delivery waits for the customer (a review or a payment confirmation): when the answer is due. After it the delivery is skipped or the payment fails.")
+            .Resolve(x => x.Source.State is RenewalState.ReviewRequired or RenewalState.PaymentActionRequired ? x.Source.NextProcessingDate : null);
         Field<MoneyType>("previewTotalMoney")
             .Description("PreviewTotal as money, formatted in the renewal's currency")
             .ResolveAsync(async context => await SubscriptionMoney.ToMoneyAsync(context, context.Source.PreviewTotal, context.Source.Currency, context.Source.LanguageCode));

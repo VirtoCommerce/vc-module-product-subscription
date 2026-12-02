@@ -129,6 +129,49 @@ public partial class NotificationTemplatesTests
         output.Should().NotContain("{{").And.NotContain("{%");
     }
 
+    private const string RespondBy = "November 20, 2026 9:00 AM";
+
+    public static TheoryData<string> BodiesThatAskTheCustomerToAct()
+    {
+        var data = new TheoryData<string>();
+        foreach (var pattern in new[] { "RenewalReviewRequiredEmailNotification_body*.html", "RenewalPaymentActionRequiredEmailNotification_body*.html" })
+        {
+            foreach (var file in Directory.GetFiles(TemplatesPath, pattern))
+            {
+                data.Add(Path.GetFileName(file));
+            }
+        }
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(BodiesThatAskTheCustomerToAct))]
+    public async Task An_email_that_asks_the_customer_to_act_states_the_deadline(string fileName)
+    {
+        var type = fileName.StartsWith("RenewalReviewRequired", StringComparison.Ordinal)
+            ? typeof(RenewalReviewRequiredEmailNotification)
+            : typeof(RenewalPaymentActionRequiredEmailNotification);
+        var template = Template.ParseLiquid(await File.ReadAllTextAsync(Path.Combine(TemplatesPath, fileName), TestContext.Current.CancellationToken));
+
+        foreach (var reason in new[] { RenewalReviewReasonCode.PriceIncreased, RenewalReviewReasonCode.ConfigurationChanged })
+        {
+            var model = CreateModel(type);
+            model.Renewal.ReviewReasonCode = reason;
+            var context = new LiquidTemplateContext
+            {
+                StrictVariables = true,
+                TemplateLoaderLexerOptions = new LexerOptions { Lang = ScriptLang.Liquid, Mode = ScriptMode.Default },
+            };
+            var scriptObject = new ScriptObject();
+            scriptObject.Import(model);
+            context.PushGlobal(scriptObject);
+
+            var output = await template.RenderAsync(context);
+
+            output.Should().Contain($"<strong>{RespondBy}</strong>", "{0} ({1}) names the deadline", fileName, reason);
+        }
+    }
+
     private static SubscriptionEmailNotificationBase CreateModel(Type type)
     {
         var model = (SubscriptionEmailNotificationBase)Activator.CreateInstance(type);
@@ -143,6 +186,7 @@ public partial class NotificationTemplatesTests
         model.OrderUrl = "https://shop.example.com/account/orders/o1";
         model.DeliveryDateText = "November 20, 2026";
         model.CutoffDateText = "November 19, 2026";
+        model.RespondByText = RespondBy;
         model.NextDeliveryDateText = "December 20, 2026";
         model.TotalText = "$90.00";
         model.CardText = "Visa •••• 4242";

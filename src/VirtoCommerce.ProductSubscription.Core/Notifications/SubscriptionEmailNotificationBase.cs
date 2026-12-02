@@ -43,6 +43,12 @@ public abstract class SubscriptionEmailNotificationBase(string type) : EmailNoti
     /// <summary>The last day to change or skip the delivery, in the store's time zone.</summary>
     public string CutoffDateText { get; set; }
 
+    /// <summary>
+    /// The date and time by which the customer must answer (review a changed delivery, confirm a payment), in the store's
+    /// time zone, e.g. "December 9, 2026 9:00 AM"; empty when the renewal waits for nothing.
+    /// </summary>
+    public string RespondByText { get; set; }
+
     /// <summary>The next delivery after this email's event (skip, resume), when known.</summary>
     public string NextDeliveryDateText { get; set; }
 

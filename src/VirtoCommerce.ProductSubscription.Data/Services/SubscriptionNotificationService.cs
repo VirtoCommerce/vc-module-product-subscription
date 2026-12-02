@@ -148,6 +148,9 @@ public partial class SubscriptionNotificationService(
 
         notification.DeliveryDateText = FormatDate(renewal.ScheduledDate, culture, timeZone);
         notification.CutoffDateText = FormatDate(renewal.CutoffDate, culture, timeZone);
+        notification.RespondByText = renewal.State is RenewalState.ReviewRequired or RenewalState.PaymentActionRequired
+            ? FormatDateTime(renewal.NextProcessingDate, culture, timeZone)
+            : string.Empty;
         notification.TotalText = FormatMoney(renewal.OrderTotal ?? renewal.NotifiedTotal ?? renewal.PreviewTotal, currency, culture);
     }
 
@@ -316,6 +319,19 @@ public partial class SubscriptionNotificationService(
         var utc = date.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(date, DateTimeKind.Utc) : date.ToUniversalTime();
         var pattern = Weekday().Replace(culture.DateTimeFormat.LongDatePattern, " ").Trim();
         return TimeZoneInfo.ConvertTimeFromUtc(utc, timeZone).ToString(pattern, culture);
+    }
+
+    /// <summary>The date as <see cref="FormatDate(DateTime, CultureInfo, TimeZoneInfo)"/> writes it, then the short time.</summary>
+    protected virtual string FormatDateTime(DateTime? date, CultureInfo culture, TimeZoneInfo timeZone)
+    {
+        if (date == null)
+        {
+            return string.Empty;
+        }
+
+        var utc = date.Value.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc) : date.Value.ToUniversalTime();
+        var local = TimeZoneInfo.ConvertTimeFromUtc(utc, timeZone);
+        return $"{FormatDate(date.Value, culture, timeZone)} {local.ToString(culture.DateTimeFormat.ShortTimePattern, culture)}";
     }
 
     protected virtual string FormatMoney(decimal amount, Currency currency, CultureInfo culture)
