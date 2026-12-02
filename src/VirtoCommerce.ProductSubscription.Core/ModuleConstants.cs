@@ -37,6 +37,9 @@ public static class ModuleConstants
     /// </summary>
     public const string ConsentObjectType = "ShoppingCartCheckout";
 
+    /// <summary>The notification layout of every subscription email (header and footer), registered from NotificationLayouts.</summary>
+    public const string EmailLayoutName = "ProductSubscriptionEmailLayout";
+
     public static class Security
     {
         public static class Permissions

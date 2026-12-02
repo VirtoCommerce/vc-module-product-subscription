@@ -8,6 +8,7 @@ using FluentAssertions;
 using Scriban;
 using Scriban.Parsing;
 using Scriban.Runtime;
+using VirtoCommerce.ProductSubscription.Core;
 using VirtoCommerce.ProductSubscription.Core.Models;
 using VirtoCommerce.ProductSubscription.Core.Notifications;
 using Xunit;
@@ -66,7 +67,7 @@ public partial class NotificationTemplatesTests
             $"{typeof(SubscriptionEmailNotificationBase).Namespace}.{match.Groups["type"].Value}");
         notificationType.Should().NotBeNull($"{fileName} belongs to a notification class");
 
-        var template = Template.ParseLiquid(await File.ReadAllTextAsync(Path.Combine(TemplatesPath, fileName), TestContext.Current.CancellationToken));
+        var template = Template.ParseLiquid(await ReadWithLayoutAsync(fileName));
         template.HasErrors.Should().BeFalse(string.Join("; ", template.Messages));
 
         var model = CreateModel(notificationType);
@@ -108,7 +109,7 @@ public partial class NotificationTemplatesTests
     [MemberData(nameof(ReviewRequiredBodies))]
     public async Task A_changed_configuration_lists_the_options_and_marks_the_missing_one(string fileName)
     {
-        var template = Template.ParseLiquid(await File.ReadAllTextAsync(Path.Combine(TemplatesPath, fileName), TestContext.Current.CancellationToken));
+        var template = Template.ParseLiquid(await ReadWithLayoutAsync(fileName));
         var model = CreateModel(typeof(RenewalReviewRequiredEmailNotification));
         model.Renewal.ReviewReasonCode = RenewalReviewReasonCode.ConfigurationChanged;
         model.Lines[0].ConfigurationLines = new List<SubscriptionEmailConfigurationLine>
@@ -157,7 +158,7 @@ public partial class NotificationTemplatesTests
         var type = fileName.StartsWith("RenewalReviewRequired", StringComparison.Ordinal)
             ? typeof(RenewalReviewRequiredEmailNotification)
             : typeof(RenewalPaymentActionRequiredEmailNotification);
-        var template = Template.ParseLiquid(await File.ReadAllTextAsync(Path.Combine(TemplatesPath, fileName), TestContext.Current.CancellationToken));
+        var template = Template.ParseLiquid(await ReadWithLayoutAsync(fileName));
 
         foreach (var reason in new[] { RenewalReviewReasonCode.PriceIncreased, RenewalReviewReasonCode.ConfigurationChanged })
         {
@@ -178,6 +179,75 @@ public partial class NotificationTemplatesTests
         }
     }
 
+    /// <summary>
+    /// A body as the platform renders it: the template, then the layout (the renderer appends an include of the
+    /// template's layout, which prints the captured <c>content</c> between the header and the footer).
+    /// </summary>
+    private static async Task<string> ReadWithLayoutAsync(string fileName)
+    {
+        var text = await File.ReadAllTextAsync(Path.Combine(TemplatesPath, fileName), TestContext.Current.CancellationToken);
+        return fileName.Contains("_body", StringComparison.Ordinal) ? text + await File.ReadAllTextAsync(LayoutPath, TestContext.Current.CancellationToken) : text;
+    }
+
+    public static TheoryData<string> Bodies()
+    {
+        var data = new TheoryData<string>();
+        foreach (var file in Directory.GetFiles(TemplatesPath, "*_body*.html"))
+        {
+            data.Add(Path.GetFileName(file));
+        }
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Bodies))]
+    public async Task A_body_holds_only_its_own_part_and_the_layout_adds_the_header_and_the_footer(string fileName)
+    {
+        var body = await File.ReadAllTextAsync(Path.Combine(TemplatesPath, fileName), TestContext.Current.CancellationToken);
+        body.Should().StartWith("{% capture content %}").And.EndWith("{% endcapture %}");
+        body.Should().NotContain("border-top:1px solid #e5e7eb\">", "the footer lives in the layout")
+            .And.NotContain("logo_url", "the header lives in the layout");
+
+        var model = CreateModel(typeof(SubscriptionEmailNotificationBase).Assembly.GetType(
+            $"{typeof(SubscriptionEmailNotificationBase).Namespace}.{FileName().Match(fileName).Groups["type"].Value}"));
+        var context = new LiquidTemplateContext
+        {
+            StrictVariables = true,
+            TemplateLoaderLexerOptions = new LexerOptions { Lang = ScriptLang.Liquid, Mode = ScriptMode.Default },
+        };
+        var scriptObject = new ScriptObject();
+        scriptObject.Import(model);
+        context.PushGlobal(scriptObject);
+
+        var output = await Template.ParseLiquid(await ReadWithLayoutAsync(fileName)).RenderAsync(context);
+
+        output.Should().StartWith("<div style=\"font-family:Arial").And.Contain("<strong style=\"font-size:18px\">Shop</strong>");
+        output.Should().Contain("You receive this email because you have a subscription at Shop. Manage your subscriptions on the <a href=\"https://shop.example.com/account/subscriptions\" style=\"color:#1f2933\">subscriptions page</a>.</p></div>");
+        output.IndexOf("Epson WorkForce WF-3640", StringComparison.Ordinal).Should().BeGreaterThan(output.IndexOf("Shop</strong>", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_language_has_a_footer_and_the_store_name_goes_into_its_first_sentence()
+    {
+        foreach (var language in new[] { "en", "de", "es", "fi", "fr", "it", "ja", "no", "pl", "pt", "ru", "sv", "zh", "nb-NO", "xx" })
+        {
+            var footer = SubscriptionEmailTexts.Footer(language, "Shop");
+            footer.Intro.Should().Contain("Shop").And.NotContain("{0}");
+            footer.LinkText.Should().NotBeNullOrWhiteSpace();
+        }
+
+        SubscriptionEmailTexts.Footer("de-DE", "Shop").LinkText.Should().Be("Abonnementseite");
+        SubscriptionEmailTexts.Footer("xx", "Shop").LinkText.Should().Be("subscriptions page");
+    }
+
+    private static string LayoutPath
+    {
+        get
+        {
+            return Path.Combine(Path.GetDirectoryName(TemplatesPath)!, "NotificationLayouts", ModuleConstants.EmailLayoutName + ".html");
+        }
+    }
+
     private static SubscriptionEmailNotificationBase CreateModel(Type type)
     {
         var model = (SubscriptionEmailNotificationBase)Activator.CreateInstance(type);
@@ -192,6 +262,11 @@ public partial class NotificationTemplatesTests
         model.OrderUrl = "https://shop.example.com/account/orders/o1";
         model.DeliveryDateText = "November 20, 2026";
         model.CutoffDateText = "November 19, 2026";
+        var footer = SubscriptionEmailTexts.Footer("en", "Shop");
+        model.FooterIntroText = footer.Intro;
+        model.FooterLinkBefore = footer.LinkBefore;
+        model.FooterLinkText = footer.LinkText;
+        model.FooterLinkAfter = footer.LinkAfter;
         model.RespondByText = RespondBy;
         model.NextDeliveryDateText = "December 20, 2026";
         model.TotalText = "$90.00";

@@ -161,17 +161,21 @@ public class Module : IModule, IHasConfiguration
 
         var notificationRegistrar = serviceProvider.GetRequiredService<INotificationRegistrar>();
         var templatesPath = Path.Combine(ModuleInfo.FullPhysicalPath, "NotificationTemplates");
-        notificationRegistrar.RegisterNotification<SubscriptionCreatedEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<RenewalReminderEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<RenewalReviewRequiredEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<RenewalPaymentActionRequiredEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<RenewalPaymentFailedEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<SubscriptionCancelledEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<SubscriptionAnnualReminderEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<RenewalOrderPlacedEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<DeliverySkippedEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<SubscriptionPausedEmailNotification>().WithTemplatesFromPath(templatesPath);
-        notificationRegistrar.RegisterNotification<SubscriptionResumedEmailNotification>().WithTemplatesFromPath(templatesPath);
+        // One layout holds the header (logo or store name) and the footer of every subscription email; the templates hold
+        // only their own part. An admin can change the layout once under Notifications > Layouts.
+        serviceProvider.GetRequiredService<INotificationLayoutRegistrar>()
+            .RegisterLayoutWithTemplateFromPath(ModuleConstants.EmailLayoutName, Path.Combine(ModuleInfo.FullPhysicalPath, "NotificationLayouts"));
+        notificationRegistrar.RegisterNotification<SubscriptionCreatedEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<RenewalReminderEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<RenewalReviewRequiredEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<RenewalPaymentActionRequiredEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<RenewalPaymentFailedEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<SubscriptionCancelledEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<SubscriptionAnnualReminderEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<RenewalOrderPlacedEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<DeliverySkippedEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<SubscriptionPausedEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
+        notificationRegistrar.RegisterNotification<SubscriptionResumedEmailNotification>().WithTemplatesFromPath(templatesPath).WithLayout(ModuleConstants.EmailLayoutName);
 
         // The mock stored-card connector is for development, demos and CI only.
         if (Configuration.GetValue(EnableMockPaymentMethodKey, false))

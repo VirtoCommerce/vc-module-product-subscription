@@ -126,6 +126,34 @@ public static class SubscriptionEmailTexts
         ["zh"] = ("节省 {0}%", "节省 {0}"),
     };
 
+    /// <summary>
+    /// The footer every subscription email shares (it lives in the email layout): why the customer gets the email, then
+    /// a link to the subscriptions page with the text around it. <c>{0}</c> in <see cref="EmailFooter.Intro"/> is the store name.
+    /// </summary>
+    private static readonly Dictionary<string, EmailFooter> Footers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["en"] = new("You receive this email because you have a subscription at {0}.", " Manage your subscriptions on the ", "subscriptions page", "."),
+        ["de"] = new("Sie erhalten diese E-Mail, weil Sie ein Abonnement bei {0} haben.", " Ihre Abonnements verwalten Sie auf der ", "Abonnementseite", "."),
+        ["es"] = new("Recibes este correo porque tienes una suscripción en {0}.", " Gestiona tus suscripciones en la ", "página de suscripciones", "."),
+        ["fi"] = new("Saat tämän sähköpostin, koska sinulla on kestotilaus kaupassa {0}.", " Hallinnoi kestotilauksiasi ", "kestotilaussivulla", "."),
+        ["fr"] = new("Vous recevez cet e-mail car vous avez un abonnement chez {0}.", " Gérez vos abonnements sur la ", "page des abonnements", "."),
+        ["it"] = new("Ricevi questa e-mail perché hai un abbonamento presso {0}.", " Gestisci i tuoi abbonamenti nella ", "pagina degli abbonamenti", "."),
+        ["ja"] = new("{0}で定期購入をご利用いただいているため、このメールをお送りしています。", "", "定期購入ページ", "で定期購入を管理できます。"),
+        ["no"] = new("Du får denne e-posten fordi du har et abonnement hos {0}.", " Administrer abonnementene dine på ", "abonnementssiden", "."),
+        ["pl"] = new("Otrzymujesz tę wiadomość, ponieważ masz subskrypcję w sklepie {0}.", " Zarządzaj subskrypcjami na ", "stronie subskrypcji", "."),
+        ["pt"] = new("Você recebe este e-mail porque tem uma assinatura na loja {0}.", " Gerencie suas assinaturas na ", "página de assinaturas", "."),
+        ["ru"] = new("Вы получили это письмо, потому что у вас есть подписка в магазине {0}.", " Управлять подписками можно на ", "странице подписок", "."),
+        ["sv"] = new("Du får det här mejlet eftersom du har en prenumeration hos {0}.", " Hantera dina prenumerationer på ", "prenumerationssidan", "."),
+        ["zh"] = new("您收到此邮件是因为您在 {0} 有订阅。", "您可以在", "订阅页面", "管理订阅。"),
+    };
+
+    /// <summary>The shared footer in the given language, with the store name in its first sentence.</summary>
+    public static EmailFooter Footer(string languageCode, string storeName)
+    {
+        var footer = Footers[GetLanguage(languageCode)];
+        return footer with { Intro = string.Format(CultureInfo.InvariantCulture, footer.Intro, storeName) };
+    }
+
     /// <summary>The two-letter language of a culture name ("de-DE" -> "de"), or English when it has no texts.</summary>
     public static string GetLanguage(string languageCode)
     {
@@ -224,3 +252,6 @@ public static class SubscriptionEmailTexts
         return count % LastDigit is >= FewFirst and <= FewLast && count % LastTwoDigits is < TeenFewFirst or > TeenFewLast;
     }
 }
+
+/// <summary>The email footer's texts: the reason sentence, then the subscriptions page link with the text before and after it.</summary>
+public record EmailFooter(string Intro, string LinkBefore, string LinkText, string LinkAfter);

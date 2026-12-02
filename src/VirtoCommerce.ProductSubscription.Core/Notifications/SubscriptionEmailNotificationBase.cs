@@ -49,6 +49,18 @@ public abstract class SubscriptionEmailNotificationBase(string type) : EmailNoti
     /// </summary>
     public string RespondByText { get; set; }
 
+    /// <summary>The footer of the email layout, in the email's language: why the customer gets it, with the store name.</summary>
+    public string FooterIntroText { get; set; }
+
+    /// <summary>The footer text before the subscriptions page link.</summary>
+    public string FooterLinkBefore { get; set; }
+
+    /// <summary>The text of the subscriptions page link in the footer.</summary>
+    public string FooterLinkText { get; set; }
+
+    /// <summary>The footer text after the subscriptions page link.</summary>
+    public string FooterLinkAfter { get; set; }
+
     /// <summary>The next delivery after this email's event (skip, resume), when known.</summary>
     public string NextDeliveryDateText { get; set; }
 
