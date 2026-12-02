@@ -386,7 +386,7 @@ public class SubscriptionManager(
         });
     }
 
-    public virtual Task<Subscription> PauseAsync(string subscriptionId, DateTime? resumeDate, bool notify = true)
+    public virtual Task<Subscription> PauseAsync(string subscriptionId, DateTime? resumeDate, bool notify = true, bool byStore = false)
     {
         return WithLockAsync(subscriptionId, async subscription =>
         {
@@ -405,7 +405,7 @@ public class SubscriptionManager(
 
             if (notify)
             {
-                await notificationService.SendAsync<SubscriptionPausedEmailNotification>([subscription]);
+                await notificationService.SendAsync<SubscriptionPausedEmailNotification>([subscription], configure: x => x.IsPausedByStore = byStore);
             }
 
             return subscription;

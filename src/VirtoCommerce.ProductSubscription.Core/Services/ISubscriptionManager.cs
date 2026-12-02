@@ -46,8 +46,11 @@ public interface ISubscriptionManager
     /// <remarks><paramref name="notify"/> false: the caller sends one email for several subscriptions itself.</remarks>
     Task<Subscription> SkipNextAsync(string subscriptionId, System.DateTime? expectedNextOrderDate = null, bool notify = true);
 
-    /// <remarks><paramref name="notify"/> false: the caller sends one email for several subscriptions itself.</remarks>
-    Task<Subscription> PauseAsync(string subscriptionId, System.DateTime? resumeDate, bool notify = true);
+    /// <remarks>
+    /// <paramref name="notify"/> false: the caller sends one email for several subscriptions itself.
+    /// <paramref name="byStore"/>: the store paused it (the back office), so the email says the store set the pause.
+    /// </remarks>
+    Task<Subscription> PauseAsync(string subscriptionId, System.DateTime? resumeDate, bool notify = true, bool byStore = false);
     Task<Subscription> ResumeAsync(string subscriptionId);
 
     /// <summary>

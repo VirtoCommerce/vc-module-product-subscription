@@ -36,7 +36,7 @@ public class ProductSubscriptionsCommandHandlerTests
         _subscriptionService
             .Setup(x => x.GetAsync(It.IsAny<IList<string>>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync((IList<string> ids, string _, bool _) => _subscriptions.Where(x => ids.Contains(x.Id)).ToList());
-        _manager.Setup(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync((string id, DateTime? _, bool _) => Find(id));
+        _manager.Setup(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>(), It.IsAny<bool>())).ReturnsAsync((string id, DateTime? _, bool _, bool _) => Find(id));
         _manager.Setup(x => x.CancelAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>())).ReturnsAsync((string id, string _, bool _, bool _) => Find(id));
         _manager.Setup(x => x.SkipNextAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync((string id, DateTime? _, bool _) => Find(id));
         _actions.Setup(x => x.GetAsync(StoreId)).ReturnsAsync(new SubscriptionCustomerActions { CanPause = true, CanSkip = true });
@@ -52,7 +52,7 @@ public class ProductSubscriptionsCommandHandlerTests
         var result = await Handler().Handle(new PauseProductSubscriptionsCommand { UserId = UserId, SubscriptionIds = ["a", "b"] }, CancellationToken.None);
 
         result.Select(x => x.Id).Should().Equal("a", "b");
-        _manager.Verify(x => x.PauseAsync(It.IsAny<string>(), null, false), Times.Exactly(2));
+        _manager.Verify(x => x.PauseAsync(It.IsAny<string>(), null, false, false), Times.Exactly(2));
         _notifications.Verify(x => x.SendAsync<SubscriptionPausedEmailNotification>(
             It.Is<IList<Subscription>>(s => s.Count == 2), null, null), Times.Once);
     }
@@ -95,7 +95,7 @@ public class ProductSubscriptionsCommandHandlerTests
         var act = () => Handler().Handle(new PauseProductSubscriptionsCommand { UserId = UserId, SubscriptionIds = ["a", "b"] }, CancellationToken.None);
 
         await act.Should().ThrowAsync<Exception>();
-        _manager.Verify(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>()), Times.Never);
+        _manager.Verify(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
         _notifications.VerifyNoOtherCalls();
     }
 
@@ -107,6 +107,6 @@ public class ProductSubscriptionsCommandHandlerTests
         var act = () => Handler().Handle(new PauseProductSubscriptionsCommand { UserId = UserId, SubscriptionIds = ["a", "b"] }, CancellationToken.None);
 
         (await act.Should().ThrowAsync<ExecutionError>()).Which.Code.Should().Be("SUBSCRIPTION_ACTION_DISABLED");
-        _manager.Verify(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>()), Times.Never);
+        _manager.Verify(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
     }
 }

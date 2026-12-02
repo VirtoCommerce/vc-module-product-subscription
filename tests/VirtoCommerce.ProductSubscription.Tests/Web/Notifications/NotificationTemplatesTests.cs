@@ -219,6 +219,9 @@ public partial class NotificationTemplatesTests
             case SubscriptionCancelledEmailNotification cancelled:
                 cancelled.IsCancelledByStore = allowed;
                 break;
+            case SubscriptionPausedEmailNotification paused:
+                paused.IsPausedByStore = allowed;
+                break;
             case RenewalPaymentFailedEmailNotification failed:
                 failed.WillRetry = allowed;
                 failed.NextAttemptText = allowed ? "December 10, 2026" : string.Empty;
@@ -241,6 +244,11 @@ public partial class NotificationTemplatesTests
         {
             // The card-change button only when the store allows it; otherwise the store is named instead.
             (output.Contains("account/subscriptions?subscription=s1\" style=\"display:inline-block", StringComparison.Ordinal)).Should().Be(allowed);
+        }
+        if (match.Groups["type"].Value == nameof(SubscriptionPausedEmailNotification) && match.Groups["part"].Value == "body")
+        {
+            // A pause the store set names the store; the customer's own pause does not.
+            output.Contains("<p>Shop", StringComparison.Ordinal).Should().Be(allowed && fileName == "SubscriptionPausedEmailNotification_body.html");
         }
         if (match.Groups["type"].Value == nameof(SubscriptionCreatedEmailNotification) && match.Groups["part"].Value == "subject")
         {

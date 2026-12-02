@@ -53,7 +53,7 @@ public class CustomerActionsTests
             .Setup(x => x.GetAsync(It.IsAny<IList<string>>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync([new Renewal { Id = RenewalId, StoreId = StoreId, CustomerId = UserId }]);
         _subscriptionManager.Setup(x => x.SkipNextAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync(_subscription);
-        _subscriptionManager.Setup(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync(_subscription);
+        _subscriptionManager.Setup(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>(), It.IsAny<bool>())).ReturnsAsync(_subscription);
         _subscriptionManager.Setup(x => x.ResumeAsync(It.IsAny<string>())).ReturnsAsync(_subscription);
         _subscriptionManager.Setup(x => x.ChangeAsync(It.IsAny<string>(), It.IsAny<SubscriptionChange>())).ReturnsAsync(_subscription);
         _renewalProcessor.Setup(x => x.SkipAsync(It.IsAny<string>())).ReturnsAsync(new Renewal());
@@ -179,7 +179,7 @@ public class CustomerActionsTests
         await ShouldBeDisabled(() => SubscriptionHandler().Handle(new PauseProductSubscriptionCommand { SubscriptionId = SubscriptionId, UserId = UserId }, CancellationToken.None));
         await SubscriptionHandler().Handle(new ResumeProductSubscriptionCommand { SubscriptionId = SubscriptionId, UserId = UserId }, CancellationToken.None);
 
-        _subscriptionManager.Verify(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>()), Times.Never);
+        _subscriptionManager.Verify(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
         _subscriptionManager.Verify(x => x.ResumeAsync(SubscriptionId), Times.Once);
     }
 
