@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}Sua entrega de {{ lines[0].product_name }} em {{ delivery_date_text }} foi pulada{% else %}Sua entrega de {{ delivery_date_text }} foi pulada{% endif %}
+Sua entrega de {{ delivery_date_text }} foi pulada

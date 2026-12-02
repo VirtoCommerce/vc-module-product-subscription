@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}Ihre Lieferung von {{ lines[0].product_name }} vom {{ delivery_date_text }} wurde übersprungen{% else %}Ihre Lieferung vom {{ delivery_date_text }} wurde übersprungen{% endif %}
+Ihre Lieferung vom {{ delivery_date_text }} wurde übersprungen

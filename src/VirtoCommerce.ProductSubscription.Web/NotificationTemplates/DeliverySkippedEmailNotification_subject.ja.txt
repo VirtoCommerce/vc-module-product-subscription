@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}{{ delivery_date_text }}の{{ lines[0].product_name }}のお届けをスキップしました{% else %}{{ delivery_date_text }}のお届けをスキップしました{% endif %}
+{{ delivery_date_text }}のお届けをスキップしました

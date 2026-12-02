@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}Se ha omitido tu entrega de {{ lines[0].product_name }} del {{ delivery_date_text }}{% else %}Se ha omitido tu entrega del {{ delivery_date_text }}{% endif %}
+Se ha omitido tu entrega del {{ delivery_date_text }}

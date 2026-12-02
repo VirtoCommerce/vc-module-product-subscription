@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}Votre livraison de {{ lines[0].product_name }} du {{ delivery_date_text }} est sautée{% else %}Votre livraison du {{ delivery_date_text }} est sautée{% endif %}
+Votre livraison du {{ delivery_date_text }} est sautée

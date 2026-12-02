@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}Leveringen av {{ lines[0].product_name }} {{ delivery_date_text }} er hoppet over{% else %}Leveringen {{ delivery_date_text }} er hoppet over{% endif %}
+Leveringen {{ delivery_date_text }} er hoppet over

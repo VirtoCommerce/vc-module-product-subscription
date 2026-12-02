@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}A sua entrega de {{ lines[0].product_name }} em {{ delivery_date_text }} foi saltada{% else %}A sua entrega de {{ delivery_date_text }} foi saltada{% endif %}
+A sua entrega de {{ delivery_date_text }} foi saltada

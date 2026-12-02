@@ -1,1 +1,1 @@
-{% if lines.size == 1 %}Tuotteen {{ lines[0].product_name }} toimituksesi {{ delivery_date_text }} on ohitettu{% else %}Toimituksesi {{ delivery_date_text }} on ohitettu{% endif %}
+Toimituksesi {{ delivery_date_text }} on ohitettu
