@@ -82,8 +82,9 @@ gives; test its own behaviour in the storefront, not here.
 ### Translations
 
 Messages live in `src/locales/<two-letter locale>.json`, all under one top-level key, `product_subscription`, so they
-cannot clash with the storefront's. The scaffold wrote one file per storefront language, each in English:
-translate them. Languages: de, en, es, fi, fr, it, ja, no, pl, pt, ru, sv, zh.
+cannot clash with the storefront's. A culture with its own file (`pt-BR.json`) uses it; other cultures of that
+language use the two-letter file (`pt.json`, European Portuguese). The scaffold wrote one file per storefront language,
+each in English: translate them. Languages: de, en, es, fi, fr, it, ja, no, pl, pt, pt-BR, ru, sv, zh.
 
 `src/i18n.ts` merges them into the storefront's i18n at startup and again on every language switch. A language
 without a file (one the storefront adds later, say) falls back to `en`. Use them as `$t("product_subscription.…")`;
