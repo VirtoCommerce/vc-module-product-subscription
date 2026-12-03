@@ -39,8 +39,9 @@ export const ROUTES = {
 export const graphqlClient = { query: async () => ({ data: {} }), mutate: async () => ({ data: {} }) };
 export const getProductRoute = (id: string) => ({ name: "Product", params: { productId: id } });
 export const prepareLineItem = <T>(item: T) => item;
+const twoDigits = (value: number) => String(value).padStart(2, "0");
 export const toLocalDateOnly = (date: Date) =>
-  `${date.getFullYear()}-${`${date.getMonth() + 1}`.padStart(2, "0")}-${`${date.getDate()}`.padStart(2, "0")}`;
+  `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 export const savedCardLabel = (brand: string | null | undefined, last4: string | null | undefined, fallback: string) =>
   `${brand || fallback} •••• ${last4 ?? "????"}`;
 export const savedCardExpiry = (month: string | number | null | undefined, year: string | number | null | undefined) =>
