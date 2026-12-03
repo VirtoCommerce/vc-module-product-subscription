@@ -55,7 +55,12 @@
       "one_time": "Kertaosto",
       "subscribe": "Tilaa ja säästä",
       "benefit_reminder": "Lähetämme sähköpostin ennen jokaista toimitusta. Ei yllättäviä veloituksia.",
-      "benefit_cancel": "Ohita, keskeytä tai peruuta milloin tahansa.",
+      "benefit_actions": {
+        "skip_pause": "Ohita, keskeytä tai peruuta milloin tahansa.",
+        "skip": "Ohita tai peruuta milloin tahansa.",
+        "pause": "Keskeytä tai peruuta milloin tahansa.",
+        "default": "Peruuta milloin tahansa."
+      },
       "sign_in_required": "Kirjaudu sisään tilataksesi.",
       "in_cart_subscription": "Ostoskorissasi tilauksena · {interval}",
       "in_cart_once": "Ostoskorissasi kertaostona",
@@ -67,7 +72,10 @@
     "how_it_works": {
       "link": "Näin se toimii",
       "title": "Näin tilaukset toimivat",
-      "lead": "Saat säännöllisesti ostamasi tuotteet omassa aikataulussasi ja edullisemmin. Päätät itse: voit ohittaa, muuttaa tai peruuttaa toimituksen milloin tahansa ennen määräaikaa.",
+      "lead": {
+        "skip": "Saat säännöllisesti ostamasi tuotteet omassa aikataulussasi ja edullisemmin. Päätät itse: voit ohittaa, muuttaa tai peruuttaa toimituksen milloin tahansa ennen määräaikaa.",
+        "default": "Saat säännöllisesti ostamasi tuotteet omassa aikataulussasi ja edullisemmin. Päätät itse: voit muuttaa tai peruuttaa toimituksen milloin tahansa ennen määräaikaa."
+      },
       "steps": {
         "title": "Näin se toimii",
         "choose": {
@@ -101,17 +109,28 @@
           ]
         },
         "changes": {
-          "title": "Ohita, keskeytä tai muuta",
-          "items": [
-            "Ohita toimitus, keskeytä tilaus tai muuta määrää, toimitusväliä tai seuraavaa päivää kohdassa ”Tili › Tilaukset”.",
-            "Määräaikaan mennessä, päivää ennen tilauspäivää, tehdyt muutokset koskevat seuraavaa toimitusta.",
-            "Jos tarvitset tuotteet aiemmin, tilaa heti."
-          ]
+          "title": {
+            "skip_pause": "Ohita, keskeytä tai muuta",
+            "skip": "Ohita tai muuta",
+            "pause": "Keskeytä tai muuta",
+            "default": "Muuta tilausta"
+          },
+          "manage": {
+            "skip_pause": "Ohita toimitus, keskeytä tilaus tai muuta määrää, toimitusväliä tai seuraavaa päivää kohdassa ”Tili › Tilaukset”.",
+            "skip": "Ohita toimitus tai muuta määrää, toimitusväliä tai seuraavaa päivää kohdassa ”Tili › Tilaukset”.",
+            "pause": "Keskeytä tilaus tai muuta määrää, toimitusväliä tai seuraavaa päivää kohdassa ”Tili › Tilaukset”.",
+            "default": "Muuta määrää, toimitusväliä tai seuraavaa päivää kohdassa ”Tili › Tilaukset”."
+          },
+          "items": ["Määräaikaan mennessä, päivää ennen tilauspäivää, tehdyt muutokset koskevat seuraavaa toimitusta."],
+          "order_now": "Jos tarvitset tuotteet aiemmin, tilaa heti."
         },
         "payment": {
           "title": "Maksu",
+          "charge": {
+            "change_card": "Veloitamme kassalla tallentamaltasi kortilta. Voit vaihtaa korttia milloin tahansa.",
+            "default": "Veloitamme kassalla tallentamaltasi kortilta."
+          },
           "items": [
-            "Veloitamme kassalla tallentamaltasi kortilta. Voit vaihtaa korttia milloin tahansa.",
             "Maksu varataan tilausta tehtäessä ja veloitetaan, kun tilaus lähetetään.",
             "Jos maksu epäonnistuu, yritämme uudelleen ja ilmoitamme sinulle ennen kuin tilaus keskeytetään."
           ]
