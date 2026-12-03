@@ -306,6 +306,21 @@
       "subscriptions": "定期購入 {numbers}。 | 定期購入 {numbers}。",
       "manage": "定期購入を管理"
     },
+    "payment_failure": {
+      "title": "支払い失敗",
+      "badge": "支払い失敗",
+      "reasons": {
+        "CARD_DECLINED": "カードが拒否されました。",
+        "RETRIES_EXHAUSTED": "何度か試みましたが、カードに請求できませんでした。",
+        "NO_CARD": "この定期購入に請求できるカードがありません。",
+        "PAYMENT_FAILED": "このご注文のお支払いを受け取れませんでした。",
+        "UNHANDLED": "このご注文のお支払いを受け取れませんでした。"
+      },
+      "next_attempt": "{date}に再試行します。",
+      "retry_soon": "自動的に再試行します。",
+      "change_card": "カードを変更",
+      "contact_store": "別のカードでお支払いになる場合は、ストアにお問い合わせください。"
+    },
     "configuration": {
       "unavailable_value": "{name} — 利用できなくなりました",
       "product_quantity": "{name} × {quantity}",

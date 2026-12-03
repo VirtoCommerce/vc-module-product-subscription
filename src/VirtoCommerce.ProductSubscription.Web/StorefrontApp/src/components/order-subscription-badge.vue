@@ -13,11 +13,27 @@
   >
     {{ $t("product_subscriptions.order.badge") }}
   </VcBadge>
+
+  <!-- The payment of a subscription order failed; the order page tells why and what to do. -->
+  <VcBadge
+    v-if="paymentFailure"
+    class="order-subscription-badge"
+    :color="paymentFailureColor(paymentFailure)"
+    variant="soft"
+    size="sm"
+    rounded
+    nowrap
+    :title="paymentFailureText(paymentFailure)"
+    :data-test-id="`order-payment-failure-badge-${order.id}`"
+  >
+    {{ $t("product_subscriptions.payment_failure.badge") }}
+  </VcBadge>
 </template>
 
 <script setup lang="ts">
 import { onMounted } from "vue";
 import { useOrderSubscriptions } from "../composables/useOrderSubscriptions";
+import { paymentFailureColor, useRenewalReasons } from "../composables/useRenewalReasons";
 import type { CustomerOrderType } from "@vc-frontend/core";
 
 interface IProps {
@@ -26,9 +42,11 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { ensure, renewalFor } = useOrderSubscriptions();
+const { ensure, renewalFor, paymentFailureFor } = useOrderSubscriptions();
+const { paymentFailureText } = useRenewalReasons();
 
 const renewal = renewalFor(() => props.order.id);
+const paymentFailure = paymentFailureFor(() => props.order.id);
 
 onMounted(() => {
   void ensure(props.order.id);

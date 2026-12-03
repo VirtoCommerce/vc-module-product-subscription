@@ -180,7 +180,12 @@ import SubscriptionCardModal from "../components/subscription-card-modal.vue";
 import SubscriptionConfirmModal from "../components/subscription-confirm-modal.vue";
 import SubscriptionDelivery from "../components/subscription-delivery.vue";
 import { useSubscriptionOffers } from "../composables/useSubscriptionOffers";
-import { ATTENTION_RENEWAL_STATES, UPCOMING_DELIVERY_STATE, UPCOMING_ID_PREFIX } from "../constants";
+import {
+  ATTENTION_RENEWAL_STATES,
+  CHANGE_CARD_ACTION,
+  UPCOMING_DELIVERY_STATE,
+  UPCOMING_ID_PREFIX,
+} from "../constants";
 import {
   addInterval,
   fetchAllPages,
@@ -381,6 +386,27 @@ async function revealTarget(): Promise<void> {
     deliveryCard.scrollIntoView({ block: "start" });
   } else {
     anchor?.scrollIntoView({ block: "center" });
+  }
+}
+
+/**
+ * "Change card" on the page of an order whose payment failed (`?action=change-card`) opens the card picker for the
+ * delivery of that subscription: all its subscriptions whose card can be changed, as the delivery's menu does.
+ */
+function openRequestedAction(): void {
+  const id = targetSubscriptionId.value;
+  if (!id || route.query.action !== CHANGE_CARD_ACTION) {
+    return;
+  }
+  const delivery = deliveries.value.find(
+    (x) => ATTENTION_RENEWAL_STATES.has(x.state) && x.items.some((item) => item.subscriptionId === id),
+  );
+  const ids = delivery ? delivery.items.map((x) => x.subscriptionId) : [id];
+  const targets = ids
+    .map((x) => subscriptionsById.value[x])
+    .filter((x): x is SubscriptionType => !!x?.canChangePaymentMethod);
+  if (targets.length) {
+    changeCard(targets);
   }
 }
 
@@ -782,6 +808,7 @@ function resume(subscription: SubscriptionType): void {
 onMounted(async () => {
   await load();
   await revealTarget();
+  openRequestedAction();
 });
 </script>
 

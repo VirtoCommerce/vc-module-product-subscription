@@ -306,6 +306,21 @@
       "subscriptions": "订阅 {numbers}。 | 订阅 {numbers}。",
       "manage": "管理订阅"
     },
+    "payment_failure": {
+      "title": "付款失败",
+      "badge": "付款失败",
+      "reasons": {
+        "CARD_DECLINED": "您的卡被拒绝。",
+        "RETRIES_EXHAUSTED": "多次尝试后仍无法从您的卡扣款。",
+        "NO_CARD": "此订阅没有可扣款的卡。",
+        "PAYMENT_FAILED": "我们未能收取此订单的款项。",
+        "UNHANDLED": "我们未能收取此订单的款项。"
+      },
+      "next_attempt": "我们将于 {date} 再次尝试。",
+      "retry_soon": "我们会自动再次尝试。",
+      "change_card": "更换卡片",
+      "contact_store": "如需使用其他卡付款，请联系商店。"
+    },
     "configuration": {
       "unavailable_value": "{name} — 已不可用",
       "product_quantity": "{name} × {quantity}",

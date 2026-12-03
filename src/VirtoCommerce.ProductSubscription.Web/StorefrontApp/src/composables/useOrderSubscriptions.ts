@@ -23,6 +23,20 @@ export type OrderRenewalType = {
   scheduledDate: string;
 };
 
+/** Why the payment of a subscription order failed, and what the buyer can do about it. */
+export type OrderPaymentFailureType = {
+  /** A stable code: CARD_DECLINED, RETRIES_EXHAUSTED, NO_CARD or PAYMENT_FAILED (a newer server may add one). */
+  reason: string;
+  /** The declined payment is charged again automatically. */
+  isRetryScheduled: boolean;
+  /** When it is charged again; none when the payment provider retries on its own. */
+  nextAttemptDate?: string;
+  /** The store lets the buyer choose another card for the subscription. */
+  canChangeCard: boolean;
+  /** The subscription to open on the Subscriptions page, to change its card. */
+  subscriptionId?: string;
+};
+
 /** The server answers at most this many orders per request: a page of order history. */
 const BATCH_SIZE = 100;
 
@@ -101,6 +115,23 @@ const useOrderSubscriptionsState = createGlobalState(() => {
     });
   }
 
+  /** Why this order's payment failed, for an order a subscription placed (on its date or with Order now). */
+  function paymentFailureFor(orderId: MaybeRefOrGetter<string | undefined>) {
+    return computed<OrderPaymentFailureType | undefined>(() => {
+      const id = toValue(orderId);
+      const info = id ? infos.value.get(id) : undefined;
+      return info?.renewalId && info.paymentFailureReason
+        ? {
+            reason: info.paymentFailureReason,
+            isRetryScheduled: info.isPaymentRetryScheduled,
+            nextAttemptDate: info.nextPaymentAttemptDate ?? undefined,
+            canChangeCard: info.canChangeCard,
+            subscriptionId: info.subscriptions[0]?.subscriptionId,
+          }
+        : undefined;
+    });
+  }
+
   /** The subscriptions behind this order's lines, each once. */
   function subscriptionsOf(orderId: MaybeRefOrGetter<string | undefined>) {
     return computed(() => {
@@ -114,7 +145,7 @@ const useOrderSubscriptionsState = createGlobalState(() => {
     });
   }
 
-  return { ensure, subscriptionFor, subscriptionsOf, renewalFor };
+  return { ensure, subscriptionFor, subscriptionsOf, renewalFor, paymentFailureFor };
 });
 
 export function useOrderSubscriptions() {

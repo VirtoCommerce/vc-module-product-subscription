@@ -306,6 +306,21 @@
       "subscriptions": "Assinatura {numbers}. | Assinaturas {numbers}.",
       "manage": "Gerenciar assinaturas"
     },
+    "payment_failure": {
+      "title": "Falha no pagamento",
+      "badge": "Falha no pagamento",
+      "reasons": {
+        "CARD_DECLINED": "Seu cartão foi recusado.",
+        "RETRIES_EXHAUSTED": "Não conseguimos cobrar seu cartão após várias tentativas.",
+        "NO_CARD": "Não há nenhum cartão que possamos cobrar por esta assinatura.",
+        "PAYMENT_FAILED": "Não conseguimos cobrar o pagamento deste pedido.",
+        "UNHANDLED": "Não conseguimos cobrar o pagamento deste pedido."
+      },
+      "next_attempt": "Tentaremos novamente em {date}.",
+      "retry_soon": "Tentaremos novamente automaticamente.",
+      "change_card": "Trocar cartão",
+      "contact_store": "Para pagar com outro cartão, entre em contato com a loja."
+    },
     "configuration": {
       "unavailable_value": "{name} — não está mais disponível",
       "product_quantity": "{name} × {quantity}",

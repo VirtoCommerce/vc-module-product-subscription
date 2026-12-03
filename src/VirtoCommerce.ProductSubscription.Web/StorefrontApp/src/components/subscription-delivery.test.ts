@@ -105,6 +105,36 @@ describe("SubscriptionDelivery", () => {
     );
   });
 
+  describe("payment failed", () => {
+    it("shows the same title, reason and next attempt as the order page, in warning while a retry is due", () => {
+      const wrapper = mountDelivery({
+        renewal: renewal("RetryScheduled", {
+          nextAttemptDate: "2026-12-05T10:00:00Z",
+          lastErrorCode: "CARD_DECLINED_WILL_RETRY",
+          paymentFailureReason: "CARD_DECLINED",
+        }),
+      });
+      const issue = wrapper.find("[data-test-id='subscription-delivery-issue']");
+
+      expect(issue.attributes("title")).toBe("product_subscriptions.payment_failure.title");
+      expect(issue.attributes("color")).toBe("warning");
+      expect(issue.text()).toContain(
+        'product_subscriptions.payment_failure.reasons.CARD_DECLINED product_subscriptions.payment_failure.next_attempt {"date":"2026-12-05"}',
+      );
+    });
+
+    it("is danger once the payment failed for good", () => {
+      const wrapper = mountDelivery({
+        renewal: renewal("Failed", { lastErrorCode: "RETRIES_EXHAUSTED", paymentFailureReason: "RETRIES_EXHAUSTED" }),
+      });
+      const issue = wrapper.find("[data-test-id='subscription-delivery-issue']");
+
+      expect(issue.attributes("color")).toBe("danger");
+      expect(issue.text()).toContain("product_subscriptions.payment_failure.reasons.RETRIES_EXHAUSTED");
+      expect(issue.text()).not.toContain("next_attempt");
+    });
+  });
+
   it("links an ordered delivery to its order", () => {
     const wrapper = mountDelivery({ renewal: renewal("Ordered", { orderId: "order-1", orderNumber: "CO-1" }) });
     const link = wrapper.findComponent({ name: "VcLink" });
