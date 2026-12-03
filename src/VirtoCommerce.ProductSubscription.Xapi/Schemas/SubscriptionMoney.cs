@@ -57,7 +57,8 @@ public static class SubscriptionMoney
         return new Money(amount.Value, currency);
     }
 
-    private static string GetCultureName(IResolveFieldContext context)
+    /// <summary>The query's <c>cultureName</c> argument, remembered by <see cref="RememberCultureName"/>; null when none.</summary>
+    public static string GetCultureName(IResolveFieldContext context)
     {
         if (context.UserContext.TryGetValue(CultureNameArgument, out var value) && value is string cultureName && !string.IsNullOrEmpty(cultureName))
         {

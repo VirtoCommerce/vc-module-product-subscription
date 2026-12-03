@@ -78,7 +78,7 @@
         :collapsed="!showInactive"
         data-test-id="subscriptions-inactive"
       >
-        <VcLineItems :items="inactiveLines" with-image :with-header="false">
+        <VcLineItems :items="inactiveLines" with-image with-properties :with-header="false">
           <template #after-title="{ item }">
             <span
               v-if="subscriptionsById[item.id]"
@@ -158,7 +158,6 @@ import {
   useNotifications,
   usePageHead,
 } from "@vc-frontend/core";
-import type { PreparedLineItemType } from "@vc-frontend/core";
 import {
   acceptSubscriptionRenewal,
   cancelProductSubscription,
@@ -190,6 +189,7 @@ import {
   subscriptionAnchorId,
   subscriptionErrorMessage,
 } from "../utils";
+import type { SubscriptionLineType } from "../utils";
 import type { ProductSubscriptionFieldsFragment, RenewalFieldsFragment } from "../api/graphql/types";
 
 type SubscriptionType = ProductSubscriptionFieldsFragment;
@@ -347,7 +347,7 @@ const nextDelivery = computed(() => {
 });
 const actionCount = computed(() => deliveries.value.filter((x) => ATTENTION_RENEWAL_STATES.has(x.state)).length);
 
-const inactiveLines = computed<PreparedLineItemType[]>(() =>
+const inactiveLines = computed<SubscriptionLineType[]>(() =>
   inactiveSubscriptions.value.map((x) => ({
     id: x.id,
     name: x.productName ?? "",
@@ -355,6 +355,7 @@ const inactiveLines = computed<PreparedLineItemType[]>(() =>
     route: getProductRoute(x.productId),
     productId: x.productId,
     sku: x.sku ?? undefined,
+    properties: x.variationProperties,
   })),
 );
 
