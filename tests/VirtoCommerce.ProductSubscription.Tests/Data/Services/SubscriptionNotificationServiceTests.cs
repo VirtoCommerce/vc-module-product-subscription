@@ -48,11 +48,23 @@ public class SubscriptionNotificationServiceTests
         TestService.FormatWithTime(null, CultureInfo.GetCultureInfo("en-US"), TimeZoneInfo.Utc).Should().BeEmpty();
     }
 
+    [Fact]
+    public void A_product_link_opens_the_product_page_by_id()
+    {
+        TestService.ProductUrl("https://shop.example.com/", "p 1").Should().Be("https://shop.example.com/product/p%201");
+        TestService.ProductUrl("https://shop.example.com/", null).Should().BeEmpty();
+    }
+
     private sealed class TestService() : SubscriptionNotificationService(null, null, null, null, null, null, null)
     {
         public static string Format(DateTime date, CultureInfo culture, TimeZoneInfo timeZone)
         {
             return new TestService().FormatDate(date, culture, timeZone);
+        }
+
+        public static string ProductUrl(string storeUrl, string productId)
+        {
+            return new TestService().GetProductUrl(storeUrl, productId);
         }
 
         public static string FormatWithTime(DateTime? date, CultureInfo culture, TimeZoneInfo timeZone)

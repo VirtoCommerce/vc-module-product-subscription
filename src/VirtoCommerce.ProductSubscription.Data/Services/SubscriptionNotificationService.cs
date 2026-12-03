@@ -240,6 +240,7 @@ public partial class SubscriptionNotificationService(
         }
 
         line.ManageUrl = GetManageUrl(storeUrl, line.SubscriptionId);
+        line.ProductUrl = GetProductUrl(storeUrl, line.ProductId);
     }
 
     /// <summary>A renewal item's product, quantity and configuration; the subscription fills what the item lacks.</summary>
@@ -247,6 +248,7 @@ public partial class SubscriptionNotificationService(
     {
         line.SubscriptionId = subscription?.Id ?? item.SubscriptionId;
         line.SubscriptionNumber = subscription?.Number ?? string.Empty;
+        line.ProductId = item.ProductId ?? subscription?.ProductId;
         line.ProductName = item.ProductName ?? subscription?.ProductName;
         line.Quantity = item.Quantity;
         line.ConfigurationLines = CreateConfigurationLines(item.Configuration ?? subscription?.Configuration);
@@ -264,6 +266,7 @@ public partial class SubscriptionNotificationService(
 
         line.SubscriptionId = subscription.Id;
         line.SubscriptionNumber = subscription.Number ?? string.Empty;
+        line.ProductId = subscription.ProductId;
         line.ProductName = subscription.ProductName;
         line.Quantity = subscription.Quantity;
         line.ConfigurationLines = CreateConfigurationLines(subscription.Configuration);
@@ -397,6 +400,12 @@ public partial class SubscriptionNotificationService(
     {
         var url = $"{storeUrl}account/subscriptions";
         return string.IsNullOrEmpty(subscriptionId) ? url : $"{url}?subscription={Uri.EscapeDataString(subscriptionId)}";
+    }
+
+    /// <summary>The storefront's product page by id (<c>/product/{id}</c>); empty without a product.</summary>
+    protected virtual string GetProductUrl(string storeUrl, string productId)
+    {
+        return string.IsNullOrEmpty(productId) ? string.Empty : $"{storeUrl}product/{Uri.EscapeDataString(productId)}";
     }
 
     protected virtual CultureInfo GetCulture(string languageCode)

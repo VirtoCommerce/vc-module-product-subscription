@@ -25,8 +25,16 @@ public class SubscriptionEmailLine
     /// <summary>The next delivery date of the subscription.</summary>
     public string NextDateText { get; set; }
 
-    /// <summary>Link to this subscription on the customer's subscriptions page.</summary>
+    /// <summary>
+    /// Link to this subscription on the customer's subscriptions page. A signed-out customer signs in first and then
+    /// lands on the subscription (the storefront keeps the link as the sign-in return URL).
+    /// </summary>
     public string ManageUrl { get; set; }
+
+    public string ProductId { get; set; }
+
+    /// <summary>Link to the product's page in the store, to subscribe again; empty without a product.</summary>
+    public string ProductUrl { get; set; }
 
     public bool IsAvailable { get; set; } = true;
 

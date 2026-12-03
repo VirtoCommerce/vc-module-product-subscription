@@ -85,6 +85,12 @@ public partial class NotificationTemplatesTests
         if (match.Groups["part"].Value == "body")
         {
             output.Should().Contain("Epson WorkForce WF-3640").And.Contain("SUB-000209").And.Contain("Shop");
+            // the subscription ID opens that subscription (after sign-in, when the customer is signed out)
+            output.Should().Contain(@"<a href=""https://shop.example.com/account/subscriptions?subscription=s1"" style=""color:#1f2933"">SUB-000209</a>");
+            if (match.Groups["type"].Value == nameof(SubscriptionCancelledEmailNotification))
+            {
+                output.Should().Contain(@"<a href=""https://shop.example.com/product/p1""");
+            }
         }
     }
 
@@ -203,6 +209,8 @@ public partial class NotificationTemplatesTests
                 TotalText = "$90.00",
                 NextDateText = "December 20, 2026",
                 ManageUrl = "https://shop.example.com/account/subscriptions?subscription=s1",
+                ProductId = "p1",
+                ProductUrl = "https://shop.example.com/product/p1",
                 IsAvailable = false,
                 Message = "Only 2 left",
             },
