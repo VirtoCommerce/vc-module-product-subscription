@@ -49,6 +49,9 @@ public class RenewalType : ExtendableGraphType<Renewal>
             .ResolveAsync(async context => await SubscriptionMoney.ToMoneyAsync(context, context.Source.OrderTotal, context.Source.Currency, context.Source.LanguageCode));
         Field(x => x.LastErrorMessage, nullable: true).Description("The last problem in English, for the admin and logs. Shoppers see lastErrorCode, translated.");
         Field(x => x.LastErrorCode, nullable: true).Description("Stable code of the last payment problem, for the storefront to translate: " + string.Join(", ", RenewalErrorCode.All));
+        Field<StringGraphType>("paymentFailureReason")
+            .Description("Why the payment of this delivery failed, for the storefront to translate: " + string.Join(", ", RenewalPaymentFailureReason.All) + "; null when it didn't")
+            .Resolve(x => RenewalPaymentFailureReason.Of(x.Source));
         Field(x => x.ReviewReason, nullable: true).Description("Why the renewal needs a review, in English, for the admin and logs. Shoppers see reviewReasonCode, translated.");
         Field(x => x.ReviewReasonCode, nullable: true).Description("Stable code of the review reason, for the storefront to translate: " + string.Join(", ", RenewalReviewReasonCode.All));
         Field<NonNullGraphType<ListGraphType<NonNullGraphType<RenewalItemType>>>>("items").Resolve(x => x.Source.Items);

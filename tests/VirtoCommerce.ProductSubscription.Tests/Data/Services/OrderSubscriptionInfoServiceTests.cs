@@ -97,6 +97,42 @@ public class OrderSubscriptionInfoServiceTests
     }
 
     [Fact]
+    public async Task A_renewal_order_whose_payment_failed_tells_the_reason_and_the_next_attempt()
+    {
+        AddSubscription("s1", "pepsi");
+        var nextAttempt = new DateTime(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc);
+        _renewals.Add(new Renewal
+        {
+            Id = "r1", Number = "REN-1", OrderId = "retrying", CustomerId = Customer, StoreId = "store",
+            State = RenewalState.RetryScheduled, LastErrorCode = RenewalErrorCode.CardDeclinedWillRetry, NextAttemptDate = nextAttempt,
+            Items = [new RenewalItem { SubscriptionId = "s1", ProductId = "pepsi" }],
+        });
+        _renewals.Add(new Renewal
+        {
+            Id = "r2", Number = "REN-2", OrderId = "failed", CustomerId = Customer, StoreId = "store",
+            State = RenewalState.Failed, LastErrorCode = RenewalErrorCode.RetriesExhausted, NextAttemptDate = nextAttempt,
+            Items = [new RenewalItem { SubscriptionId = "s1", ProductId = "pepsi" }],
+        });
+        _renewals.Add(new Renewal
+        {
+            Id = "r3", Number = "REN-3", OrderId = "paid", CustomerId = Customer, StoreId = "store",
+            State = RenewalState.Authorized,
+            Items = [new RenewalItem { SubscriptionId = "s1", ProductId = "pepsi" }],
+        });
+
+        var result = (await Service().GetForOrdersAsync(["retrying", "failed", "paid"], Customer)).ToDictionary(x => x.OrderId);
+
+        result["retrying"].PaymentFailureReason.Should().Be(RenewalPaymentFailureReason.CardDeclined);
+        result["retrying"].IsPaymentRetryScheduled.Should().BeTrue();
+        result["retrying"].NextPaymentAttemptDate.Should().Be(nextAttempt);
+        result["retrying"].StoreId.Should().Be("store");
+        result["failed"].PaymentFailureReason.Should().Be(RenewalPaymentFailureReason.RetriesExhausted);
+        result["failed"].IsPaymentRetryScheduled.Should().BeFalse();
+        result["failed"].NextPaymentAttemptDate.Should().BeNull();
+        result["paid"].PaymentFailureReason.Should().BeNull();
+    }
+
+    [Fact]
     public async Task A_checkout_order_lists_the_subscriptions_it_started()
     {
         AddSubscription("s1", "pepsi", initialOrderId: "checkout");

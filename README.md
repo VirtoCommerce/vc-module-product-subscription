@@ -94,7 +94,7 @@ The module follows the layered architecture of Virto Commerce modules:
 1. **Schedule** — `RenewalSchedulerJob` (a platform background job on the `ProductSubscription.Scheduler.CronExpression` schedule) runs `IRenewalProcessor`, which groups a customer's due subscriptions into one renewal (`Scheduled`)
 2. **Remind** — `ReminderLeadDays` before the delivery the customer gets a reminder with the maximum price (`Notified`)
 3. **Cutoff** — `CutoffHours` before the delivery the renewal is priced again through the cart; a higher price or an unavailable item moves it to `ReviewRequired`, otherwise the order is placed (`Ordered`)
-4. **Charge** — the saved card is authorized with `ProcessStoredPaymentAsync` (`Authorized`); a soft decline schedules a retry (`RetryScheduled`), 3-D Secure asks the customer to confirm (`PaymentActionRequired`), a hard decline fails the renewal and marks the card for update (`Failed`)
+4. **Charge** — the saved card is authorized with `ProcessStoredPaymentAsync` (`Authorized`); a soft decline schedules a retry (`RetryScheduled`), 3-D Secure asks the customer to confirm (`PaymentActionRequired`), a hard decline fails the renewal and marks the card for update (`Failed`). A failed renewal leaves the order's payment `Declined`, whatever the reason (a hard decline, the retries ran out, no card to charge), and the buyer sees why on the order (`orderSubscriptionInfos.paymentFailureReason`) and the delivery (`SubscriptionRenewal.paymentFailureReason`)
 5. **Capture** — the payment is captured at shipment, re-authorized first if the authorization expired (`Completed`)
 6. Each step is recorded in the renewal's history; renewals can also be skipped or cancelled before the order (`Skipped`, `Cancelled`)
 
