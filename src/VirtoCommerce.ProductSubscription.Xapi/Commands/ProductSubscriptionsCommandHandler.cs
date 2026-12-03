@@ -62,6 +62,12 @@ public class ProductSubscriptionsCommandHandler(
             var items = request.Items.GroupBy(x => x.SubscriptionId).Select(x => x.First()).ToList();
             var before = await EnsureAllowedAsync(request.UserId, items.Select(x => x.SubscriptionId).ToList(), actions => actions.CanSkip);
 
+            // Every delivery is checked before any is skipped, so a stale one leaves the others as they were.
+            foreach (var item in items)
+            {
+                SubscriptionSkipRules.EnsureCanSkip(before.First(x => x.Id == item.SubscriptionId), item.ExpectedNextOrderDate);
+            }
+
             var result = new List<Subscription>();
             foreach (var item in items)
             {

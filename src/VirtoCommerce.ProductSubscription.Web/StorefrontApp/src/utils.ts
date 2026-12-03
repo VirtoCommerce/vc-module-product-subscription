@@ -6,7 +6,19 @@ import type { Composer } from "vue-i18n";
 const ACTION_DISABLED_ERROR_CODE = "SUBSCRIPTION_ACTION_DISABLED";
 // A subscription action the server refused; the reasons a shopper can be told come with a code.
 const SUBSCRIPTION_ERROR_CODE = "SUBSCRIPTION_ERROR";
-const KNOWN_REASONS = new Set(["PRODUCT_IN_CART_MORE_THAN_ONCE", "NO_OWN_PRICE"]);
+/**
+ * Refusals of a page opened before the delivery changed (in another tab, by the scheduler or by the store): the delivery
+ * the customer acted on is no longer the one shown, so the page is reloaded.
+ */
+const OUTDATED_PAGE_REASONS = new Set([
+  "DELIVERY_ALREADY_SKIPPED",
+  "DELIVERY_ALREADY_ORDERED",
+  "DELIVERY_CANCELLED",
+  "DELIVERY_FAILED",
+  "DELIVERY_DATE_CHANGED",
+  "SUBSCRIPTION_NOT_ACTIVE",
+]);
+const KNOWN_REASONS = new Set(["PRODUCT_IN_CART_MORE_THAN_ONCE", "NO_OWN_PRICE", ...OUTDATED_PAGE_REASONS]);
 
 type SubscriptionGraphQLErrorType = {
   extensions?: { code?: unknown; reason?: unknown; data?: { reason?: unknown } };
@@ -132,20 +144,41 @@ export async function fetchAllPages<T>(
  * and meant for logs, so it is logged here instead of shown. (A renewal's own problem comes as a code and is translated
  * by `useRenewalReasons`.)
  */
+function graphQLErrorsOf(error: unknown): SubscriptionGraphQLErrorType[] {
+  return ((error ?? {}) as { graphQLErrors?: SubscriptionGraphQLErrorType[] }).graphQLErrors ?? [];
+}
+
+function refusalReason(graphQLErrors: SubscriptionGraphQLErrorType[]): unknown {
+  const refusal = graphQLErrors.find((x) => x.extensions?.code === SUBSCRIPTION_ERROR_CODE);
+  return refusal?.extensions?.data?.reason ?? refusal?.extensions?.reason;
+}
+
+/**
+ * Whether the server refused the action because the page is out of date: the delivery was skipped, ordered or moved
+ * since the page was loaded, or the store turned the action off. The page reloaded after it shows what is true now.
+ */
+export function isOutdatedPageRefusal(error: unknown): boolean {
+  const graphQLErrors = graphQLErrorsOf(error);
+  const reason = refusalReason(graphQLErrors);
+  return (
+    graphQLErrors.some((x) => x.extensions?.code === ACTION_DISABLED_ERROR_CODE) ||
+    (typeof reason === "string" && OUTDATED_PAGE_REASONS.has(reason))
+  );
+}
+
 export function subscriptionErrorMessage(
   error: unknown,
   t: TranslateType,
   key = "product_subscriptions.errors.generic",
 ): string {
   Logger.warn("product-subscriptions", error);
-  const { graphQLErrors = [] } = (error ?? {}) as { graphQLErrors?: SubscriptionGraphQLErrorType[] };
+  const graphQLErrors = graphQLErrorsOf(error);
   // The store turned this action off for customers after the page was loaded: say so instead of "try again".
   if (graphQLErrors.some((x) => x.extensions?.code === ACTION_DISABLED_ERROR_CODE)) {
     return t("product_subscriptions.errors.action_disabled");
   }
 
-  const refusal = graphQLErrors.find((x) => x.extensions?.code === SUBSCRIPTION_ERROR_CODE);
-  const reason = refusal?.extensions?.data?.reason ?? refusal?.extensions?.reason;
+  const reason = refusalReason(graphQLErrors);
   if (typeof reason === "string" && KNOWN_REASONS.has(reason)) {
     return t(`product_subscriptions.errors.reasons.${reason}`);
   }

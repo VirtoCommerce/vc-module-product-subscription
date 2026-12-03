@@ -47,7 +47,13 @@
       "action_disabled": "此商店不允许此操作。请联系商店。",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "此商品在购物车中出现了多次。要订阅这一行，请订阅该商品的每一行，或删除其他行。",
-        "NO_OWN_PRICE": "此商品没有自己的价格。请选择其中一个款式进行订阅。"
+        "NO_OWN_PRICE": "此商品没有自己的价格。请选择其中一个款式进行订阅。",
+        "DELIVERY_ALREADY_SKIPPED": "此次配送已被跳过。我们已更新页面。",
+        "DELIVERY_ALREADY_ORDERED": "此次配送已下单，无法跳过。我们已更新页面。",
+        "DELIVERY_CANCELLED": "此次配送已取消，无需跳过。我们已更新页面。",
+        "DELIVERY_FAILED": "此次配送未能下单，无需跳过。我们已更新页面。",
+        "DELIVERY_DATE_CHANGED": "您打开页面后，此次配送已发生变化。我们已更新页面：请核对日期后重试。",
+        "SUBSCRIPTION_NOT_ACTIVE": "此订阅已不再有效，没有可跳过的配送。我们已更新页面。"
       }
     },
     "purchase_options": {
