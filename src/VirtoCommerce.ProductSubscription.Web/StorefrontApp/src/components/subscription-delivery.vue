@@ -124,7 +124,7 @@
         </div>
       </VcAlert>
 
-      <VcLineItems :items="lines" with-image with-price with-total>
+      <VcLineItems :items="lines" with-image with-properties with-price with-total>
         <template #titles>
           <div class="subscription-delivery__quantity-title">{{ $t("product_subscriptions.deliveries.quantity") }}</div>
         </template>
@@ -202,11 +202,12 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { getProductRoute, ROUTES } from "@vc-frontend/core";
-import type { MoneyType, PreparedLineItemType } from "@vc-frontend/core";
+import type { MoneyType } from "@vc-frontend/core";
 import { useRenewalReasons } from "../composables/useRenewalReasons";
 import { useSubscriptionOffers } from "../composables/useSubscriptionOffers";
 import { ATTENTION_RENEWAL_STATES, UPCOMING_DELIVERY_STATE } from "../constants";
 import { intervalLabel, subscriptionAnchorId } from "../utils";
+import type { SubscriptionLineType } from "../utils";
 import SubscriptionConfiguration from "./subscription-configuration.vue";
 import SubscriptionItemMenu from "./subscription-item-menu.vue";
 import type { ProductSubscriptionFieldsFragment, RenewalFieldsFragment } from "../api/graphql/types";
@@ -325,7 +326,7 @@ const hint = computed(() => {
     : t("product_subscriptions.deliveries.cutoff_passed");
 });
 
-const lines = computed<PreparedLineItemType[]>(() =>
+const lines = computed<SubscriptionLineType[]>(() =>
   props.renewal.items.map((item) => {
     // Price per item: the product's current catalog price (its subscription offer). The renewal has its own unit
     // price only as a number; when it differs (a price change to review) the catalog price would not add up to the
@@ -340,6 +341,7 @@ const lines = computed<PreparedLineItemType[]>(() =>
       route: getProductRoute(item.productId),
       productId: item.productId,
       sku: item.sku ?? undefined,
+      properties: subscriptionOf(item.subscriptionId)?.variationProperties,
       quantity: item.quantity,
       listPrice: unitPrice,
       actualPrice: unitPrice,

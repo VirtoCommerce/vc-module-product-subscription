@@ -387,4 +387,22 @@ describe("subscriptions page", () => {
       expect(wrapper.find("[data-test-id='subscription-cancel-a']").exists()).toBe(false);
     });
   });
+
+  it("shows a paused or cancelled variation's properties, and none for a product without variations", async () => {
+    const color = [{ name: "Color", label: "Color", value: "Red" }];
+    serve({
+      subscriptions: [
+        subscription("a", { status: "Paused", variationProperties: color }),
+        subscription("b", { status: "Cancelled", variationProperties: [] }),
+      ],
+    });
+    const wrapper = await mountPage({
+      VcWidget: { template: "<div><slot /></div>" },
+      VcLineItems: { name: "VcLineItems", props: { items: Array, withProperties: Boolean }, template: "<div />" },
+    });
+    const lineItems = wrapper.findComponent({ name: "VcLineItems" });
+
+    expect(lineItems.props("withProperties")).toBe(true);
+    expect(lineItems.props("items").map((x: { properties?: unknown }) => x.properties)).toEqual([color, []]);
+  });
 });
