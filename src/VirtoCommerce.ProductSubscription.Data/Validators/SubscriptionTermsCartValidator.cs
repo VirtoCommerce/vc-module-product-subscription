@@ -80,6 +80,9 @@ public class SubscriptionTermsCartValidator : AbstractValidator<CartValidationCo
     /// <summary>
     /// A consent given for this checkout (the cart's CheckoutId, which xOrder replaces after each order), not revoked, to
     /// the store's current terms: a consent from an earlier order, or to terms that have changed since, doesn't count.
+    /// The terms are per language, and the consent records the hash of the text the customer read: it counts when that is
+    /// the current text in the order's language or in another store language (the storefront language can differ from the
+    /// cart's).
     /// </summary>
     protected virtual async Task<bool> HasConsentAsync(ShoppingCart cart)
     {
@@ -91,12 +94,28 @@ public class SubscriptionTermsCartValidator : AbstractValidator<CartValidationCo
         criteria.Take = ModuleConstants.SearchPageSize;
 
         var consents = (await _consentSearchService.SearchAsync(criteria))?.Results ?? [];
-        if (consents.Count == 0)
+        var activeConsents = consents.Where(x => x.RevokedDate == null).ToList();
+        if (activeConsents.Count == 0)
         {
             return false;
         }
 
-        var terms = await _termsService.GetTermsAsync(cart.StoreId);
-        return consents.Any(x => x.RevokedDate == null && (string.IsNullOrEmpty(terms?.Hash) || x.TermsHash == terms.Hash));
+        var orderLanguageTerms = await _termsService.GetTermsAsync(cart.StoreId, cart.LanguageCode);
+        if (string.IsNullOrEmpty(orderLanguageTerms?.Hash))
+        {
+            return true;
+        }
+
+        if (activeConsents.Any(x => x.TermsHash == orderLanguageTerms.Hash))
+        {
+            return true;
+        }
+
+        var currentHashes = (await _termsService.GetTermsInAllLanguagesAsync(cart.StoreId) ?? [])
+            .Select(x => x.Hash)
+            .Where(x => !string.IsNullOrEmpty(x))
+            .ToHashSet();
+
+        return activeConsents.Any(x => currentHashes.Contains(x.TermsHash));
     }
 }

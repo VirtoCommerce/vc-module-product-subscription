@@ -84,6 +84,44 @@ public class SubscriptionTermsCartValidatorTests
         result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.ErrorCode);
     }
 
+    // VCST-6995: the terms are per language; the consent records the hash of the text the customer read.
+    [Fact]
+    public async Task ConsentToTheTextInTheOrderLanguage_PlacesTheOrder()
+    {
+        SetupLanguageTerms();
+        SetupChoice("line-1");
+        SetupConsents(1, termsHash: "hash-pt-BR");
+
+        var result = await Validate(Cart(new LineItem { Id = "line-1" }, languageCode: "pt-BR"), OrderCreate);
+
+        result.Errors.Should().BeEmpty();
+        _terms.Verify(x => x.GetTermsAsync("store-1", "pt-BR"), Times.Once);
+    }
+
+    [Fact]
+    public async Task ConsentToTheCurrentTextInAnotherStoreLanguage_PlacesTheOrder()
+    {
+        SetupLanguageTerms();
+        SetupChoice("line-1");
+        SetupConsents(1, termsHash: "hash-en-US");
+
+        var result = await Validate(Cart(new LineItem { Id = "line-1" }, languageCode: "pt-BR"), OrderCreate);
+
+        result.Errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ConsentToAnOldTextOfTheOrderLanguage_RefusesTheOrder()
+    {
+        SetupLanguageTerms();
+        SetupChoice("line-1");
+        SetupConsents(1, termsHash: "hash-pt-BR-old");
+
+        var result = await Validate(Cart(new LineItem { Id = "line-1" }, languageCode: "pt-BR"), OrderCreate);
+
+        result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.ErrorCode);
+    }
+
     [Fact]
     public async Task RevokedConsent_RefusesTheOrder()
     {
@@ -152,9 +190,35 @@ public class SubscriptionTermsCartValidatorTests
             });
     }
 
-    private static ShoppingCart Cart(params LineItem[] lines)
+    private static ShoppingCart Cart(params LineItem[] lines) => Cart(lines, languageCode: null);
+
+    private static ShoppingCart Cart(LineItem line, string languageCode) => Cart([line], languageCode);
+
+    private static ShoppingCart Cart(LineItem[] lines, string languageCode)
     {
-        return new ShoppingCart { Id = "cart-1", CheckoutId = "checkout-1", CustomerId = "customer-1", StoreId = "store-1", Items = lines.ToList() };
+        return new ShoppingCart
+        {
+            Id = "cart-1",
+            CheckoutId = "checkout-1",
+            CustomerId = "customer-1",
+            StoreId = "store-1",
+            LanguageCode = languageCode,
+            Items = lines.ToList(),
+        };
+    }
+
+    /// <summary>The store has its terms in en-US (default) and pt-BR, each with its own hash.</summary>
+    private void SetupLanguageTerms()
+    {
+        _terms.Setup(x => x.GetTermsAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .ReturnsAsync((string _, string languageCode) => languageCode == "pt-BR"
+                ? new SubscriptionTerms { Version = "v2", Hash = "hash-pt-BR", Text = "Termos" }
+                : new SubscriptionTerms { Version = "v2", Hash = "hash-en-US", Text = "Terms" });
+        _terms.Setup(x => x.GetTermsInAllLanguagesAsync(It.IsAny<string>()))
+            .ReturnsAsync([
+                new SubscriptionTerms { Version = "v2", Hash = "hash-en-US", Text = "Terms" },
+                new SubscriptionTerms { Version = "v2", Hash = "hash-pt-BR", Text = "Termos" },
+            ]);
     }
 
     private sealed class TestCartAggregate : CartAggregate
