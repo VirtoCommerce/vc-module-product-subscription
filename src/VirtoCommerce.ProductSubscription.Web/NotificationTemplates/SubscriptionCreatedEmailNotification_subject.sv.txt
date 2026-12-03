@@ -1,1 +1,1 @@
-Din prenumeration är klar
+Din prenumeration hos {{ store_name }} är klar

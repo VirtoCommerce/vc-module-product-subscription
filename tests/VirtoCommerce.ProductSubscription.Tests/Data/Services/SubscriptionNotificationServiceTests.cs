@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using FluentAssertions;
+using VirtoCommerce.ProductSubscription.Core.Notifications;
 using VirtoCommerce.ProductSubscription.Data.Services;
 using Xunit;
 
@@ -53,6 +54,27 @@ public class SubscriptionNotificationServiceTests
     {
         TestService.ProductUrl("https://shop.example.com/", "p 1").Should().Be("https://shop.example.com/product/p%201");
         TestService.ProductUrl("https://shop.example.com/", null).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("pt-BR", "pt-BR")]
+    [InlineData("pt-PT", "pt")]
+    [InlineData("pt", "pt")]
+    [InlineData("nb-NO", "no")]
+    [InlineData("de-DE", "de")]
+    [InlineData("xx-XX", "en")]
+    public void Brazilian_portuguese_has_its_own_texts_and_other_cultures_use_their_language(string culture, string expected)
+    {
+        SubscriptionEmailTexts.GetLanguage(culture).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Portuguese_texts_differ_between_portugal_and_brazil()
+    {
+        SubscriptionEmailTexts.Frequency("pt-PT", VirtoCommerce.ProductSubscription.Core.Models.SubscriptionIntervalUnit.Week, 2).Should().Be("De 2 em 2 semanas");
+        SubscriptionEmailTexts.Frequency("pt-BR", VirtoCommerce.ProductSubscription.Core.Models.SubscriptionIntervalUnit.Week, 2).Should().Be("A cada 2 semanas");
+        SubscriptionEmailTexts.Footer("pt-PT", "Loja").LinkText.Should().Be("página de subscrições");
+        SubscriptionEmailTexts.Footer("pt-BR", "Loja").LinkText.Should().Be("página de assinaturas");
     }
 
     private sealed class TestService() : SubscriptionNotificationService(null, null, null, null, null, null, null)

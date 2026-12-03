@@ -1,0 +1,7 @@
+#import "../../fragments/productSubscriptionFields.graphql"
+
+mutation SkipProductSubscriptions($command: InputSkipProductSubscriptions!) {
+  skipProductSubscriptions(command: $command) {
+    ...productSubscriptionFields
+  }
+}

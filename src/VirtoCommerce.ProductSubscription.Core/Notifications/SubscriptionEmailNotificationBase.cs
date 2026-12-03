@@ -49,6 +49,15 @@ public abstract class SubscriptionEmailNotificationBase(string type) : EmailNoti
     /// </summary>
     public string RespondByText { get; set; }
 
+    /// <summary>The store lets customers skip a delivery (the store setting); the texts offer only what is allowed.</summary>
+    public bool CanSkip { get; set; }
+
+    /// <summary>The store lets customers pause a subscription.</summary>
+    public bool CanPause { get; set; }
+
+    /// <summary>The store lets customers pick another saved card for a subscription.</summary>
+    public bool CanChangeCard { get; set; }
+
     /// <summary>The footer of the email layout, in the email's language: why the customer gets it, with the store name.</summary>
     public string FooterIntroText { get; set; }
 

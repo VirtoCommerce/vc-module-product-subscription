@@ -1,1 +1,1 @@
-Revise sua entrega de {{ delivery_date_text }}
+Reveja a sua entrega de {{ delivery_date_text }}

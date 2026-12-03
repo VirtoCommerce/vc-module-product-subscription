@@ -1,1 +1,1 @@
-Twoja subskrypcja jest wstrzymana
+{% if lines.size == 1 %}Twoja subskrypcja produktu {{ lines[0].product_name }} jest wstrzymana{% else %}Twoje subskrypcje są wstrzymane{% endif %}

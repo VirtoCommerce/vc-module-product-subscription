@@ -356,7 +356,7 @@ public class SubscriptionManager(
         });
     }
 
-    public virtual Task<Subscription> SkipNextAsync(string subscriptionId, DateTime? expectedNextOrderDate = null)
+    public virtual Task<Subscription> SkipNextAsync(string subscriptionId, DateTime? expectedNextOrderDate = null, bool notify = true)
     {
         return WithLockAsync(subscriptionId, async subscription =>
         {
@@ -377,13 +377,16 @@ public class SubscriptionManager(
             subscription.SkipCount++;
             await subscriptionService.SaveChangesAsync([subscription]);
 
-            await notificationService.SendAsync<DeliverySkippedEmailNotification>([subscription], configure: x => x.SkippedDate = skippedDate);
+            if (notify)
+            {
+                await notificationService.SendAsync<DeliverySkippedEmailNotification>([subscription], configure: x => x.SkippedDate = skippedDate);
+            }
 
             return subscription;
         });
     }
 
-    public virtual Task<Subscription> PauseAsync(string subscriptionId, DateTime? resumeDate)
+    public virtual Task<Subscription> PauseAsync(string subscriptionId, DateTime? resumeDate, bool notify = true, bool byStore = false)
     {
         return WithLockAsync(subscriptionId, async subscription =>
         {
@@ -400,7 +403,10 @@ public class SubscriptionManager(
             subscription.PausedUntil = resumeDate?.ToUniversalTime();
             await subscriptionService.SaveChangesAsync([subscription]);
 
-            await notificationService.SendAsync<SubscriptionPausedEmailNotification>([subscription]);
+            if (notify)
+            {
+                await notificationService.SendAsync<SubscriptionPausedEmailNotification>([subscription], configure: x => x.IsPausedByStore = byStore);
+            }
 
             return subscription;
         });
@@ -429,7 +435,7 @@ public class SubscriptionManager(
         });
     }
 
-    public virtual Task<Subscription> CancelAsync(string subscriptionId, string reason)
+    public virtual Task<Subscription> CancelAsync(string subscriptionId, string reason, bool byStore = false, bool notify = true)
     {
         return WithLockAsync(subscriptionId, async subscription =>
         {
@@ -446,7 +452,10 @@ public class SubscriptionManager(
             subscription.PausedUntil = null;
             await subscriptionService.SaveChangesAsync([subscription]);
 
-            await notificationService.SendAsync<SubscriptionCancelledEmailNotification>([subscription]);
+            if (notify)
+            {
+                await notificationService.SendAsync<SubscriptionCancelledEmailNotification>([subscription], configure: x => x.IsCancelledByStore = byStore);
+            }
 
             return subscription;
         });

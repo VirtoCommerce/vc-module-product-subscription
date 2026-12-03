@@ -43,9 +43,20 @@ public interface ISubscriptionManager
     /// Skips the next delivery. <paramref name="expectedNextOrderDate"/> is the delivery the customer saw: when given and
     /// the subscription has moved on since (another skip, a change), the skip is refused instead of skipping a later one.
     /// </summary>
-    Task<Subscription> SkipNextAsync(string subscriptionId, System.DateTime? expectedNextOrderDate = null);
-    Task<Subscription> PauseAsync(string subscriptionId, System.DateTime? resumeDate);
+    /// <remarks><paramref name="notify"/> false: the caller sends one email for several subscriptions itself.</remarks>
+    Task<Subscription> SkipNextAsync(string subscriptionId, System.DateTime? expectedNextOrderDate = null, bool notify = true);
+
+    /// <remarks>
+    /// <paramref name="notify"/> false: the caller sends one email for several subscriptions itself.
+    /// <paramref name="byStore"/>: the store paused it (the back office), so the email says the store set the pause.
+    /// </remarks>
+    Task<Subscription> PauseAsync(string subscriptionId, System.DateTime? resumeDate, bool notify = true, bool byStore = false);
     Task<Subscription> ResumeAsync(string subscriptionId);
-    Task<Subscription> CancelAsync(string subscriptionId, string reason);
+
+    /// <summary>
+    /// Cancels the subscription. <paramref name="byStore"/>: the store cancelled it (the back office), so the email says
+    /// "we cancelled" instead of "you cancelled". <paramref name="notify"/> false: the caller sends one email itself.
+    /// </summary>
+    Task<Subscription> CancelAsync(string subscriptionId, string reason, bool byStore = false, bool notify = true);
     Task<Subscription> ChangeAsync(string subscriptionId, SubscriptionChange change);
 }

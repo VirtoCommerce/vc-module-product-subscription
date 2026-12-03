@@ -86,6 +86,7 @@ public partial class SubscriptionNotificationService(
             notification.AccentColor = GetAccentColor(store);
             notification.SubscriptionsUrl = $"{storeUrl}account/subscriptions";
             FillFooter(notification, store, languageCode);
+            FillCustomerActions(notification, store);
             notification.ManageUrl = GetManageUrl(storeUrl, renewal?.Items.FirstOrDefault(x => !x.IsExcluded)?.SubscriptionId ?? first?.Id);
             notification.OrderUrl = string.IsNullOrEmpty(renewal?.OrderId) ? string.Empty : $"{storeUrl}account/orders/{renewal.OrderId}";
             notification.From = store.EmailWithName ?? store.Email;
@@ -136,6 +137,14 @@ public partial class SubscriptionNotificationService(
         notification.CardText = await GetCardTextAsync(renewal?.StoredPaymentMethodId ?? first?.StoredPaymentMethodId);
 
         FillEventTexts(notification, subscriptions, renewal, culture, timeZone);
+    }
+
+    /// <summary>What the store lets customers do, so the texts offer only that (skip and card change are off by default).</summary>
+    protected virtual void FillCustomerActions(SubscriptionEmailNotificationBase notification, Store store)
+    {
+        notification.CanSkip = store.Settings.GetValue<bool>(ModuleConstants.Settings.Store.CustomerCanSkip);
+        notification.CanPause = store.Settings.GetValue<bool>(ModuleConstants.Settings.Store.CustomerCanPause);
+        notification.CanChangeCard = store.Settings.GetValue<bool>(ModuleConstants.Settings.Store.CustomerCanChangePaymentMethod);
     }
 
     /// <summary>The footer of the email layout in the email's language.</summary>
@@ -191,6 +200,9 @@ public partial class SubscriptionNotificationService(
         {
             case DeliverySkippedEmailNotification { SkippedDate: not null } skipped when renewal == null:
                 skipped.DeliveryDateText = FormatDate(skipped.SkippedDate.Value, culture, timeZone);
+                break;
+            case RenewalPaymentFailedEmailNotification failed:
+                failed.NextAttemptText = failed.WillRetry ? FormatDate(renewal?.NextAttemptDate, culture, timeZone) : string.Empty;
                 break;
             case SubscriptionPausedEmailNotification paused:
                 paused.PausedUntilText = FormatDate(subscriptions.Select(x => x.PausedUntil).FirstOrDefault(x => x != null), culture, timeZone);
@@ -300,11 +312,13 @@ public partial class SubscriptionNotificationService(
             line.FrequencyText = string.Empty;
             line.NextDateText = string.Empty;
             line.DiscountText = string.Empty;
+            line.PriceText = string.Empty;
             return;
         }
 
         line.FrequencyText = SubscriptionEmailTexts.Frequency(languageCode, subscription.IntervalUnit, subscription.IntervalCount);
         line.NextDateText = FormatDate(subscription.NextOrderDate, culture, timeZone);
+        line.PriceText = subscription.ReferencePrice is { } price ? FormatMoney(price * subscription.Quantity, currency, culture) : string.Empty;
         line.DiscountText = GetDiscountText(subscription, currency, culture, languageCode);
     }
 

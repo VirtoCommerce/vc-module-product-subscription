@@ -257,6 +257,7 @@
       "upcoming_hint": "You can change or skip this delivery until we send the reminder a few days before.",
       "cutoff_passed": "Being prepared — changes apply to the next delivery.",
       "needs_action": "Ships as soon as this is resolved.",
+      "respond_by": "Please respond by {date}, or this delivery won't be sent.",
       "ordered_hint": "Ordered — it's on its way.",
       "estimated_total": "Estimated total",
       "total": "Total",

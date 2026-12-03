@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   getSubscriptionRenewals: vi.fn(),
   orderProductSubscriptionNow: vi.fn(),
   pauseProductSubscription: vi.fn(),
+  pauseProductSubscriptions: vi.fn(),
+  cancelProductSubscriptions: vi.fn(),
   openModal: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
@@ -47,6 +49,9 @@ vi.mock("../api/graphql", () => ({
   getSubscriptionRenewals: h.getSubscriptionRenewals,
   orderProductSubscriptionNow: h.orderProductSubscriptionNow,
   pauseProductSubscription: h.pauseProductSubscription,
+  pauseProductSubscriptions: h.pauseProductSubscriptions,
+  cancelProductSubscriptions: h.cancelProductSubscriptions,
+  skipProductSubscriptions: vi.fn(),
   resumeProductSubscription: vi.fn(),
   retrySubscriptionRenewalPayment: vi.fn(),
   skipProductSubscription: vi.fn(),
@@ -290,11 +295,11 @@ describe("subscriptions page", () => {
     });
   });
 
-  it("pauses the other products when one of them fails", async () => {
+  it("pauses all products of a delivery in one call, so the customer gets one email", async () => {
     const a = subscription("a", { canPause: true });
     const b = subscription("b", { canPause: true });
     serve({ subscriptions: [a, b] });
-    h.pauseProductSubscription.mockRejectedValueOnce(new Error("refused")).mockResolvedValueOnce({});
+    h.pauseProductSubscriptions.mockResolvedValueOnce([{}, {}]);
     const wrapper = await mountPage();
 
     deliveries(wrapper)[0].vm.$emit("pause", [a, b]);
@@ -302,9 +307,38 @@ describe("subscriptions page", () => {
     const { onConfirm } = (h.openModal.mock.lastCall?.[0] as { props: { onConfirm: () => Promise<void> } }).props;
     await onConfirm();
 
-    expect(h.pauseProductSubscription).toHaveBeenCalledTimes(2);
-    expect(h.error).toHaveBeenCalledWith(
-      expect.objectContaining({ text: expect.stringContaining('"products":"Product a"') as string }),
-    );
+    expect(h.pauseProductSubscriptions).toHaveBeenCalledExactlyOnceWith({ subscriptionIds: ["a", "b"] });
+    expect(h.pauseProductSubscription).not.toHaveBeenCalled();
+    expect(h.success).toHaveBeenCalled();
+  });
+
+  it("pauses one product with the single call", async () => {
+    const a = subscription("a", { canPause: true });
+    serve({ subscriptions: [a] });
+    h.pauseProductSubscription.mockResolvedValueOnce({});
+    const wrapper = await mountPage();
+
+    deliveries(wrapper)[0].vm.$emit("pause", [a]);
+    await flushPromises();
+    const { onConfirm } = (h.openModal.mock.lastCall?.[0] as { props: { onConfirm: () => Promise<void> } }).props;
+    await onConfirm();
+
+    expect(h.pauseProductSubscription).toHaveBeenCalledExactlyOnceWith({ subscriptionId: "a" });
+    expect(h.pauseProductSubscriptions).not.toHaveBeenCalled();
+  });
+
+  it("cancels all products of a delivery in one call; a refusal stays in the dialog", async () => {
+    const a = subscription("a");
+    const b = subscription("b");
+    serve({ subscriptions: [a, b] });
+    h.cancelProductSubscriptions.mockRejectedValueOnce(new Error("refused"));
+    const wrapper = await mountPage();
+
+    deliveries(wrapper)[0].vm.$emit("cancel", [a, b]);
+    await flushPromises();
+    const { onConfirm } = (h.openModal.mock.lastCall?.[0] as { props: { onConfirm: () => Promise<void> } }).props;
+    await expect(onConfirm()).rejects.toThrow("refused");
+
+    expect(h.cancelProductSubscriptions).toHaveBeenCalledExactlyOnceWith({ subscriptionIds: ["a", "b"] });
   });
 });

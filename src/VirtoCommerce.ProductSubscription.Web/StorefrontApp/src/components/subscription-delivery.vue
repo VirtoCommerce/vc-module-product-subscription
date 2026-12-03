@@ -307,7 +307,11 @@ const issueText = computed(() => {
 
 const hint = computed(() => {
   if (isAttention.value) {
-    return t("product_subscriptions.deliveries.needs_action");
+    // A review or a payment confirmation waits until the store's response deadline; after it the delivery is skipped.
+    const respondBy = props.renewal.respondBy ? new Date(props.renewal.respondBy) : undefined;
+    return respondBy && respondBy.getTime() > Date.now()
+      ? t("product_subscriptions.deliveries.respond_by", { date: d(respondBy, "long") })
+      : t("product_subscriptions.deliveries.needs_action");
   }
   if (ORDERED_STATES.has(props.renewal.state)) {
     return t("product_subscriptions.deliveries.ordered_hint");

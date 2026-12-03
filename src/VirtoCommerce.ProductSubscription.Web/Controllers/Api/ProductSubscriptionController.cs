@@ -126,7 +126,7 @@ public class ProductSubscriptionController(
     [HttpPost("subscriptions/{id}/pause")]
     [Authorize(Permissions.Update)]
     public Task<ActionResult<Subscription>> PauseSubscription([FromRoute] string id, [FromQuery] DateTime? resumeDate)
-        => Execute(() => subscriptionManager.PauseAsync(id, resumeDate));
+        => Execute(() => subscriptionManager.PauseAsync(id, resumeDate, byStore: true));
 
     [HttpPost("subscriptions/{id}/resume")]
     [Authorize(Permissions.Update)]
@@ -136,7 +136,7 @@ public class ProductSubscriptionController(
     [HttpPost("subscriptions/{id}/cancel")]
     [Authorize(Permissions.Update)]
     public Task<ActionResult<Subscription>> CancelSubscription([FromRoute] string id, [FromQuery] string reason)
-        => Execute(() => subscriptionManager.CancelAsync(id, reason));
+        => Execute(() => subscriptionManager.CancelAsync(id, reason, byStore: true));
 
     [HttpPost("subscriptions/{id}/order-now")]
     [Authorize(Permissions.ProcessRenewals)]

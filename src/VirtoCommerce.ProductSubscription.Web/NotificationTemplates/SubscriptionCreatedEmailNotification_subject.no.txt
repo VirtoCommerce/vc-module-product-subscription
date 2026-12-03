@@ -1,1 +1,1 @@
-Abonnementet ditt er opprettet
+Abonnementet ditt hos {{ store_name }} er opprettet

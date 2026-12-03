@@ -1,1 +1,1 @@
-Kestotilauksesi on luotu
+Kestotilauksesi kaupassa {{ store_name }} on luotu

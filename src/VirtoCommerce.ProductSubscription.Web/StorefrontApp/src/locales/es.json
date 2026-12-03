@@ -257,6 +257,7 @@
       "upcoming_hint": "Puedes cambiar u omitir esta entrega hasta que te enviemos el aviso unos días antes.",
       "cutoff_passed": "En preparación — los cambios se aplicarán a la próxima entrega.",
       "needs_action": "Se enviará en cuanto se resuelva.",
+      "respond_by": "Responde antes del {date}; si no, esta entrega no se enviará.",
       "ordered_hint": "Pedido realizado — ya está en camino.",
       "estimated_total": "Total estimado",
       "total": "Total",

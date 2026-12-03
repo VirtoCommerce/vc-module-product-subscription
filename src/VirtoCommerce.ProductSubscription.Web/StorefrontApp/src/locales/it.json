@@ -257,6 +257,7 @@
       "upcoming_hint": "Puoi modificare o saltare questa consegna finché non ti inviamo il promemoria, qualche giorno prima.",
       "cutoff_passed": "In preparazione — le modifiche varranno per la consegna successiva.",
       "needs_action": "Verrà spedita non appena il problema sarà risolto.",
+      "respond_by": "Rispondi entro il {date}, altrimenti questa consegna non verrà spedita.",
       "ordered_hint": "Ordinata — è in arrivo.",
       "estimated_total": "Totale stimato",
       "total": "Totale",

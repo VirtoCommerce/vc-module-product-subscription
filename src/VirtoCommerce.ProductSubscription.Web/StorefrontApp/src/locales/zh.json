@@ -257,6 +257,7 @@
       "upcoming_hint": "在我们提前几天发送提醒之前，您可以更改或跳过此次配送。",
       "cutoff_passed": "备货中 — 更改将应用于下一次配送。",
       "needs_action": "问题解决后即发货。",
+      "respond_by": "请在 {date} 前回复，否则此次配送将不会发出。",
       "ordered_hint": "已下单 — 正在配送途中。",
       "estimated_total": "预计合计",
       "total": "合计",

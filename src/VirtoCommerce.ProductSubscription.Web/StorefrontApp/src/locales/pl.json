@@ -257,6 +257,7 @@
       "upcoming_hint": "Możesz zmienić lub pominąć tę dostawę, dopóki nie wyślemy przypomnienia kilka dni wcześniej.",
       "cutoff_passed": "W przygotowaniu — zmiany dotyczą następnej dostawy.",
       "needs_action": "Zostanie wysłana, gdy tylko to zostanie rozwiązane.",
+      "respond_by": "Odpowiedz do {date}, w przeciwnym razie ta dostawa nie zostanie wysłana.",
       "ordered_hint": "Zamówiono — jest w drodze.",
       "estimated_total": "Szacowana suma",
       "total": "Razem",

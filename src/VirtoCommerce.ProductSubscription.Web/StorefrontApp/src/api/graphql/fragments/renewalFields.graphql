@@ -28,6 +28,7 @@ fragment renewalFields on SubscriptionRenewal {
   orderNumber
   attemptCount
   nextAttemptDate
+  respondBy
   lastErrorCode
   reviewReasonCode
   canSkip

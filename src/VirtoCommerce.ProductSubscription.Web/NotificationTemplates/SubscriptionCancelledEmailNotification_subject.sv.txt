@@ -1,1 +1,1 @@
-Din prenumeration är avslutad
+{% if lines.size > 1 %}Dina prenumerationer är avslutade{% else %}Din prenumeration är avslutad{% endif %}

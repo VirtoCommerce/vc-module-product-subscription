@@ -1,1 +1,1 @@
-Sua próxima entrega: {{ delivery_date_text }}
+A sua próxima entrega: {{ delivery_date_text }}
