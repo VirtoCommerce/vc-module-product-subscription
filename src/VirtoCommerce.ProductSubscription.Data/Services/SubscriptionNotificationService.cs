@@ -85,6 +85,7 @@ public partial class SubscriptionNotificationService(
             notification.LogoUrl = store.Settings.GetValue<string>(ModuleConstants.Settings.Store.EmailLogoUrl) ?? string.Empty;
             notification.AccentColor = GetAccentColor(store);
             notification.SubscriptionsUrl = $"{storeUrl}account/subscriptions";
+            FillFooter(notification, store, languageCode);
             notification.ManageUrl = GetManageUrl(storeUrl, renewal?.Items.FirstOrDefault(x => !x.IsExcluded)?.SubscriptionId ?? first?.Id);
             notification.OrderUrl = string.IsNullOrEmpty(renewal?.OrderId) ? string.Empty : $"{storeUrl}account/orders/{renewal.OrderId}";
             notification.From = store.EmailWithName ?? store.Email;
@@ -135,6 +136,16 @@ public partial class SubscriptionNotificationService(
         notification.CardText = await GetCardTextAsync(renewal?.StoredPaymentMethodId ?? first?.StoredPaymentMethodId);
 
         FillEventTexts(notification, subscriptions, renewal, culture, timeZone);
+    }
+
+    /// <summary>The footer of the email layout in the email's language.</summary>
+    protected virtual void FillFooter(SubscriptionEmailNotificationBase notification, Store store, string languageCode)
+    {
+        var footer = SubscriptionEmailTexts.Footer(languageCode, store.Name);
+        notification.FooterIntroText = footer.Intro;
+        notification.FooterLinkBefore = footer.LinkBefore;
+        notification.FooterLinkText = footer.LinkText;
+        notification.FooterLinkAfter = footer.LinkAfter;
     }
 
     /// <summary>A renewal's delivery and cut-off dates and its total: the order's, or else the one the reminder stated.</summary>

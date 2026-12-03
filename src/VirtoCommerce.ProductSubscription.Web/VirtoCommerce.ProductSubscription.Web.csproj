@@ -37,6 +37,7 @@
        as the other modules lay them out. -->
   <ItemGroup>
     <NotificationTemplates Include="NotificationTemplates\**" />
+    <NotificationTemplates Include="NotificationLayouts\**" />
   </ItemGroup>
   <Target Name="CopyNotificationTemplatesOnPublish" AfterTargets="Publish">
     <Copy SourceFiles="@(NotificationTemplates)" DestinationFiles="$(PublishDir)\..\%(Identity)" />
