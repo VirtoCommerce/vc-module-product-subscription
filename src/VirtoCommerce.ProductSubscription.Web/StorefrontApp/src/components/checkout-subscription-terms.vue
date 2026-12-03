@@ -190,6 +190,8 @@ function intervalOf(lineItemId: string): string {
   return intervalsByLineId.value.get(lineItemId) ?? "";
 }
 
+// The terms come in the storefront language. Switching the language reloads the page, so they are loaded again and the
+// checkbox starts unticked: a consent always covers the text in the language on screen.
 async function loadTerms(): Promise<void> {
   termsFailed.value = false;
   try {
@@ -220,6 +222,8 @@ async function onToggle(value: boolean) {
       cartId: cart.value.id,
       termsVersion: terms.value.version,
       termsHash: terms.value.hash,
+      // The terms are per language: the server checks the hash against the text in the language the customer read.
+      cultureName: globals.cultureName,
     });
 
     accepted.value = true;
