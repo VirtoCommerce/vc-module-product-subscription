@@ -1,6 +1,17 @@
 export const MODULE_ID = "VirtoCommerce.ProductSubscription";
 export const ENABLED_KEY = "ProductSubscription.Enabled";
 
+/**
+ * The store's public "Customer actions" settings: what a customer may do with a subscription from the storefront.
+ * The defaults are the backend's, used while a store has no value of its own. Cancelling has no setting: always allowed.
+ */
+export const CUSTOMER_ACTION_SETTINGS = {
+  canSkip: { name: "ProductSubscription.Customer.AllowSkip", defaultValue: false },
+  canPause: { name: "ProductSubscription.Customer.AllowPause", defaultValue: true },
+  canChangePaymentMethod: { name: "ProductSubscription.Customer.AllowChangePaymentMethod", defaultValue: false },
+  canOrderNow: { name: "ProductSubscription.Customer.AllowOrderNow", defaultValue: false },
+} as const;
+
 /** Type name of the backend's mock stored-card payment method (development, demos and CI only). */
 export const MOCK_PAYMENT_TYPE_NAME = "MockStoredCardPaymentMethod";
 export const MOCK_PAYMENT_CODE = "MockStoredCardPaymentMethod";

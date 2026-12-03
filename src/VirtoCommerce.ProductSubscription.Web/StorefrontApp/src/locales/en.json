@@ -55,7 +55,12 @@
       "one_time": "One-time purchase",
       "subscribe": "Subscribe & Save",
       "benefit_reminder": "We email you before every delivery. No surprise charges.",
-      "benefit_cancel": "Skip, pause or cancel any time.",
+      "benefit_actions": {
+        "skip_pause": "Skip, pause or cancel any time.",
+        "skip": "Skip or cancel any time.",
+        "pause": "Pause or cancel any time.",
+        "default": "Cancel any time."
+      },
       "sign_in_required": "Sign in to subscribe.",
       "in_cart_subscription": "In your cart as a subscription · {interval}",
       "in_cart_once": "In your cart as a one-time purchase",
@@ -67,7 +72,10 @@
     "how_it_works": {
       "link": "How it works",
       "title": "How subscriptions work",
-      "lead": "Get the products you buy regularly delivered on your schedule, at a lower price. You stay in control: skip, change or cancel any time before the cut-off.",
+      "lead": {
+        "skip": "Get the products you buy regularly delivered on your schedule, at a lower price. You stay in control: skip, change or cancel any time before the cut-off.",
+        "default": "Get the products you buy regularly delivered on your schedule, at a lower price. You stay in control: change or cancel any time before the cut-off."
+      },
       "steps": {
         "title": "How it works",
         "choose": {
@@ -101,17 +109,28 @@
           ]
         },
         "changes": {
-          "title": "Skip, pause or change",
-          "items": [
-            "Skip a delivery, pause, or change the quantity, frequency or next date in Account > Subscriptions.",
-            "Changes made before the cut-off, one day before the order date, apply to the next delivery.",
-            "Order now if you need the items sooner."
-          ]
+          "title": {
+            "skip_pause": "Skip, pause or change",
+            "skip": "Skip or change",
+            "pause": "Pause or change",
+            "default": "Change a subscription"
+          },
+          "manage": {
+            "skip_pause": "Skip a delivery, pause, or change the quantity, frequency or next date in Account > Subscriptions.",
+            "skip": "Skip a delivery or change the quantity, frequency or next date in Account > Subscriptions.",
+            "pause": "Pause the subscription or change the quantity, frequency or next date in Account > Subscriptions.",
+            "default": "Change the quantity, frequency or next date in Account > Subscriptions."
+          },
+          "items": ["Changes made before the cut-off, one day before the order date, apply to the next delivery."],
+          "order_now": "Order now if you need the items sooner."
         },
         "payment": {
           "title": "Payment",
+          "charge": {
+            "change_card": "We charge the card you saved at checkout. You can switch cards at any time.",
+            "default": "We charge the card you saved at checkout."
+          },
           "items": [
-            "We charge the card you saved at checkout. You can switch cards at any time.",
             "The payment is authorized when the order is placed and charged when it ships.",
             "If a payment fails, we retry and email you before the subscription is paused."
           ]

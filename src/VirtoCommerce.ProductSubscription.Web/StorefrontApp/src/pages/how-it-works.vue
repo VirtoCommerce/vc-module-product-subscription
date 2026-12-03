@@ -3,7 +3,7 @@
     <div class="how-it-works__content">
       <VcTypography tag="h1">{{ $t("product_subscriptions.how_it_works.title") }}</VcTypography>
 
-      <VcTypography>{{ $t("product_subscriptions.how_it_works.lead") }}</VcTypography>
+      <VcTypography data-test-id="how-it-works-lead">{{ lead }}</VcTypography>
 
       <VcWidget :title="$t('product_subscriptions.how_it_works.steps.title')" prepend-icon="refresh-cw" size="lg">
         <ol class="how-it-works__steps">
@@ -23,17 +23,14 @@
 
       <div class="how-it-works__rules">
         <VcWidget
-          v-for="rule in RULES"
+          v-for="rule in rules"
           :key="rule.key"
-          :title="$t(`product_subscriptions.how_it_works.rules.${rule.key}.title`)"
+          :title="rule.title"
           :prepend-icon="rule.icon"
+          :data-test-id="`how-it-works-rule-${rule.key}`"
         >
           <VcList>
-            <VcListItem
-              v-for="index in rule.items"
-              :key="index"
-              :description="$t(`product_subscriptions.how_it_works.rules.${rule.key}.items.${index - 1}`)"
-            />
+            <VcListItem v-for="item in rule.items" :key="item" :description="item" />
           </VcList>
         </VcWidget>
       </div>
@@ -60,6 +57,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { usePageHead } from "@vc-frontend/core";
+import { skipPauseVariant, useCustomerActions } from "../composables/useCustomerActions";
 import { SUBSCRIPTIONS_ROUTE_NAME } from "../constants";
 
 type StepKeyType = "choose" | "remind" | "deliver";
@@ -75,13 +73,47 @@ const STEPS: { key: StepKeyType; icon: string }[] = [
 const RULES: { key: RuleKeyType; icon: string; items: number }[] = [
   { key: "savings", icon: "badge-percent", items: 3 },
   { key: "prices", icon: "tag", items: 3 },
-  { key: "changes", icon: "calendar-clock", items: 3 },
-  { key: "payment", icon: "credit-card", items: 3 },
+  { key: "changes", icon: "calendar-clock", items: 1 },
+  { key: "payment", icon: "credit-card", items: 2 },
   { key: "cancel", icon: "circle-x", items: 3 },
   { key: "availability", icon: "package", items: 2 },
 ];
 
 const { t } = useI18n();
+const { canSkip, canPause, canChangePaymentMethod, canOrderNow } = useCustomerActions();
+
+const lead = computed(() => t(`product_subscriptions.how_it_works.lead.${canSkip.value ? "skip" : "default"}`));
+
+const ruleText = (key: RuleKeyType, path: string) => t(`product_subscriptions.how_it_works.rules.${key}.${path}`);
+
+// Each rule names only the actions the store lets customers take (skip, pause, changing the card, ordering now are
+// store settings; cancelling is always allowed): a whole sentence per combination, so no translated fragments are joined.
+const rules = computed(() =>
+  RULES.map(({ key, icon, items }) => {
+    const fixedItems = Array.from({ length: items }, (_, index) => ruleText(key, `items.${index}`));
+
+    if (key === "changes") {
+      const variant = skipPauseVariant(canSkip.value, canPause.value);
+      return {
+        key,
+        icon,
+        title: ruleText(key, `title.${variant}`),
+        items: [
+          ruleText(key, `manage.${variant}`),
+          ...fixedItems,
+          ...(canOrderNow.value ? [ruleText(key, "order_now")] : []),
+        ],
+      };
+    }
+
+    if (key === "payment") {
+      const charge = ruleText(key, `charge.${canChangePaymentMethod.value ? "change_card" : "default"}`);
+      return { key, icon, title: ruleText(key, "title"), items: [charge, ...fixedItems] };
+    }
+
+    return { key, icon, title: ruleText(key, "title"), items: fixedItems };
+  }),
+);
 
 usePageHead({ title: computed(() => t("product_subscriptions.how_it_works.title")) });
 </script>
