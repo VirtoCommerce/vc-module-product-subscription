@@ -934,8 +934,7 @@ public class RenewalProcessor(
         {
             renewal.ReviewReasonCode = reviewReason.Code;
             renewal.ReviewReason = reviewReason.Message;
-            var waitDays = store.Settings.GetValue<int>(ModuleConstants.Settings.Store.PaymentActionWaitDays);
-            renewal.ChangeState(RenewalState.ReviewRequired, reviewReason.Message, UtcNow.AddDays(Math.Max(1, waitDays)));
+            renewal.ChangeState(RenewalState.ReviewRequired, reviewReason.Message, GetResponseDeadline(store));
             await notificationService.SendAsync<RenewalReviewRequiredEmailNotification>(subscriptions, renewal);
             return;
         }
@@ -1017,6 +1016,13 @@ public class RenewalProcessor(
     {
         var shoppingCart = cart.Aggregate?.Cart;
         return shoppingCart?.Items?.Count > 0 && (shoppingCart.Payments == null || shoppingCart.Payments.Count == 0);
+    }
+
+    /// <summary>When the customer's answer is due, counted from now: the store's response time, at least one hour.</summary>
+    protected virtual DateTime GetResponseDeadline(Store store)
+    {
+        var hours = store.Settings.GetValue<int>(ModuleConstants.Settings.Store.CustomerResponseHours);
+        return UtcNow.AddHours(Math.Max(1, hours));
     }
 
     protected virtual async Task SkipUnreviewedAsync(Renewal renewal)
@@ -1204,10 +1210,9 @@ public class RenewalProcessor(
         string reason = "The bank requires authentication (3-D Secure)",
         string recoveryUrl = null)
     {
-        var waitDays = store.Settings.GetValue<int>(ModuleConstants.Settings.Store.PaymentActionWaitDays);
         renewal.LastErrorCode = errorCode;
         renewal.LastErrorMessage = customerMessage;
-        renewal.ChangeState(RenewalState.PaymentActionRequired, reason, UtcNow.AddDays(Math.Max(1, waitDays)));
+        renewal.ChangeState(RenewalState.PaymentActionRequired, reason, GetResponseDeadline(store));
 
         var subscriptions = await LoadSubscriptionsAsync(renewal, onlyActive: false);
         // The provider's own page when it gives one (StoredCredentialResultBase.RecoveryUrl), otherwise the storefront's order payment page.

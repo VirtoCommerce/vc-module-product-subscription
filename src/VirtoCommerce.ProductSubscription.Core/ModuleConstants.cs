@@ -26,7 +26,8 @@ public static class ModuleConstants
     private const int DefaultCutoffHours = 24;
     // Visa allows 15 attempts per 30 days.
     private const int DefaultMaxRetriesPer30Days = 15;
-    private const int DefaultPaymentActionWaitDays = 7;
+    // A review or a 3-D Secure confirmation asked for at the cutoff can be answered until the delivery time.
+    private const int DefaultCustomerResponseHours = 24;
     private const string DefaultEmailAccentColor = "#1f2933";
 
     /// <summary>The object a subscription consent is recorded for: the checkout cart the customer accepted the terms in.</summary>
@@ -159,12 +160,17 @@ public static class ModuleConstants
                 DefaultValue = DefaultMaxRetriesPer30Days,
             };
 
-            public static SettingDescriptor PaymentActionWaitDays { get; } = new()
+            /// <summary>
+            /// How long the customer has to answer when a renewal needs them: a review of a changed delivery or a 3-D Secure
+            /// confirmation. The emails that ask state the deadline; when it passes, the delivery is skipped or the payment fails.
+            /// </summary>
+            public static SettingDescriptor CustomerResponseHours { get; } = new()
             {
-                Name = "ProductSubscription.PaymentActionWaitDays",
-                GroupName = "Product Subscription|Payments",
+                Name = "ProductSubscription.Customer.ResponseHours",
+                GroupName = "Product Subscription|Renewals",
                 ValueType = SettingValueType.Integer,
-                DefaultValue = DefaultPaymentActionWaitDays,
+                DefaultValue = DefaultCustomerResponseHours,
+                IsPublic = true,
             };
 
             public static SettingDescriptor TermsVersion { get; } = new()
@@ -268,7 +274,7 @@ public static class ModuleConstants
                     yield return CutoffHours;
                     yield return RetryScheduleHours;
                     yield return MaxRetriesPer30Days;
-                    yield return PaymentActionWaitDays;
+                    yield return CustomerResponseHours;
                     yield return TermsVersion;
                     yield return TermsText;
                     yield return AnnualReminderEnabled;

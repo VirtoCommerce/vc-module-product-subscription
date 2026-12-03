@@ -30,11 +30,34 @@ public class SubscriptionNotificationServiceTests
             .Should().Be("November 21, 2026");
     }
 
+    [Theory]
+    [InlineData("en-US", "December 9, 2026 9:00 AM")]
+    [InlineData("de-DE", "9. Dezember 2026 09:00")]
+    public void Deadlines_are_the_long_date_and_the_short_time_in_the_store_time_zone(string culture, string expected)
+    {
+        var berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+
+        TestService.FormatWithTime(new DateTime(2026, 12, 9, 8, 0, 0, DateTimeKind.Utc), CultureInfo.GetCultureInfo(culture), berlin)
+            .Replace('\u202F', ' ')
+            .Should().Be(expected);
+    }
+
+    [Fact]
+    public void A_missing_deadline_is_empty()
+    {
+        TestService.FormatWithTime(null, CultureInfo.GetCultureInfo("en-US"), TimeZoneInfo.Utc).Should().BeEmpty();
+    }
+
     private sealed class TestService() : SubscriptionNotificationService(null, null, null, null, null, null, null)
     {
         public static string Format(DateTime date, CultureInfo culture, TimeZoneInfo timeZone)
         {
             return new TestService().FormatDate(date, culture, timeZone);
+        }
+
+        public static string FormatWithTime(DateTime? date, CultureInfo culture, TimeZoneInfo timeZone)
+        {
+            return new TestService().FormatDateTime(date, culture, timeZone);
         }
     }
 }
