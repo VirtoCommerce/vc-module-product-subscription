@@ -274,7 +274,12 @@ public partial class SubscriptionNotificationService(
         line.ProductId = item.ProductId ?? subscription?.ProductId;
         line.ProductName = item.ProductName ?? subscription?.ProductName;
         line.Quantity = item.Quantity;
-        line.ConfigurationLines = CreateConfigurationLines(item.Configuration ?? subscription?.Configuration);
+        line.ConfigurationLines = CreateConfigurationLines(GetItemConfiguration(item, subscription));
+    }
+
+    private static SubscriptionConfiguration GetItemConfiguration(RenewalItem item, Subscription subscription)
+    {
+        return item.Configuration ?? subscription?.Configuration;
     }
 
     /// <summary>The subscription's own product, quantity and configuration; an empty line without one.</summary>

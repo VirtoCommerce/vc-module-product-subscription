@@ -609,6 +609,30 @@ function confirmChange<T>(options: {
 }
 
 /** Skips one delivery after the customer has seen its date, its items and the date of the delivery after it. */
+/**
+ * What skipping a delivery runs. An upcoming delivery has no renewal yet: each subscription skips its own next
+ * delivery, the one shown here. Several products go in one call, so the customer gets one email for the whole delivery.
+ */
+function skipSteps(renewal: RenewalFieldsFragment, targets: SubscriptionType[]) {
+  if (!isUpcoming(renewal)) {
+    return [{ run: () => skipSubscriptionRenewal({ renewalId: renewal.id }) }];
+  }
+  if (targets.length > 1) {
+    return [
+      {
+        run: () =>
+          skipProductSubscriptions({
+            items: targets.map((x) => ({ subscriptionId: x.id, expectedNextOrderDate: x.nextOrderDate })),
+          }),
+      },
+    ];
+  }
+  return targets.map((x) => ({
+    product: x.productName,
+    run: () => skipProductSubscription({ subscriptionId: x.id, expectedNextOrderDate: x.nextOrderDate }),
+  }));
+}
+
 function confirmSkip(renewal: RenewalFieldsFragment): void {
   const date = d(new Date(renewal.scheduledDate), "short");
   const included = renewal.items.filter((x) => !x.isExcluded);
@@ -635,23 +659,7 @@ function confirmSkip(renewal: RenewalFieldsFragment): void {
       : t("product_subscriptions.deliveries.skip_lead_one", { date, product: products[0] ?? "" }),
     products: many ? products : [],
     text: after,
-    // An upcoming delivery has no renewal yet: each subscription skips its own next delivery, the one shown here.
-    // Several products go in one call, so the customer gets one email for the whole delivery.
-    steps: isUpcoming(renewal)
-      ? many
-        ? [
-            {
-              run: () =>
-                skipProductSubscriptions({
-                  items: targets.map((x) => ({ subscriptionId: x.id, expectedNextOrderDate: x.nextOrderDate })),
-                }),
-            },
-          ]
-        : targets.map((x) => ({
-            product: x.productName,
-            run: () => skipProductSubscription({ subscriptionId: x.id, expectedNextOrderDate: x.nextOrderDate }),
-          }))
-      : [{ run: () => skipSubscriptionRenewal({ renewalId: renewal.id }) }],
+    steps: skipSteps(renewal, targets),
     done: () => notifySuccess(t("product_subscriptions.deliveries.skipped")),
   });
 }
