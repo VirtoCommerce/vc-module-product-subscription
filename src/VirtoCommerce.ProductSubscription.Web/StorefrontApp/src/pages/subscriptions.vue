@@ -186,6 +186,7 @@ import {
   fetchAllPages,
   intervalKey,
   intervalLabel,
+  isOutdatedPageRefusal,
   parseIntervalKey,
   subscriptionAnchorId,
   subscriptionErrorMessage,
@@ -589,6 +590,12 @@ function confirmChange<T>(options: {
         const failed = options.steps.filter((_, i) => results[i].status === "rejected");
         const error = results.find((x): x is PromiseRejectedResult => x.status === "rejected")?.reason;
         if (failed.length && failed.length === results.length) {
+          // The delivery changed since the page was loaded (skipped or ordered in another tab, say): the dialog shows
+          // it as it was, so it closes and the reason is told over the reloaded page, which shows it as it is now.
+          if (isOutdatedPageRefusal(error)) {
+            notifyError(error);
+            return;
+          }
           throw error;
         }
         if (failed.length) {
