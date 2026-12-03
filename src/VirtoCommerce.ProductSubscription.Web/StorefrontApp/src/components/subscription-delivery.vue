@@ -203,7 +203,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { getProductRoute, ROUTES } from "@vc-frontend/core";
 import type { MoneyType } from "@vc-frontend/core";
-import { paymentFailureColor, useRenewalReasons } from "../composables/useRenewalReasons";
+import { useRenewalReasons } from "../composables/useRenewalReasons";
 import { useSubscriptionOffers } from "../composables/useSubscriptionOffers";
 import { ATTENTION_RENEWAL_STATES, UPCOMING_DELIVERY_STATE } from "../constants";
 import { intervalLabel, subscriptionAnchorId } from "../utils";
@@ -304,8 +304,9 @@ const paymentFailure = computed<PaymentFailureTextType | undefined>(() =>
 );
 
 const issueColor = computed<VcAlertColorType>(() => {
+  // A failed payment is red whether or not a retry is scheduled, the same as on the order page.
   if (paymentFailure.value) {
-    return paymentFailureColor(paymentFailure.value);
+    return "danger";
   }
   return props.renewal.state === "Failed" || props.renewal.state === "RetryScheduled" ? "danger" : "warning";
 });

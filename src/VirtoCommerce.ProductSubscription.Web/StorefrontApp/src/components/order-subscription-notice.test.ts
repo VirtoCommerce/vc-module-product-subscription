@@ -99,7 +99,7 @@ describe("order payment failure", () => {
     expect(wrapper.find("[data-test-id='order-payment-failure-contact-store']").exists()).toBe(false);
   });
 
-  it("names the next attempt in a warning while a retry is scheduled", async () => {
+  it("names the next attempt while a retry is scheduled, still in red", async () => {
     const wrapper = await mountNotice(
       info("retrying", {
         paymentFailureReason: "CARD_DECLINED",
@@ -108,7 +108,7 @@ describe("order payment failure", () => {
       }),
     );
 
-    expect(wrapper.find("[data-test-id='order-payment-failure']").attributes("data-color")).toBe("warning");
+    expect(wrapper.find("[data-test-id='order-payment-failure']").attributes("data-color")).toBe("danger");
     expect(wrapper.find("[data-test-id='order-payment-failure-text']").text()).toBe(
       'product_subscriptions.payment_failure.reasons.CARD_DECLINED product_subscriptions.payment_failure.next_attempt {"date":"2026-12-05"}',
     );

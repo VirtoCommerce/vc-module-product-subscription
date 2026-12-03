@@ -3,7 +3,7 @@
     <!-- The payment of an order a subscription placed failed: why, whether it is charged again, and what to do. -->
     <VcAlert
       v-if="paymentFailure"
-      :color="failureColor"
+      color="danger"
       variant="soft"
       size="sm"
       icon
@@ -16,7 +16,7 @@
         <VcButton
           v-if="paymentFailure.canChangeCard && paymentFailure.subscriptionId"
           size="xs"
-          :color="failureColor"
+          color="danger"
           :to="{
             name: SUBSCRIPTIONS_ROUTE_NAME,
             query: { subscription: paymentFailure.subscriptionId, action: CHANGE_CARD_ACTION },
@@ -53,7 +53,7 @@
 import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useOrderSubscriptions } from "../composables/useOrderSubscriptions";
-import { paymentFailureColor, useRenewalReasons } from "../composables/useRenewalReasons";
+import { useRenewalReasons } from "../composables/useRenewalReasons";
 import { CHANGE_CARD_ACTION, SUBSCRIPTIONS_ROUTE_NAME } from "../constants";
 import type { CustomerOrderType } from "@vc-frontend/core";
 
@@ -71,7 +71,6 @@ const renewal = renewalFor(() => props.order?.id);
 const subscriptions = subscriptionsOf(() => props.order?.id);
 const paymentFailure = paymentFailureFor(() => props.order?.id);
 
-const failureColor = computed(() => (paymentFailure.value ? paymentFailureColor(paymentFailure.value) : "danger"));
 const failureText = computed(() => (paymentFailure.value ? paymentFailureText(paymentFailure.value) : ""));
 
 /** One text node before the link, so the space in front of it isn't condensed away. */

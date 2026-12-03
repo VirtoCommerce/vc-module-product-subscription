@@ -12,11 +12,6 @@ export type PaymentFailureTextType = {
   nextAttemptDate?: string | null;
 };
 
-/** The alert and badge colour of a failed payment: a scheduled retry may still collect it, a final failure won't. */
-export function paymentFailureColor(failure: Pick<PaymentFailureTextType, "isRetryScheduled">): "warning" | "danger" {
-  return failure.isRetryScheduled ? "warning" : "danger";
-}
-
 /**
  * Shopper-facing text for a renewal's review reason and payment problem. The server sends stable codes (its English
  * text is for the admin and logs); the codes are enumerated in the backend module, so a newer server can send one the

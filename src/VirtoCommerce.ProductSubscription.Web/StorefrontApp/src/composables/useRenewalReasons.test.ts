@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import en from "../locales/en.json";
-import { paymentFailureColor, useRenewalReasons } from "./useRenewalReasons";
+import { useRenewalReasons } from "./useRenewalReasons";
 
 vi.mock("vue-i18n", async (importOriginal) => {
   const actual = await importOriginal<typeof import("vue-i18n")>();
@@ -94,11 +94,6 @@ describe("useRenewalReasons", () => {
 
     it("never shows a raw key for a reason the storefront doesn't know", () => {
       expect(paymentFailureText({ reason: "SOMETHING_NEW", isRetryScheduled: false })).toBe(failure.reasons.UNHANDLED);
-    });
-
-    it("is a warning while a retry may still collect the payment, danger once it can't", () => {
-      expect(paymentFailureColor({ isRetryScheduled: true })).toBe("warning");
-      expect(paymentFailureColor({ isRetryScheduled: false })).toBe("danger");
     });
   });
 });

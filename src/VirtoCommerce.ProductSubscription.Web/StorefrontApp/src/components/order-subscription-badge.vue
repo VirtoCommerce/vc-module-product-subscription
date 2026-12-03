@@ -18,7 +18,7 @@
   <VcBadge
     v-if="paymentFailure"
     class="order-subscription-badge"
-    :color="paymentFailureColor(paymentFailure)"
+    color="danger"
     variant="soft"
     size="sm"
     rounded
@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 import { useOrderSubscriptions } from "../composables/useOrderSubscriptions";
-import { paymentFailureColor, useRenewalReasons } from "../composables/useRenewalReasons";
+import { useRenewalReasons } from "../composables/useRenewalReasons";
 import type { CustomerOrderType } from "@vc-frontend/core";
 
 interface IProps {
