@@ -62,7 +62,9 @@
       "deliver_every": "Leveransintervall",
       "cancel": "Avbryt",
       "save": "Spara",
-      "configuration_note": "Varje leverans kommer med den här konfigurationen. För att ändra den, starta en ny prenumeration."
+      "configuration_note": "Varje leverans kommer med den här konfigurationen. För att ändra den, starta en ny prenumeration.",
+      "guest_added_once": "Tillagd som engångsköp. Logga in för att aktivera prenumerationen i varukorgen.",
+      "sign_in": "Logga in"
     },
     "how_it_works": {
       "link": "Så fungerar det",
@@ -142,7 +144,10 @@
       "subscribe_button": "Prenumerera",
       "subscribed": "Prenumererad",
       "change": "Ändra",
-      "subscribed_hint": "Nästa leverans runt {date}. Vi mejlar dig före varje leverans."
+      "subscribed_hint": "Nästa leverans runt {date}. Vi mejlar dig före varje leverans.",
+      "pending_choice": "Valt innan du loggade in: Prenumerera och spara · {interval}",
+      "pending_subscribe": "Prenumerera · {interval}",
+      "pending_dismiss": "Behåll som engångsköp"
     },
     "checkout": {
       "title": "Din prenumeration",

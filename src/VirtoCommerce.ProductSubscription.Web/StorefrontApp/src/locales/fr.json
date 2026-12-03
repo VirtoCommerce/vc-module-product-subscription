@@ -62,7 +62,9 @@
       "deliver_every": "Fréquence de livraison",
       "cancel": "Annuler",
       "save": "Enregistrer",
-      "configuration_note": "Chaque livraison arrive avec cette configuration. Pour la modifier, créez un nouvel abonnement."
+      "configuration_note": "Chaque livraison arrive avec cette configuration. Pour la modifier, créez un nouvel abonnement.",
+      "guest_added_once": "Ajouté en achat unique. Connectez-vous pour activer l’abonnement dans votre panier.",
+      "sign_in": "Se connecter"
     },
     "how_it_works": {
       "link": "Comment ça marche",
@@ -142,7 +144,10 @@
       "subscribe_button": "S’abonner",
       "subscribed": "Abonné",
       "change": "Modifier",
-      "subscribed_hint": "Prochaine livraison vers le {date}. Nous vous écrivons avant chaque livraison."
+      "subscribed_hint": "Prochaine livraison vers le {date}. Nous vous écrivons avant chaque livraison.",
+      "pending_choice": "Choisi avant votre connexion : S’abonner et économiser · {interval}",
+      "pending_subscribe": "S’abonner · {interval}",
+      "pending_dismiss": "Garder en achat unique"
     },
     "checkout": {
       "title": "Votre abonnement",

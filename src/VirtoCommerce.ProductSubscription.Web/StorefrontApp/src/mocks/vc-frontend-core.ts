@@ -35,6 +35,7 @@ export const ROUTES = {
   ACCOUNT: { NAME: "Account" },
   ORDER_DETAILS: { NAME: "OrderDetails" },
   PAYMENT_METHODS: { NAME: "PaymentMethods" },
+  SIGN_IN: { NAME: "SignIn", PATH: "/sign-in" },
 };
 export const graphqlClient = { query: async () => ({ data: {} }), mutate: async () => ({ data: {} }) };
 export const getProductRoute = (id: string) => ({ name: "Product", params: { productId: id } });
@@ -52,6 +53,7 @@ export const useCurrentCart = () => ({
   availablePaymentMethods: { value: [] },
   refetch: async () => {},
 });
+export const useConfigurableLineItemId = () => ({ configurableLineItemId: { value: undefined } });
 export const useOrderPlacement = () => ({ placingOrder: { value: false } });
 export const useCheckoutGuards = () => ({ registerGuard: () => () => {}, unregisterGuard: () => {} });
 export const useCardSavingRequirement = () => ({ require: () => {}, read: () => undefined, clear: () => {} });

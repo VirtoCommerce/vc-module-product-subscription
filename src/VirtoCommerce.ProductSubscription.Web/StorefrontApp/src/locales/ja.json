@@ -62,7 +62,9 @@
       "deliver_every": "お届けの間隔",
       "cancel": "キャンセル",
       "save": "保存",
-      "configuration_note": "毎回の配送はこの構成で届きます。変更するには新しい定期購入を開始してください。"
+      "configuration_note": "毎回の配送はこの構成で届きます。変更するには新しい定期購入を開始してください。",
+      "guest_added_once": "1回のみ購入としてカートに追加しました。カートで定期購入に切り替えるには、サインインしてください。",
+      "sign_in": "サインイン"
     },
     "how_it_works": {
       "link": "仕組み",
@@ -142,7 +144,10 @@
       "subscribe_button": "定期購入する",
       "subscribed": "定期購入中",
       "change": "変更",
-      "subscribed_hint": "次回のお届けは{date}頃です。毎回のお届け前にメールでお知らせします。"
+      "subscribed_hint": "次回のお届けは{date}頃です。毎回のお届け前にメールでお知らせします。",
+      "pending_choice": "サインイン前に選択：定期購入でお得に・{interval}",
+      "pending_subscribe": "定期購入する・{interval}",
+      "pending_dismiss": "1回のみ購入のままにする"
     },
     "checkout": {
       "title": "お客様の定期購入",
