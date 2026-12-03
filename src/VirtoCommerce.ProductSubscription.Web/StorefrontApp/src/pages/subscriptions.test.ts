@@ -131,7 +131,7 @@ function serve({ subscriptions, open = [], recent = [], lastBySubscription = {} 
   });
 }
 
-async function mountPage() {
+async function mountPage(stubs: Record<string, unknown> = {}) {
   const wrapper = mount(SubscriptionsPage, {
     global: {
       stubs: {
@@ -143,6 +143,7 @@ async function mountPage() {
         VcEmptyView: true,
         VcLineItems: true,
         VcBadge: true,
+        ...stubs,
       },
       mocks: { $t: (key: string) => key, $d: () => "" },
     },
@@ -384,5 +385,23 @@ describe("subscriptions page", () => {
     await expect(onConfirm()).rejects.toThrow("refused");
 
     expect(h.cancelProductSubscriptions).toHaveBeenCalledExactlyOnceWith({ subscriptionIds: ["a", "b"] });
+  });
+
+  it("shows a paused or cancelled variation's properties, and none for a product without variations", async () => {
+    const color = [{ name: "Color", label: "Color", value: "Red" }];
+    serve({
+      subscriptions: [
+        subscription("a", { status: "Paused", variationProperties: color }),
+        subscription("b", { status: "Cancelled", variationProperties: [] }),
+      ],
+    });
+    const wrapper = await mountPage({
+      VcWidget: { template: "<div><slot /></div>" },
+      VcLineItems: { name: "VcLineItems", props: { items: Array, withProperties: Boolean }, template: "<div />" },
+    });
+    const lineItems = wrapper.findComponent({ name: "VcLineItems" });
+
+    expect(lineItems.props("withProperties")).toBe(true);
+    expect(lineItems.props("items").map((x: { properties?: unknown }) => x.properties)).toEqual([color, []]);
   });
 });

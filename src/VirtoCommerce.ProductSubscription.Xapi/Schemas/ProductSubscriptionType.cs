@@ -72,7 +72,7 @@ public class ProductSubscriptionType : ExtendableGraphType<Subscription>
         Field(x => x.CreatedDate);
         Field<SubscriptionAddressType>("shippingAddress").Resolve(x => x.Source.ShippingAddress);
 
-        // The four fields below load related records through data loaders: one query per page of subscriptions, not one per subscription.
+        // The fields below load related records through data loaders: one query per page of subscriptions, not one per subscription.
         Field<NonNullGraphType<SubscriptionQuantityRulesType>>("quantityRules")
             .Description("The product's ordering rules the subscription quantity must follow.")
             .Resolve(context =>
@@ -82,9 +82,20 @@ public class ProductSubscriptionType : ExtendableGraphType<Subscription>
                     return ToQuantityRules(null);
                 }
 
-                return Load(context, "product_subscription_products", context.Source.ProductId,
-                        ids => context.RequestServices.GetRequiredService<IItemService>().GetAsync(ids, ItemResponseGroup.ItemInfo.ToString(), clone: false))
-                    .Then(ToQuantityRules);
+                return LoadProduct(context).Then(ToQuantityRules);
+            });
+
+        Field<NonNullGraphType<ListGraphType<NonNullGraphType<SubscriptionVariationPropertyType>>>>("variationProperties")
+            .Description("For a variation: the properties that tell it from its siblings (Color: Red), in the query's culture. Empty for other products.")
+            .Resolve(context =>
+            {
+                if (string.IsNullOrEmpty(context.Source.ProductId))
+                {
+                    return Array.Empty<SubscriptionVariationProperty>();
+                }
+
+                var cultureName = SubscriptionMoney.GetCultureName(context) ?? context.Source.LanguageCode;
+                return LoadProduct(context).Then(product => SubscriptionVariationProperty.FromProduct(product, cultureName));
             });
 
         Field<VirtoCommerce.XCart.Core.Schemas.SavedPaymentMethodType>("savedPaymentMethod").Resolve(context =>
@@ -157,6 +168,14 @@ public class ProductSubscriptionType : ExtendableGraphType<Subscription>
 
                 return intervals;
             });
+    }
+
+    /// <summary>The subscribed product with its properties; quantityRules and variationProperties share one load.</summary>
+    private static IDataLoaderResult<CatalogProduct> LoadProduct(IResolveFieldContext<Subscription> context)
+    {
+        const string responseGroup = nameof(ItemResponseGroup.ItemInfo) + "," + nameof(ItemResponseGroup.ItemProperties);
+        return Load(context, "product_subscription_products", context.Source.ProductId,
+            ids => context.RequestServices.GetRequiredService<IItemService>().GetAsync(ids, responseGroup, clone: false));
     }
 
     /// <summary>Loads <paramref name="id"/> with the other ids this request asks for under <paramref name="loaderName"/>, in one call.</summary>

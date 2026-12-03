@@ -65,7 +65,7 @@ function mountDelivery(
         VcBadge: true,
         VcButton: true,
         VcPriceDisplay: true,
-        VcLineItems: true,
+        VcLineItems: { name: "VcLineItems", props: { items: Array, withProperties: Boolean }, template: "<div />" },
       },
       mocks: {
         $t: (key: string, params?: Record<string, unknown>) => `${key} ${JSON.stringify(params ?? {})}`,
@@ -141,6 +141,37 @@ describe("SubscriptionDelivery", () => {
 
     expect(link.props("to")).toEqual({ name: "OrderDetails", params: { orderId: "order-1" } });
     expect(link.text()).toContain('"number":"CO-1"');
+  });
+
+  describe("variation properties", () => {
+    it("shows a variation's properties on its line, as the cart does", () => {
+      const variationProperties = [
+        { name: "Color", label: "Color", value: "Red" },
+        { name: "Size", label: "Size", value: "M" },
+      ];
+      const wrapper = mountDelivery({
+        renewal: renewal("Notified"),
+        subscriptionsById: { a: { ...subscription("a"), variationProperties }, b: subscription("b") },
+      });
+      const lineItems = wrapper.findComponent({ name: "VcLineItems" });
+
+      expect(lineItems.props("withProperties")).toBe(true);
+      expect(lineItems.props("items")[0].properties).toEqual(variationProperties);
+    });
+
+    it("adds nothing for a product without variations", () => {
+      const wrapper = mountDelivery({
+        renewal: renewal("Notified"),
+        subscriptionsById: {
+          a: { ...subscription("a"), variationProperties: [] },
+          b: subscription("b"),
+        },
+      });
+      const items = wrapper.findComponent({ name: "VcLineItems" }).props("items");
+
+      expect(items[0].properties).toEqual([]);
+      expect(items[1].properties).toBeUndefined();
+    });
   });
 
   it("has no order link before the order is placed", () => {
