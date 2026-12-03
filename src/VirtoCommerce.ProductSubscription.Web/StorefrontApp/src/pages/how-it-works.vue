@@ -3,27 +3,20 @@
     <div class="how-it-works__content">
       <VcTypography tag="h1">{{ $t("product_subscriptions.how_it_works.title") }}</VcTypography>
 
-      <p class="how-it-works__lead">{{ $t("product_subscriptions.how_it_works.lead") }}</p>
+      <VcTypography>{{ $t("product_subscriptions.how_it_works.lead") }}</VcTypography>
 
       <VcWidget :title="$t('product_subscriptions.how_it_works.steps.title')" prepend-icon="refresh-cw" size="lg">
         <ol class="how-it-works__steps">
           <li v-for="step in STEPS" :key="step.key" class="how-it-works__step">
-            <VcShape
-              class="how-it-works__step-icon"
-              :icon="step.icon"
-              mask="circle-solid"
-              size="2.5rem"
-              bg-color="--color-secondary-50"
-              icon-color="--color-secondary-600"
-            />
+            <VcShape class="how-it-works__step-icon" :icon="step.icon" />
 
-            <span class="how-it-works__step-text">
-              <span class="how-it-works__step-title">
+            <div class="how-it-works__step-text">
+              <VcTypography tag="h2" variant="h6">
                 {{ $t(`product_subscriptions.how_it_works.steps.${step.key}.title`) }}
-              </span>
+              </VcTypography>
 
-              <span>{{ $t(`product_subscriptions.how_it_works.steps.${step.key}.text`) }}</span>
-            </span>
+              <p>{{ $t(`product_subscriptions.how_it_works.steps.${step.key}.text`) }}</p>
+            </div>
           </li>
         </ol>
       </VcWidget>
@@ -47,7 +40,7 @@
 
       <VcWidget :title="$t('product_subscriptions.how_it_works.manage.title')" prepend-icon="settings">
         <div class="how-it-works__manage">
-          <p>{{ $t("product_subscriptions.how_it_works.manage.text") }}</p>
+          <VcTypography>{{ $t("product_subscriptions.how_it_works.manage.text") }}</VcTypography>
 
           <VcButton
             :to="{ name: SUBSCRIPTIONS_ROUTE_NAME }"
@@ -99,10 +92,6 @@ usePageHead({ title: computed(() => t("product_subscriptions.how_it_works.title"
     @apply flex flex-col gap-5;
   }
 
-  &__lead {
-    @apply -mt-2 max-w-3xl text-base text-neutral-700;
-  }
-
   &__steps {
     @apply grid gap-5;
 
@@ -119,13 +108,9 @@ usePageHead({ title: computed(() => t("product_subscriptions.how_it_works.title"
     @apply shrink-0;
   }
 
+  // The step's text in the list items' size (VcListItem's description), so the page has one body size in its widgets.
   &__step-text {
-    @apply flex flex-col gap-1 text-sm text-neutral-700;
-  }
-
-  // A title inside the step: the heading font role, so a design that changes headings changes it too.
-  &__step-title {
-    @apply font-heading text-base font-bold text-neutral-950;
+    @apply flex flex-col gap-1 text-sm;
   }
 
   &__rules {
@@ -141,7 +126,7 @@ usePageHead({ title: computed(() => t("product_subscriptions.how_it_works.title"
   }
 
   &__manage {
-    @apply flex flex-wrap items-center justify-between gap-3 text-sm text-neutral-700;
+    @apply flex flex-wrap items-center justify-between gap-3;
   }
 }
 </style>
