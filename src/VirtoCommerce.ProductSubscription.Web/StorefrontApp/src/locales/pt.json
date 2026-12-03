@@ -18,7 +18,7 @@
     "statuses": {
       "PendingActivation": "A iniciar",
       "Active": "Ativa",
-      "Paused": "Pausada",
+      "Paused": "Suspensa",
       "PastDue": "Pagamento em atraso",
       "Cancelled": "Cancelada",
       "Scheduled": "Agendada",
@@ -55,7 +55,7 @@
       "one_time": "Compra única",
       "subscribe": "Subscrever e poupar",
       "benefit_reminder": "Enviamos um e-mail antes de cada entrega. Sem cobranças inesperadas.",
-      "benefit_cancel": "Salte, pause ou cancele quando quiser.",
+      "benefit_cancel": "Salte, suspenda ou cancele quando quiser.",
       "sign_in_required": "Inicie sessão para subscrever.",
       "in_cart_subscription": "No seu carrinho como subscrição · {interval}",
       "in_cart_once": "No seu carrinho como compra única",
@@ -101,9 +101,9 @@
           ]
         },
         "changes": {
-          "title": "Saltar, pausar ou alterar",
+          "title": "Saltar, suspender ou alterar",
           "items": [
-            "Salte uma entrega, pause a subscrição ou altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\".",
+            "Salte uma entrega, suspenda a subscrição ou altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\".",
             "As alterações feitas antes do prazo, um dia antes da data da encomenda, aplicam-se à próxima entrega.",
             "Se precisar dos artigos mais cedo, encomende agora."
           ]
@@ -113,7 +113,7 @@
           "items": [
             "Cobramos no cartão guardado ao finalizar a compra. Pode trocar de cartão a qualquer momento.",
             "O pagamento é autorizado quando a encomenda é feita e cobrado no envio.",
-            "Se um pagamento falhar, tentamos novamente e enviamos um e-mail antes de pausar a subscrição."
+            "Se um pagamento falhar, tentamos novamente e enviamos um e-mail antes de suspender a subscrição."
           ]
         },
         "cancel": {
@@ -242,13 +242,13 @@
       "change": "Alterar",
       "quantity": "Quantidade",
       "settings": "Definições da subscrição",
-      "pause": "Pausar subscrição",
+      "pause": "Suspender subscrição",
       "cancel": "Cancelar subscrição",
-      "pause_title": "Pausar a subscrição?",
+      "pause_title": "Suspender a subscrição?",
       "pause_text": "As entregas e cobranças de {product} param até retomar a subscrição. As entregas já encomendadas continuam a chegar.",
       "cancel_title": "Cancelar a subscrição?",
       "cancel_text": "Não haverá mais entregas nem cobranças de {product}. As entregas já encomendadas continuam a chegar. Esta ação não pode ser anulada.",
-      "paused_done": "Subscrição pausada.",
+      "paused_done": "Subscrição suspensa.",
       "cancelled_done": "Subscrição cancelada. As entregas já encomendadas continuam a chegar.",
       "resumed": "Subscrição retomada.",
       "updated": "Subscrição atualizada.",
@@ -261,9 +261,9 @@
       "estimated_total": "Total estimado",
       "total": "Total",
       "ships_to": "Envio para {address}",
-      "idle_title": "Pausadas e canceladas ({count})",
-      "paused_until": "Pausada até {date}",
-      "paused": "Pausada",
+      "idle_title": "Suspensas e canceladas ({count})",
+      "paused_until": "Suspensa até {date}",
+      "paused": "Suspensa",
       "cancelled_on": "Cancelada em {date}",
       "qty_every": "Qtd. {quantity} · {interval}",
       "resume": "Retomar agora",
