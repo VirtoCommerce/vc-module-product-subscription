@@ -572,6 +572,7 @@ public class RenewalProcessor(
             var subscriptions = await LoadSubscriptionsAsync(renewal, onlyActive: false);
             foreach (var subscription in subscriptions)
             {
+                subscription.SkippedOrderDate = subscription.NextOrderDate;
                 subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, UtcNow, subscription.EffectiveAnchorDay);
                 subscription.SkipCount++;
                 if (subscription.CurrentRenewalId == renewal.Id)
