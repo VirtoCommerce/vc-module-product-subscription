@@ -78,7 +78,7 @@
         :collapsed="!showInactive"
         data-test-id="subscriptions-inactive"
       >
-        <VcLineItems :items="inactiveLines" with-image :with-header="false">
+        <VcLineItems :items="inactiveLines" with-image with-properties :with-header="false">
           <template #after-title="{ item }">
             <span
               v-if="subscriptionsById[item.id]"
@@ -116,17 +116,32 @@
           </template>
 
           <template #default="{ item }">
-            <VcButton
-              v-if="subscriptionsById[item.id]?.canResume"
-              size="sm"
-              variant="outline"
-              color="secondary"
-              :loading="busy[item.id] === 'resume'"
-              :data-test-id="`subscription-resume-${item.id}`"
-              @click="resume(subscriptionsById[item.id])"
-            >
-              {{ $t("product_subscriptions.deliveries.resume") }}
-            </VcButton>
+            <!-- A paused subscription can be resumed, or cancelled as from a delivery's settings menu. -->
+            <span v-if="subscriptionsById[item.id]?.canResume" class="subscriptions__inactive-actions">
+              <VcButton
+                size="sm"
+                variant="outline"
+                color="secondary"
+                :loading="busy[item.id] === 'resume'"
+                :disabled="!!busy[item.id]"
+                :data-test-id="`subscription-resume-${item.id}`"
+                @click="resume(subscriptionsById[item.id])"
+              >
+                {{ $t("product_subscriptions.deliveries.resume") }}
+              </VcButton>
+
+              <VcButton
+                v-if="subscriptionsById[item.id].canCancel"
+                size="sm"
+                variant="outline"
+                color="secondary"
+                :disabled="!!busy[item.id]"
+                :data-test-id="`subscription-cancel-${item.id}`"
+                @click="confirmCancel([subscriptionsById[item.id]])"
+              >
+                {{ $t("product_subscriptions.deliveries.cancel") }}
+              </VcButton>
+            </span>
 
             <VcButton
               v-else-if="subscriptionsById[item.id]?.status === 'Cancelled'"
@@ -158,7 +173,6 @@ import {
   useNotifications,
   usePageHead,
 } from "@vc-frontend/core";
-import type { PreparedLineItemType } from "@vc-frontend/core";
 import {
   acceptSubscriptionRenewal,
   cancelProductSubscription,
@@ -190,6 +204,7 @@ import {
   subscriptionAnchorId,
   subscriptionErrorMessage,
 } from "../utils";
+import type { SubscriptionLineType } from "../utils";
 import type { ProductSubscriptionFieldsFragment, RenewalFieldsFragment } from "../api/graphql/types";
 
 type SubscriptionType = ProductSubscriptionFieldsFragment;
@@ -347,7 +362,7 @@ const nextDelivery = computed(() => {
 });
 const actionCount = computed(() => deliveries.value.filter((x) => ATTENTION_RENEWAL_STATES.has(x.state)).length);
 
-const inactiveLines = computed<PreparedLineItemType[]>(() =>
+const inactiveLines = computed<SubscriptionLineType[]>(() =>
   inactiveSubscriptions.value.map((x) => ({
     id: x.id,
     name: x.productName ?? "",
@@ -355,6 +370,7 @@ const inactiveLines = computed<PreparedLineItemType[]>(() =>
     route: getProductRoute(x.productId),
     productId: x.productId,
     sku: x.sku ?? undefined,
+    properties: x.variationProperties,
   })),
 );
 
@@ -821,6 +837,15 @@ onMounted(async () => {
 
   &__inactive-meta {
     @apply mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-neutral-600;
+  }
+
+  // Resume and Cancel side by side; on a narrow card they wrap instead of pushing past its edge.
+  &__inactive .vc-line-item__slot:has(.subscriptions__inactive-actions) {
+    @apply min-w-0 shrink;
+  }
+
+  &__inactive-actions {
+    @apply flex flex-wrap justify-end gap-2;
   }
 }
 </style>

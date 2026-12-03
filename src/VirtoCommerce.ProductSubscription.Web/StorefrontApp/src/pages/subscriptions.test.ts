@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   orderProductSubscriptionNow: vi.fn(),
   pauseProductSubscription: vi.fn(),
   pauseProductSubscriptions: vi.fn(),
+  cancelProductSubscription: vi.fn(),
   cancelProductSubscriptions: vi.fn(),
   openModal: vi.fn(),
   success: vi.fn(),
@@ -43,7 +44,7 @@ vi.mock("@vc-frontend/core", async (importOriginal) => ({
 
 vi.mock("../api/graphql", () => ({
   acceptSubscriptionRenewal: vi.fn(),
-  cancelProductSubscription: vi.fn(),
+  cancelProductSubscription: h.cancelProductSubscription,
   changeProductSubscription: vi.fn(),
   getProductSubscriptions: h.getProductSubscriptions,
   getSubscriptionRenewals: h.getSubscriptionRenewals,
@@ -130,7 +131,7 @@ function serve({ subscriptions, open = [], recent = [], lastBySubscription = {} 
   });
 }
 
-async function mountPage() {
+async function mountPage(stubs: Record<string, unknown> = {}) {
   const wrapper = mount(SubscriptionsPage, {
     global: {
       stubs: {
@@ -142,6 +143,7 @@ async function mountPage() {
         VcEmptyView: true,
         VcLineItems: true,
         VcBadge: true,
+        ...stubs,
       },
       mocks: { $t: (key: string) => key, $d: () => "" },
     },
@@ -340,5 +342,67 @@ describe("subscriptions page", () => {
     await expect(onConfirm()).rejects.toThrow("refused");
 
     expect(h.cancelProductSubscriptions).toHaveBeenCalledExactlyOnceWith({ subscriptionIds: ["a", "b"] });
+  });
+
+  describe("paused and cancelled", () => {
+    // The block with its line items and buttons rendered, so the buttons of a paused subscription can be clicked.
+    const inactiveStubs = {
+      VcWidget: { template: "<div><slot /></div>" },
+      VcLineItems: {
+        props: ["items"],
+        template: "<div><div v-for='item in items' :key='item.id'><slot :item='item' /></div></div>",
+      },
+      VcButton: { template: "<button><slot /></button>" },
+    };
+
+    it("offers Cancel next to Resume for a paused subscription; it asks first, then cancels it", async () => {
+      const a = subscription("a", { status: "Paused", canResume: true, canCancel: true });
+      serve({ subscriptions: [a] });
+      h.cancelProductSubscription.mockResolvedValueOnce({});
+      const wrapper = await mountPage(inactiveStubs);
+
+      expect(wrapper.find("[data-test-id='subscription-resume-a']").exists()).toBe(true);
+      await wrapper.find("[data-test-id='subscription-cancel-a']").trigger("click");
+      expect(h.cancelProductSubscription).not.toHaveBeenCalled();
+
+      const modal = h.openModal.mock.lastCall?.[0] as { props: { title: string; onConfirm: () => Promise<void> } };
+      expect(modal.props.title).toBe("product_subscriptions.deliveries.cancel_title");
+
+      // The reload after the cancel brings the subscription back as cancelled: Subscribe again instead of the buttons.
+      serve({ subscriptions: [{ ...a, status: "Cancelled", canResume: false, canCancel: false }] });
+      await modal.props.onConfirm();
+      await flushPromises();
+
+      expect(h.cancelProductSubscription).toHaveBeenCalledExactlyOnceWith({ subscriptionId: "a" });
+      expect(h.success).toHaveBeenCalled();
+      expect(wrapper.find("[data-test-id='subscription-cancel-a']").exists()).toBe(false);
+      expect(wrapper.text()).toContain("product_subscriptions.deliveries.subscribe_again");
+    });
+
+    it("has no Cancel when the subscription can't be cancelled", async () => {
+      serve({ subscriptions: [subscription("a", { status: "Paused", canResume: true, canCancel: false })] });
+      const wrapper = await mountPage(inactiveStubs);
+
+      expect(wrapper.find("[data-test-id='subscription-resume-a']").exists()).toBe(true);
+      expect(wrapper.find("[data-test-id='subscription-cancel-a']").exists()).toBe(false);
+    });
+  });
+
+  it("shows a paused or cancelled variation's properties, and none for a product without variations", async () => {
+    const color = [{ name: "Color", label: "Color", value: "Red" }];
+    serve({
+      subscriptions: [
+        subscription("a", { status: "Paused", variationProperties: color }),
+        subscription("b", { status: "Cancelled", variationProperties: [] }),
+      ],
+    });
+    const wrapper = await mountPage({
+      VcWidget: { template: "<div><slot /></div>" },
+      VcLineItems: { name: "VcLineItems", props: { items: Array, withProperties: Boolean }, template: "<div />" },
+    });
+    const lineItems = wrapper.findComponent({ name: "VcLineItems" });
+
+    expect(lineItems.props("withProperties")).toBe(true);
+    expect(lineItems.props("items").map((x: { properties?: unknown }) => x.properties)).toEqual([color, []]);
   });
 });
