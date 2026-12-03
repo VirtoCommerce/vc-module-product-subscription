@@ -47,7 +47,7 @@ export const savedCardLabel = (brand: string | null | undefined, last4: string |
   `${brand || fallback} •••• ${last4 ?? "????"}`;
 export const savedCardExpiry = (month: string | number | null | undefined, year: string | number | null | undefined) =>
   month && year ? `${month}/${year}` : undefined;
-export const useShortCart = () => ({ cart: { value: undefined } });
+export const useShortCart = () => ({ cart: { value: undefined }, loading: { value: false } });
 export const useCurrentCart = () => ({
   cart: { value: undefined },
   availablePaymentMethods: { value: [] },

@@ -9,6 +9,7 @@ type CartLineType = { id: string; sku: string; productId: string; quantity: numb
 const h = vi.hoisted(() => ({
   isAuthenticated: { value: false },
   cart: undefined as unknown as { value: { id: string; items: CartLineType[] } | undefined },
+  cartLoading: undefined as unknown as { value: boolean },
   warning: vi.fn(),
   remember: vi.fn(),
   forget: vi.fn(),
@@ -26,10 +27,11 @@ vi.mock("@vc-frontend/core", async (importOriginal) => {
   const { ref: vueRef } = await import("vue");
   h.isAuthenticated = vueRef(false);
   h.cart = vueRef();
+  h.cartLoading = vueRef(false);
   return {
     ...(await importOriginal<Record<string, unknown>>()),
     useUser: () => ({ isAuthenticated: h.isAuthenticated }),
-    useShortCart: () => ({ cart: h.cart }),
+    useShortCart: () => ({ cart: h.cart, loading: h.cartLoading }),
     useNotifications: () => ({ warning: h.warning }),
   };
 });
@@ -99,7 +101,20 @@ describe("PurchaseOptions for a guest", () => {
     vi.clearAllMocks();
     h.isAuthenticated.value = false;
     h.cart.value = { id: "cart-1", items: [] };
+    h.cartLoading.value = false;
     h.choiceFor.mockReturnValue(undefined);
+  });
+
+  it("tells a guest with no cart yet on the first add, which creates the cart", async () => {
+    h.cart.value = undefined;
+    const wrapper = mountOptions();
+    await wrapper.get("[data-option='subscribe']").trigger("click");
+
+    h.cart.value = { id: "cart-1", items: [line(1)] };
+    await nextTick();
+
+    expect(h.remember).toHaveBeenCalledWith("p-1", "MONTH:1");
+    expect(h.warning).toHaveBeenCalledOnce();
   });
 
   it("tells a guest who chose Subscribe & Save that the product went in as a one-time purchase, and keeps the choice", async () => {
@@ -155,10 +170,12 @@ describe("PurchaseOptions for a guest", () => {
 
   it("does not take a cart that just loaded for a product just added", async () => {
     h.cart.value = undefined;
+    h.cartLoading.value = true;
     h.choiceFor.mockReturnValue("WEEK:2");
     const wrapper = mountOptions();
 
     h.cart.value = { id: "cart-1", items: [line(1)] };
+    h.cartLoading.value = false;
     await nextTick();
 
     expect(h.warning).not.toHaveBeenCalled();

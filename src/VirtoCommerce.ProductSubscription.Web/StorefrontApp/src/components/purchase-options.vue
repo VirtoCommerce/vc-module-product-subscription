@@ -141,7 +141,7 @@ const product = toRef(props, "product");
 
 const { t } = useI18n();
 const { isAuthenticated } = useUser();
-const { cart } = useShortCart();
+const { cart, loading: cartLoading } = useShortCart();
 const { loadOffers, offerFor } = useSubscriptionOffers();
 const { byLineItemId, setSubscription, removeSubscription } = useDefaultCartSubscriptions();
 const route = useRoute();
@@ -219,10 +219,11 @@ const wantsSubscription = computed(() => mode.value === "subscribe" && !!selecte
 const isGuestOneTimeLine = computed(
   () => !isAuthenticated.value && isSavedLine(lineItem.value) && wantsSubscription.value,
 );
-// Undefined until the cart is loaded, so the line of a cart that just loaded is not taken for one just added.
+// Undefined while the cart is loading, so the line of a cart that just loaded is not taken for one just added. A
+// guest with no cart yet has none once the query is done: 0, so the first add (which creates the cart) counts too.
 const quantityInCart = computed(() => {
   if (!cart.value) {
-    return undefined;
+    return cartLoading?.value === false ? 0 : undefined;
   }
   return isSavedLine(lineItem.value) ? (lineItem.value?.quantity ?? 0) : 0;
 });
