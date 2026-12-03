@@ -490,22 +490,14 @@ public class SubscriptionManager(
                 if (unit != subscription.IntervalUnit || count != subscription.IntervalCount)
                 {
                     // Keep the anchor: the next order is one new interval after the last order (or after today).
-                    var anchor = subscription.LastOrderDate ?? subscription.StartDate;
+                    // A skipped delivery stays skipped: while the skip holds, the new interval counts from the
+                    // skipped date instead, so the next delivery always comes after it.
+                    var anchor = subscription.IsSkipPending
+                        ? subscription.SkippedOrderDate!.Value
+                        : subscription.LastOrderDate ?? subscription.StartDate;
                     var next = SubscriptionSchedule.AddInterval(anchor, unit, count, subscription.EffectiveAnchorDay);
                     var earliest = await GetEarliestNextOrderDateAsync(subscription);
-                    if (next < earliest)
-                    {
-                        next = earliest;
-                    }
-
-                    // A skipped delivery stays skipped: the new frequency never brings the next delivery back
-                    // before the date the skip moved it to.
-                    if (subscription.IsSkipPending && next < subscription.NextOrderDate)
-                    {
-                        next = subscription.NextOrderDate;
-                    }
-
-                    subscription.NextOrderDate = next;
+                    subscription.NextOrderDate = next < earliest ? earliest : next;
                     subscription.IntervalUnit = unit;
                     subscription.IntervalCount = count;
                     detach = true;

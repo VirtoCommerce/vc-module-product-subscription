@@ -68,7 +68,7 @@ public class Subscription : AuditableEntity, ICloneable
 
     /// <summary>
     /// True while the last skip still holds: no order has been placed since the skipped date and the next delivery
-    /// is still after it. A frequency change must then keep the next delivery where the skip put it, or later.
+    /// is still after it. A frequency change then counts the new interval from the skipped date.
     /// </summary>
     public virtual bool IsSkipPending =>
         SkippedOrderDate != null

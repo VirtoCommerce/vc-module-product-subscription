@@ -9,7 +9,7 @@ namespace VirtoCommerce.ProductSubscription.Tests.Data.Renewals;
 
 /// <summary>
 /// VCST-7017: a frequency change re-plans the next delivery from the last order. After a skip it must not bring the
-/// skipped delivery back: the next delivery stays where the skip moved it, or later.
+/// skipped delivery back: while the skip holds, the new interval counts from the skipped delivery date.
 /// </summary>
 [Trait("Category", "Unit")]
 public class SubscriptionFrequencyChangeTests
@@ -35,15 +35,14 @@ public class SubscriptionFrequencyChangeTests
         var skipped = subscription.NextOrderDate;
 
         await _harness.Manager.SkipNextAsync(subscription.Id);
-        var afterSkip = _harness.GetSubscription(subscription.Id).NextOrderDate;
 
         // Weekly from the last order would be in 2 days, i.e. before the skipped delivery.
+        // Ticket example: skipped 28.11, weekly -> 5.12.
         await _harness.Manager.ChangeAsync(subscription.Id, new SubscriptionChange { IntervalUnit = SubscriptionIntervalUnit.Week, IntervalCount = 1 });
 
         var current = _harness.GetSubscription(subscription.Id);
         current.IntervalUnit.Should().Be(SubscriptionIntervalUnit.Week);
-        current.NextOrderDate.Should().BeAfter(skipped);
-        current.NextOrderDate.Should().Be(afterSkip);
+        current.NextOrderDate.Should().Be(skipped.AddDays(7));
     }
 
     [Fact]
@@ -56,28 +55,48 @@ public class SubscriptionFrequencyChangeTests
 
         await _harness.Processor.SkipAsync(renewalId);
 
-        var afterSkip = _harness.GetSubscription(subscription.Id).NextOrderDate;
-
         await _harness.Manager.ChangeAsync(subscription.Id, new SubscriptionChange { IntervalUnit = SubscriptionIntervalUnit.Week, IntervalCount = 1 });
 
-        var current = _harness.GetSubscription(subscription.Id);
-        current.NextOrderDate.Should().BeAfter(skipped);
-        current.NextOrderDate.Should().Be(afterSkip);
+        _harness.GetSubscription(subscription.Id).NextOrderDate.Should().Be(skipped.AddDays(7));
     }
 
     [Fact]
-    public async Task LongerFrequencyAfterSkip_PlansFromTheNewFrequency()
+    public async Task LongerFrequencyAfterSkip_CountsFromTheSkippedDelivery()
     {
         var subscription = AddTenDaySubscription();
+        var skipped = subscription.NextOrderDate;
 
         await _harness.Manager.SkipNextAsync(subscription.Id);
-        var afterSkip = _harness.GetSubscription(subscription.Id).NextOrderDate;
 
+        // From the last order it would be 30 days after it; the skip makes it 30 days after the skipped delivery.
         await _harness.Manager.ChangeAsync(subscription.Id, new SubscriptionChange { IntervalUnit = SubscriptionIntervalUnit.Day, IntervalCount = 30 });
 
-        var current = _harness.GetSubscription(subscription.Id);
-        current.NextOrderDate.Should().Be(subscription.LastOrderDate!.Value.AddDays(30));
-        current.NextOrderDate.Should().BeAfter(afterSkip);
+        _harness.GetSubscription(subscription.Id).NextOrderDate.Should().Be(skipped.AddDays(30));
+    }
+
+    [Fact]
+    public async Task SecondFrequencyChangeAfterSkip_StillCountsFromTheSkippedDelivery()
+    {
+        var subscription = AddTenDaySubscription();
+        var skipped = subscription.NextOrderDate;
+
+        await _harness.Manager.SkipNextAsync(subscription.Id);
+        await _harness.Manager.ChangeAsync(subscription.Id, new SubscriptionChange { IntervalUnit = SubscriptionIntervalUnit.Week, IntervalCount = 1 });
+        await _harness.Manager.ChangeAsync(subscription.Id, new SubscriptionChange { IntervalUnit = SubscriptionIntervalUnit.Week, IntervalCount = 2 });
+
+        _harness.GetSubscription(subscription.Id).NextOrderDate.Should().Be(skipped.AddDays(14));
+    }
+
+    [Fact]
+    public async Task FrequencyChangeAfterSkip_IsNeverEarlierThanTheEarliestAllowedDate()
+    {
+        // The skipped delivery is tomorrow: a day after it is still inside the reminder lead time (3 days + 1).
+        var subscription = AddTenDaySubscription(x => x.NextOrderDate = _harness.Now.AddDays(1));
+
+        await _harness.Manager.SkipNextAsync(subscription.Id);
+        await _harness.Manager.ChangeAsync(subscription.Id, new SubscriptionChange { IntervalUnit = SubscriptionIntervalUnit.Day, IntervalCount = 1 });
+
+        _harness.GetSubscription(subscription.Id).NextOrderDate.Should().BeOnOrAfter(_harness.Now.AddDays(4));
     }
 
     [Fact]
