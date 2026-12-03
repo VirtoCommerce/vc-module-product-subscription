@@ -375,6 +375,7 @@ public class SubscriptionManager(
             var skippedDate = subscription.NextOrderDate;
             subscription.NextOrderDate = SubscriptionSchedule.AddInterval(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, subscription.EffectiveAnchorDay);
             subscription.SkipCount++;
+            subscription.SkippedOrderDate = skippedDate;
             await subscriptionService.SaveChangesAsync([subscription]);
 
             if (notify)
@@ -492,7 +493,19 @@ public class SubscriptionManager(
                     var anchor = subscription.LastOrderDate ?? subscription.StartDate;
                     var next = SubscriptionSchedule.AddInterval(anchor, unit, count, subscription.EffectiveAnchorDay);
                     var earliest = await GetEarliestNextOrderDateAsync(subscription);
-                    subscription.NextOrderDate = next < earliest ? earliest : next;
+                    if (next < earliest)
+                    {
+                        next = earliest;
+                    }
+
+                    // A skipped delivery stays skipped: the new frequency never brings the next delivery back
+                    // before the date the skip moved it to.
+                    if (subscription.IsSkipPending && next < subscription.NextOrderDate)
+                    {
+                        next = subscription.NextOrderDate;
+                    }
+
+                    subscription.NextOrderDate = next;
                     subscription.IntervalUnit = unit;
                     subscription.IntervalCount = count;
                     detach = true;
@@ -523,8 +536,9 @@ public class SubscriptionManager(
                 }
 
                 subscription.NextOrderDate = date;
-                // The customer picked a day: later monthly deliveries keep it.
+                // The customer picked a day: later monthly deliveries keep it, and it replaces any earlier skip.
                 subscription.AnchorDay = date.Day;
+                subscription.SkippedOrderDate = null;
                 detach = true;
             }
 

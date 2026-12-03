@@ -77,6 +77,7 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
     public int? AnchorDay { get; set; }
     public DateTime? PausedUntil { get; set; }
     public int SkipCount { get; set; }
+    public DateTime? SkippedOrderDate { get; set; }
     public DateTime? CancelledDate { get; set; }
 
     [StringLength(2048)]
@@ -163,6 +164,7 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
         model.AnchorDay = AnchorDay;
         model.PausedUntil = PausedUntil;
         model.SkipCount = SkipCount;
+        model.SkippedOrderDate = SkippedOrderDate;
         model.CancelledDate = CancelledDate;
         model.CancelReason = CancelReason;
         model.Currency = Currency;
@@ -224,6 +226,7 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
         AnchorDay = model.AnchorDay;
         PausedUntil = model.PausedUntil;
         SkipCount = model.SkipCount;
+        SkippedOrderDate = model.SkippedOrderDate;
         CancelledDate = model.CancelledDate;
         CancelReason = model.CancelReason;
         Currency = model.Currency;
@@ -277,6 +280,7 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
         target.AnchorDay = AnchorDay;
         target.PausedUntil = PausedUntil;
         target.SkipCount = SkipCount;
+        target.SkippedOrderDate = SkippedOrderDate;
         target.CancelledDate = CancelledDate;
         target.CancelReason = CancelReason;
         target.Currency = Currency;

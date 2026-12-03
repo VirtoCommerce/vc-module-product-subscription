@@ -586,6 +586,9 @@ namespace VirtoCommerce.ProductSubscription.Data.MySql.Migrations
                     b.Property<int>("SkipCount")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("SkippedOrderDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Sku")
                         .HasMaxLength(128)
                         .HasColumnType("varchar(128)");

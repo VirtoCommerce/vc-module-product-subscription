@@ -60,6 +60,21 @@ public class Subscription : AuditableEntity, ICloneable
     public DateTime? PausedUntil { get; set; }
     public int SkipCount { get; set; }
 
+    /// <summary>
+    /// The delivery date the customer skipped last; the skip moved <see cref="NextOrderDate"/> past it.
+    /// Null when nothing was skipped, or when the customer later picked the next date themselves.
+    /// </summary>
+    public DateTime? SkippedOrderDate { get; set; }
+
+    /// <summary>
+    /// True while the last skip still holds: no order has been placed since the skipped date and the next delivery
+    /// is still after it. A frequency change must then keep the next delivery where the skip put it, or later.
+    /// </summary>
+    public virtual bool IsSkipPending =>
+        SkippedOrderDate != null
+        && NextOrderDate > SkippedOrderDate.Value
+        && (LastOrderDate == null || LastOrderDate.Value < SkippedOrderDate.Value);
+
     public DateTime? CancelledDate { get; set; }
     public string CancelReason { get; set; }
 
