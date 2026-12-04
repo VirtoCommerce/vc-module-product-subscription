@@ -33,12 +33,12 @@
     >
       <p>{{ $t("product_subscriptions.cart.pending_choice", { interval: pendingLabel }) }}</p>
 
-      <!-- Read-only while the cart updates, and on checkout's review: the choice is shown, not acted on. -->
-      <div v-if="!readonly" class="cart-line-subscription__actions">
+      <p v-if="error" class="cart-line-subscription__error" role="alert">{{ error }}</p>
+
+      <!-- Read-only while the cart updates, and on checkout's review: the choice is shown, not acted on.
+           The alert's actions slot gives the buttons the UI kit look for this alert. -->
+      <template v-if="!readonly" #actions>
         <VcButton
-          size="xs"
-          color="secondary"
-          variant="soft"
           prepend-icon="refresh-cw"
           :loading="saving"
           :data-test-id="`cart-line-pending-subscribe-${lineItem.id}`"
@@ -48,18 +48,13 @@
         </VcButton>
 
         <VcButton
-          size="xs"
-          color="secondary"
-          variant="ghost"
           :disabled="saving"
           :data-test-id="`cart-line-pending-dismiss-${lineItem.id}`"
           @click="dismissPendingChoice()"
         >
           {{ $t("product_subscriptions.cart.pending_dismiss") }}
         </VcButton>
-      </div>
-
-      <p v-if="error" class="cart-line-subscription__error" role="alert">{{ error }}</p>
+      </template>
     </VcAlert>
 
     <VcAlert
@@ -139,10 +134,6 @@ async function subscribe(): Promise<void> {
   // The cart's components list follows right below: keep them apart.
   &--configured {
     @apply mb-3;
-  }
-
-  &__actions {
-    @apply mt-2 flex flex-wrap items-center gap-2;
   }
 
   &__error {
