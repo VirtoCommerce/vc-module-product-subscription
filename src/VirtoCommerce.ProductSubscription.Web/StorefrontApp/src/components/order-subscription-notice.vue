@@ -10,13 +10,19 @@
       :title="$t('product_subscriptions.payment_failure.title')"
       data-test-id="order-payment-failure"
     >
-      <div class="order-subscription-notice__failure">
-        <span data-test-id="order-payment-failure-text">{{ failureText }}</span>
+      <span data-test-id="order-payment-failure-text">{{ failureText }}</span>
 
+      <!-- The store doesn't let buyers pick another card: a retry on its own can't fix the failure. -->
+      <span
+        v-if="!canChangeCard && !paymentFailure.isRetryScheduled"
+        data-test-id="order-payment-failure-contact-store"
+      >
+        {{ $t("product_subscriptions.payment_failure.contact_store") }}
+      </span>
+
+      <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+      <template v-if="canChangeCard" #actions>
         <VcButton
-          v-if="paymentFailure.canChangeCard && paymentFailure.subscriptionId"
-          size="xs"
-          color="danger"
           :to="{
             name: SUBSCRIPTIONS_ROUTE_NAME,
             query: { subscription: paymentFailure.subscriptionId, action: CHANGE_CARD_ACTION },
@@ -25,12 +31,7 @@
         >
           {{ $t("product_subscriptions.payment_failure.change_card") }}
         </VcButton>
-
-        <!-- The store doesn't let buyers pick another card: a retry on its own can't fix the failure. -->
-        <span v-else-if="!paymentFailure.isRetryScheduled" data-test-id="order-payment-failure-contact-store">
-          {{ $t("product_subscriptions.payment_failure.contact_store") }}
-        </span>
-      </div>
+      </template>
     </VcAlert>
 
     <!-- On the order details page of an order a subscription placed itself on its delivery date. -->
@@ -72,6 +73,7 @@ const subscriptions = subscriptionsOf(() => props.order?.id);
 const paymentFailure = paymentFailureFor(() => props.order?.id);
 
 const failureText = computed(() => (paymentFailure.value ? paymentFailureText(paymentFailure.value) : ""));
+const canChangeCard = computed(() => !!paymentFailure.value?.canChangeCard && !!paymentFailure.value.subscriptionId);
 
 /** One text node before the link, so the space in front of it isn't condensed away. */
 const text = computed(() => {
@@ -96,10 +98,6 @@ onMounted(() => {
 <style lang="scss">
 .order-subscription-notice {
   @apply flex flex-col gap-3;
-
-  &__failure {
-    @apply flex flex-wrap items-center justify-between gap-2;
-  }
 
   &__link {
     @apply text-[--link-color] hover:text-[--link-hover-color];

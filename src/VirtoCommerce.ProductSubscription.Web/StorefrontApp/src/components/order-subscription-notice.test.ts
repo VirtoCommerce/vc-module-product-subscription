@@ -48,7 +48,10 @@ function info(orderId: string, overrides: Partial<OrderInfoType> = {}): OrderInf
 
 const global = {
   stubs: {
-    VcAlert: { props: ["color", "title"], template: "<div :data-color='color' :data-title='title'><slot /></div>" },
+    VcAlert: {
+      props: ["color", "title"],
+      template: "<div :data-color='color' :data-title='title'><slot /><slot name='actions' /></div>",
+    },
     VcBadge: { props: ["color", "title"], template: "<span :data-color='color' :data-title='title'><slot /></span>" },
     VcButton: { name: "VcButton", props: ["to", "color"], template: "<a><slot /></a>" },
     VcLink: { props: ["to"], template: "<a><slot /></a>" },
@@ -96,6 +99,8 @@ describe("order payment failure", () => {
       name: "ProductSubscriptions",
       query: { subscription: "subscription-declined", action: "change-card" },
     });
+    // No colour of its own: the alert's actions slot gives the button the UI kit look.
+    expect(button.props("color")).toBeUndefined();
     expect(wrapper.find("[data-test-id='order-payment-failure-contact-store']").exists()).toBe(false);
   });
 

@@ -59,7 +59,7 @@ function mountDelivery(
     global: {
       stubs: {
         VcWidget: { template: "<div><slot name='append' /><slot /><slot name='footer' /></div>" },
-        VcAlert: { template: "<div><slot /></div>" },
+        VcAlert: { template: "<div><slot /><slot name='actions' /></div>" },
         VcLink: { name: "VcLink", props: ["to"], template: "<a><slot /></a>" },
         VcShape: true,
         VcBadge: true,
