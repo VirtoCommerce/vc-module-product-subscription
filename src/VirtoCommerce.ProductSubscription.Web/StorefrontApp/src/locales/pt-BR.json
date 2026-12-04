@@ -62,7 +62,9 @@
       "deliver_every": "Frequência de entrega",
       "cancel": "Cancelar",
       "save": "Salvar",
-      "configuration_note": "Cada entrega chega com esta configuração. Para alterá-la, crie uma nova assinatura."
+      "configuration_note": "Cada entrega chega com esta configuração. Para alterá-la, crie uma nova assinatura.",
+      "guest_added_once": "Adicionado como compra única. Entre para ativar a assinatura no seu carrinho.",
+      "sign_in": "Entrar"
     },
     "how_it_works": {
       "link": "Como funciona",
@@ -142,7 +144,10 @@
       "subscribe_button": "Assinar",
       "subscribed": "Assinado",
       "change": "Alterar",
-      "subscribed_hint": "Próxima entrega por volta de {date}. Enviamos um e-mail antes de cada entrega."
+      "subscribed_hint": "Próxima entrega por volta de {date}. Enviamos um e-mail antes de cada entrega.",
+      "pending_choice": "Escolhido antes de você entrar: Assine e economize · {interval}",
+      "pending_subscribe": "Assinar · {interval}",
+      "pending_dismiss": "Manter como compra única"
     },
     "checkout": {
       "title": "Sua assinatura",

@@ -62,7 +62,9 @@
       "deliver_every": "Toimitusväli",
       "cancel": "Peruuta",
       "save": "Tallenna",
-      "configuration_note": "Jokainen toimitus tulee tällä kokoonpanolla. Muuttaaksesi sen aloita uusi tilaus."
+      "configuration_note": "Jokainen toimitus tulee tällä kokoonpanolla. Muuttaaksesi sen aloita uusi tilaus.",
+      "guest_added_once": "Lisätty kertaostona. Kirjaudu sisään, niin voit ottaa tilauksen käyttöön ostoskorissa.",
+      "sign_in": "Kirjaudu sisään"
     },
     "how_it_works": {
       "link": "Näin se toimii",
@@ -142,7 +144,10 @@
       "subscribe_button": "Tilaa",
       "subscribed": "Tilattu",
       "change": "Muuta",
-      "subscribed_hint": "Seuraava toimitus noin {date}. Lähetämme sähköpostin ennen jokaista toimitusta."
+      "subscribed_hint": "Seuraava toimitus noin {date}. Lähetämme sähköpostin ennen jokaista toimitusta.",
+      "pending_choice": "Valittu ennen kirjautumista: Tilaa ja säästä · {interval}",
+      "pending_subscribe": "Tilaa · {interval}",
+      "pending_dismiss": "Pidä kertaostona"
     },
     "checkout": {
       "title": "Tilauksesi",

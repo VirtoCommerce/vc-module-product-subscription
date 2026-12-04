@@ -62,7 +62,9 @@
       "deliver_every": "Get it every",
       "cancel": "Cancel",
       "save": "Save",
-      "configuration_note": "Every delivery comes with this configuration. To change it, start a new subscription."
+      "configuration_note": "Every delivery comes with this configuration. To change it, start a new subscription.",
+      "guest_added_once": "Added as a one-time purchase. Sign in to turn on the subscription in your cart.",
+      "sign_in": "Sign in"
     },
     "how_it_works": {
       "link": "How it works",
@@ -142,7 +144,10 @@
       "subscribe_button": "Subscribe",
       "subscribed": "Subscribed",
       "change": "Change",
-      "subscribed_hint": "Next delivery around {date}. We email you before every delivery."
+      "subscribed_hint": "Next delivery around {date}. We email you before every delivery.",
+      "pending_choice": "Chosen before you signed in: Subscribe & Save · {interval}",
+      "pending_subscribe": "Subscribe · {interval}",
+      "pending_dismiss": "Keep one-time purchase"
     },
     "checkout": {
       "title": "Your subscription",

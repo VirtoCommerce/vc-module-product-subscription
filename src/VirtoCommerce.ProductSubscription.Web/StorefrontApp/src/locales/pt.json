@@ -62,7 +62,9 @@
       "deliver_every": "Frequência de entrega",
       "cancel": "Cancelar",
       "save": "Guardar",
-      "configuration_note": "Cada entrega chega com esta configuração. Para a alterar, crie uma nova subscrição."
+      "configuration_note": "Cada entrega chega com esta configuração. Para a alterar, crie uma nova subscrição.",
+      "guest_added_once": "Adicionado como compra única. Inicie sessão para ativar a subscrição no seu carrinho.",
+      "sign_in": "Iniciar sessão"
     },
     "how_it_works": {
       "link": "Como funciona",
@@ -142,7 +144,10 @@
       "subscribe_button": "Subscrever",
       "subscribed": "Subscrito",
       "change": "Alterar",
-      "subscribed_hint": "Próxima entrega por volta de {date}. Enviamos um e-mail antes de cada entrega."
+      "subscribed_hint": "Próxima entrega por volta de {date}. Enviamos um e-mail antes de cada entrega.",
+      "pending_choice": "Escolhido antes de iniciar sessão: Subscrever e poupar · {interval}",
+      "pending_subscribe": "Subscrever · {interval}",
+      "pending_dismiss": "Manter como compra única"
     },
     "checkout": {
       "title": "A sua subscrição",

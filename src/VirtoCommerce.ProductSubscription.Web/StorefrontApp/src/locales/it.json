@@ -62,7 +62,9 @@
       "deliver_every": "Frequenza di consegna",
       "cancel": "Annulla",
       "save": "Salva",
-      "configuration_note": "Ogni consegna arriva con questa configurazione. Per cambiarla, crea un nuovo abbonamento."
+      "configuration_note": "Ogni consegna arriva con questa configurazione. Per cambiarla, crea un nuovo abbonamento.",
+      "guest_added_once": "Aggiunto come acquisto singolo. Accedi per attivare l’abbonamento nel carrello.",
+      "sign_in": "Accedi"
     },
     "how_it_works": {
       "link": "Come funziona",
@@ -142,7 +144,10 @@
       "subscribe_button": "Abbonati",
       "subscribed": "Abbonato",
       "change": "Modifica",
-      "subscribed_hint": "Prossima consegna intorno al {date}. Ti inviamo un’e-mail prima di ogni consegna."
+      "subscribed_hint": "Prossima consegna intorno al {date}. Ti inviamo un’e-mail prima di ogni consegna.",
+      "pending_choice": "Scelto prima di accedere: Abbonati e risparmia · {interval}",
+      "pending_subscribe": "Abbonati · {interval}",
+      "pending_dismiss": "Mantieni come acquisto singolo"
     },
     "checkout": {
       "title": "Il tuo abbonamento",
