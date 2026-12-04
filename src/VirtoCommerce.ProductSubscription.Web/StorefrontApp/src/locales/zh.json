@@ -62,7 +62,9 @@
       "deliver_every": "配送频率",
       "cancel": "取消",
       "save": "保存",
-      "configuration_note": "每次配送都采用此配置。如需更改，请重新订阅。"
+      "configuration_note": "每次配送都采用此配置。如需更改，请重新订阅。",
+      "guest_added_once": "已作为一次性购买加入购物车。登录后即可在购物车中开启订阅。",
+      "sign_in": "登录"
     },
     "how_it_works": {
       "link": "如何运作",
@@ -142,7 +144,10 @@
       "subscribe_button": "订阅",
       "subscribed": "已订阅",
       "change": "更改",
-      "subscribed_hint": "下次配送约在 {date}。每次配送前我们都会发邮件通知您。"
+      "subscribed_hint": "下次配送约在 {date}。每次配送前我们都会发邮件通知您。",
+      "pending_choice": "登录前已选择：订阅更优惠 · {interval}",
+      "pending_subscribe": "订阅 · {interval}",
+      "pending_dismiss": "保留一次性购买"
     },
     "checkout": {
       "title": "您的订阅",

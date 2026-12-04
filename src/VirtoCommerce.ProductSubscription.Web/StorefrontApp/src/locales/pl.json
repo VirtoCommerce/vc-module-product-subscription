@@ -62,7 +62,9 @@
       "deliver_every": "Częstotliwość dostaw",
       "cancel": "Anuluj",
       "save": "Zapisz",
-      "configuration_note": "Każda dostawa przychodzi z tą konfiguracją. Aby ją zmienić, załóż nową subskrypcję."
+      "configuration_note": "Każda dostawa przychodzi z tą konfiguracją. Aby ją zmienić, załóż nową subskrypcję.",
+      "guest_added_once": "Dodano jako zakup jednorazowy. Zaloguj się, aby włączyć subskrypcję w koszyku.",
+      "sign_in": "Zaloguj się"
     },
     "how_it_works": {
       "link": "Jak to działa",
@@ -142,7 +144,10 @@
       "subscribe_button": "Subskrybuj",
       "subscribed": "Subskrypcja",
       "change": "Zmień",
-      "subscribed_hint": "Następna dostawa około {date}. Przed każdą dostawą wysyłamy e-mail."
+      "subscribed_hint": "Następna dostawa około {date}. Przed każdą dostawą wysyłamy e-mail.",
+      "pending_choice": "Wybrano przed zalogowaniem: Subskrybuj i oszczędzaj · {interval}",
+      "pending_subscribe": "Subskrybuj · {interval}",
+      "pending_dismiss": "Zostaw jako zakup jednorazowy"
     },
     "checkout": {
       "title": "Twoja subskrypcja",
