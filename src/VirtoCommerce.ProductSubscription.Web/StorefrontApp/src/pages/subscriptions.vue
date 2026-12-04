@@ -34,9 +34,12 @@
     >
       {{ $t("product_subscriptions.list.load_failed") }}
 
-      <VcButton size="xs" variant="outline" class="subscriptions__retry" @click="load">
-        {{ $t("product_subscriptions.common.retry") }}
-      </VcButton>
+      <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+      <template #actions>
+        <VcButton @click="load">
+          {{ $t("product_subscriptions.common.retry") }}
+        </VcButton>
+      </template>
     </VcAlert>
 
     <template v-else>
@@ -795,10 +798,6 @@ onMounted(async () => {
 
   &__need-action {
     @apply font-bold text-warning-700;
-  }
-
-  &__retry {
-    @apply mt-2;
   }
 
   &__month {
