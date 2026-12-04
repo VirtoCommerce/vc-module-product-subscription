@@ -75,7 +75,7 @@ function mountTerms() {
     global: {
       stubs: {
         VcWidget: { template: "<div><slot /></div>" },
-        VcAlert: { template: "<div><slot /></div>" },
+        VcAlert: { template: "<div><slot /><slot name='actions' /></div>" },
         VcButton: true,
         VcLoader: true,
         VcLineItems: true,
