@@ -306,6 +306,21 @@
       "subscriptions": "Suscripción {numbers}. | Suscripciones {numbers}.",
       "manage": "Gestionar suscripciones"
     },
+    "payment_failure": {
+      "title": "Pago fallido",
+      "badge": "Pago fallido",
+      "reasons": {
+        "CARD_DECLINED": "Tu tarjeta fue rechazada.",
+        "RETRIES_EXHAUSTED": "No pudimos cobrar tu tarjeta después de varios intentos.",
+        "NO_CARD": "No hay ninguna tarjeta a la que podamos cobrar esta suscripción.",
+        "PAYMENT_FAILED": "No pudimos cobrar el pago de este pedido.",
+        "UNHANDLED": "No pudimos cobrar el pago de este pedido."
+      },
+      "next_attempt": "Lo intentaremos de nuevo el {date}.",
+      "retry_soon": "Lo intentaremos de nuevo automáticamente.",
+      "change_card": "Cambiar tarjeta",
+      "contact_store": "Para pagar con otra tarjeta, ponte en contacto con la tienda."
+    },
     "configuration": {
       "unavailable_value": "{name} — ya no disponible",
       "product_quantity": "{name} × {quantity}",

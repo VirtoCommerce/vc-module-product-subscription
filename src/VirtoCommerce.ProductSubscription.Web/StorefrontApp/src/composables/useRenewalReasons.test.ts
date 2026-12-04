@@ -11,6 +11,7 @@ vi.mock("vue-i18n", async (importOriginal) => {
 
 const reviewReasons = en.product_subscriptions.renewal.review_reasons;
 const errors = en.product_subscriptions.renewal.errors;
+const failure = en.product_subscriptions.payment_failure;
 
 describe("useRenewalReasons", () => {
   const { reviewReasonText, errorText } = useRenewalReasons();
@@ -60,5 +61,39 @@ describe("useRenewalReasons", () => {
   it("gives nothing without a code", () => {
     expect(reviewReasonText({ reviewReasonCode: undefined })).toBeUndefined();
     expect(errorText(undefined)).toBeUndefined();
+  });
+
+  describe("payment failure", () => {
+    const { paymentFailureText } = useRenewalReasons();
+
+    it("translates every failure reason the backend sends", () => {
+      const reasons = ["CARD_DECLINED", "RETRIES_EXHAUSTED", "NO_CARD", "PAYMENT_FAILED"] as const;
+
+      reasons.forEach((reason) =>
+        expect(paymentFailureText({ reason, isRetryScheduled: false })).toBe(failure.reasons[reason]),
+      );
+    });
+
+    it("adds that the card is charged again when a retry is scheduled", () => {
+      const text = paymentFailureText({ reason: "CARD_DECLINED", isRetryScheduled: true });
+
+      expect(text).toBe(`${failure.reasons.CARD_DECLINED} ${failure.retry_soon}`);
+    });
+
+    it("names the date of the next attempt", () => {
+      const text = paymentFailureText({
+        reason: "CARD_DECLINED",
+        isRetryScheduled: true,
+        nextAttemptDate: "2026-12-05T10:00:00Z",
+      });
+
+      expect(text).toContain(failure.reasons.CARD_DECLINED);
+      expect(text).not.toContain(failure.retry_soon);
+      expect(text).not.toContain("{date}");
+    });
+
+    it("never shows a raw key for a reason the storefront doesn't know", () => {
+      expect(paymentFailureText({ reason: "SOMETHING_NEW", isRetryScheduled: false })).toBe(failure.reasons.UNHANDLED);
+    });
   });
 });

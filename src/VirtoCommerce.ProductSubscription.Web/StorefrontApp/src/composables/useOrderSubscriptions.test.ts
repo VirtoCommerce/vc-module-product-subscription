@@ -26,6 +26,8 @@ function renewalInfo(orderId: string, isManualRenewal = false): OrderInfoType {
     renewalNumber: `R-${orderId}`,
     renewalScheduledDate: "2026-11-01T00:00:00Z",
     isManualRenewal,
+    isPaymentRetryScheduled: false,
+    canChangeCard: false,
     subscriptions: [
       {
         subscriptionId: `subscription-${orderId}`,
@@ -98,5 +100,33 @@ describe("useOrderSubscriptions", () => {
 
     expect(renewalFor("manual").value).toBeUndefined();
     expect(subscriptionsOf("manual").value).toEqual([{ id: "subscription-manual", number: "S-manual" }]);
+  });
+
+  it("tells why the payment of a subscription order failed, with the next attempt and the subscription", async () => {
+    h.getOrderSubscriptionInfos.mockResolvedValue([
+      {
+        ...renewalInfo("failure-1", true),
+        paymentFailureReason: "CARD_DECLINED",
+        isPaymentRetryScheduled: true,
+        nextPaymentAttemptDate: "2026-12-05T10:00:00Z",
+        canChangeCard: true,
+      },
+      renewalInfo("failure-2"),
+    ]);
+    const { ensure, paymentFailureFor } = useOrderSubscriptions();
+    const failed = paymentFailureFor("failure-1");
+    const paid = paymentFailureFor("failure-2");
+
+    await Promise.all([ensure("failure-1"), ensure("failure-2")]);
+
+    // An Order now order is no automatic one, but its failed payment is shown all the same.
+    expect(failed.value).toEqual({
+      reason: "CARD_DECLINED",
+      isRetryScheduled: true,
+      nextAttemptDate: "2026-12-05T10:00:00Z",
+      canChangeCard: true,
+      subscriptionId: "subscription-failure-1",
+    });
+    expect(paid.value).toBeUndefined();
   });
 });

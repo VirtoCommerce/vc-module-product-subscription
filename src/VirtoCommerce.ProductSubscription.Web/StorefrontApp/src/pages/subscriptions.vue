@@ -34,9 +34,12 @@
     >
       {{ $t("product_subscriptions.list.load_failed") }}
 
-      <VcButton size="xs" variant="outline" class="subscriptions__retry" @click="load">
-        {{ $t("product_subscriptions.common.retry") }}
-      </VcButton>
+      <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+      <template #actions>
+        <VcButton @click="load">
+          {{ $t("product_subscriptions.common.retry") }}
+        </VcButton>
+      </template>
     </VcAlert>
 
     <template v-else>
@@ -78,7 +81,7 @@
         :collapsed="!showInactive"
         data-test-id="subscriptions-inactive"
       >
-        <VcLineItems :items="inactiveLines" with-image :with-header="false">
+        <VcLineItems :items="inactiveLines" with-image with-properties :with-header="false">
           <template #after-title="{ item }">
             <span
               v-if="subscriptionsById[item.id]"
@@ -158,7 +161,6 @@ import {
   useNotifications,
   usePageHead,
 } from "@vc-frontend/core";
-import type { PreparedLineItemType } from "@vc-frontend/core";
 import {
   acceptSubscriptionRenewal,
   cancelProductSubscription,
@@ -180,7 +182,12 @@ import SubscriptionCardModal from "../components/subscription-card-modal.vue";
 import SubscriptionConfirmModal from "../components/subscription-confirm-modal.vue";
 import SubscriptionDelivery from "../components/subscription-delivery.vue";
 import { useSubscriptionOffers } from "../composables/useSubscriptionOffers";
-import { ATTENTION_RENEWAL_STATES, UPCOMING_DELIVERY_STATE, UPCOMING_ID_PREFIX } from "../constants";
+import {
+  ATTENTION_RENEWAL_STATES,
+  CHANGE_CARD_ACTION,
+  UPCOMING_DELIVERY_STATE,
+  UPCOMING_ID_PREFIX,
+} from "../constants";
 import {
   addInterval,
   fetchAllPages,
@@ -190,6 +197,7 @@ import {
   subscriptionAnchorId,
   subscriptionErrorMessage,
 } from "../utils";
+import type { SubscriptionLineType } from "../utils";
 import type { ProductSubscriptionFieldsFragment, RenewalFieldsFragment } from "../api/graphql/types";
 
 type SubscriptionType = ProductSubscriptionFieldsFragment;
@@ -347,7 +355,7 @@ const nextDelivery = computed(() => {
 });
 const actionCount = computed(() => deliveries.value.filter((x) => ATTENTION_RENEWAL_STATES.has(x.state)).length);
 
-const inactiveLines = computed<PreparedLineItemType[]>(() =>
+const inactiveLines = computed<SubscriptionLineType[]>(() =>
   inactiveSubscriptions.value.map((x) => ({
     id: x.id,
     name: x.productName ?? "",
@@ -355,6 +363,7 @@ const inactiveLines = computed<PreparedLineItemType[]>(() =>
     route: getProductRoute(x.productId),
     productId: x.productId,
     sku: x.sku ?? undefined,
+    properties: x.variationProperties,
   })),
 );
 
@@ -381,6 +390,27 @@ async function revealTarget(): Promise<void> {
     deliveryCard.scrollIntoView({ block: "start" });
   } else {
     anchor?.scrollIntoView({ block: "center" });
+  }
+}
+
+/**
+ * "Change card" on the page of an order whose payment failed (`?action=change-card`) opens the card picker for the
+ * delivery of that subscription: all its subscriptions whose card can be changed, as the delivery's menu does.
+ */
+function openRequestedAction(): void {
+  const id = targetSubscriptionId.value;
+  if (!id || route.query.action !== CHANGE_CARD_ACTION) {
+    return;
+  }
+  const delivery = deliveries.value.find(
+    (x) => ATTENTION_RENEWAL_STATES.has(x.state) && x.items.some((item) => item.subscriptionId === id),
+  );
+  const ids = delivery ? delivery.items.map((x) => x.subscriptionId) : [id];
+  const targets = ids
+    .map((x) => subscriptionsById.value[x])
+    .filter((x): x is SubscriptionType => !!x?.canChangePaymentMethod);
+  if (targets.length) {
+    changeCard(targets);
   }
 }
 
@@ -782,6 +812,7 @@ function resume(subscription: SubscriptionType): void {
 onMounted(async () => {
   await load();
   await revealTarget();
+  openRequestedAction();
 });
 </script>
 
@@ -795,10 +826,6 @@ onMounted(async () => {
 
   &__need-action {
     @apply font-bold text-warning-700;
-  }
-
-  &__retry {
-    @apply mt-2;
   }
 
   &__month {

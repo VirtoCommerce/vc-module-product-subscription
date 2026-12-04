@@ -10,9 +10,12 @@
     <VcAlert v-if="failed" color="danger" size="sm" variant="soft" icon>
       {{ $t("product_subscriptions.checkout.items_failed") }}
 
-      <VcButton size="xs" variant="outline" class="checkout-subscription-terms__retry" @click="refresh">
-        {{ $t("product_subscriptions.checkout.retry") }}
-      </VcButton>
+      <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+      <template #actions>
+        <VcButton @click="refresh">
+          {{ $t("product_subscriptions.checkout.retry") }}
+        </VcButton>
+      </template>
     </VcAlert>
 
     <template v-else>
@@ -68,9 +71,12 @@
       >
         {{ $t("product_subscriptions.checkout.terms_failed") }}
 
-        <VcButton size="xs" variant="outline" class="checkout-subscription-terms__retry" @click="loadTerms">
-          {{ $t("product_subscriptions.checkout.retry") }}
-        </VcButton>
+        <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+        <template #actions>
+          <VcButton @click="loadTerms">
+            {{ $t("product_subscriptions.checkout.retry") }}
+          </VcButton>
+        </template>
       </VcAlert>
 
       <VcLoader v-else-if="!terms" size="sm" class="checkout-subscription-terms__text" />
@@ -305,10 +311,6 @@ onUnmounted(() => {
 
   &__required {
     @apply mt-2 text-xs text-warning-700;
-  }
-
-  &__retry {
-    @apply mt-2;
   }
 
   &__notice {

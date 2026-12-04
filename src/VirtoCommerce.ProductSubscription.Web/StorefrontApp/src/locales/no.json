@@ -306,6 +306,21 @@
       "subscriptions": "Abonnement {numbers}. | Abonnementer {numbers}.",
       "manage": "Administrer abonnementer"
     },
+    "payment_failure": {
+      "title": "Betaling mislyktes",
+      "badge": "Betaling mislyktes",
+      "reasons": {
+        "CARD_DECLINED": "Kortet ditt ble avvist.",
+        "RETRIES_EXHAUSTED": "Vi klarte ikke å belaste kortet ditt etter flere forsøk.",
+        "NO_CARD": "Det finnes ikke noe kort vi kan belaste for dette abonnementet.",
+        "PAYMENT_FAILED": "Vi klarte ikke å innkreve betalingen for denne bestillingen.",
+        "UNHANDLED": "Vi klarte ikke å innkreve betalingen for denne bestillingen."
+      },
+      "next_attempt": "Vi prøver igjen {date}.",
+      "retry_soon": "Vi prøver igjen automatisk.",
+      "change_card": "Bytt kort",
+      "contact_store": "For å betale med et annet kort, ta kontakt med butikken."
+    },
     "configuration": {
       "unavailable_value": "{name} — ikke lenger tilgjengelig",
       "product_quantity": "{name} × {quantity}",

@@ -60,6 +60,10 @@ public class OrderSubscriptionInfoService(
             info.RenewalNumber = renewal.Number;
             info.RenewalScheduledDate = renewal.ScheduledDate;
             info.IsManualRenewal = renewal.IsManual;
+            info.StoreId = renewal.StoreId;
+            info.PaymentFailureReason = RenewalPaymentFailureReason.Of(renewal);
+            info.IsPaymentRetryScheduled = RenewalPaymentFailureReason.IsRetryScheduled(renewal);
+            info.NextPaymentAttemptDate = info.IsPaymentRetryScheduled ? renewal.NextAttemptDate : null;
 
             foreach (var item in renewal.Items.Where(x => !x.IsExcluded))
             {

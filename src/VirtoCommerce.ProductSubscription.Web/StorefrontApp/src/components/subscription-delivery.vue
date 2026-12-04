@@ -55,13 +55,12 @@
         :title="issueTitle"
         data-test-id="subscription-delivery-issue"
       >
-        <div class="subscription-delivery__issue">
-          <span>{{ issueText }}</span>
+        {{ issueText }}
 
+        <!-- The alert's actions slot gives the buttons the UI kit look for this alert. -->
+        <template v-if="hasIssueActions" #actions>
           <VcButton
             v-if="renewal.requiresPaymentAction && renewal.orderId"
-            size="xs"
-            :color="issueColor"
             :to="{
               name: 'OrderPayment',
               params: { orderId: renewal.orderId },
@@ -74,8 +73,6 @@
 
           <VcButton
             v-else-if="renewal.canRetryPayment"
-            size="xs"
-            :color="issueColor"
             :loading="busy === 'retry'"
             :disabled="!!busy"
             data-test-id="subscription-delivery-retry-button"
@@ -85,11 +82,9 @@
           </VcButton>
 
           <!-- Another configuration is never ordered silently: the customer subscribes again or skips the delivery. -->
-          <span v-else-if="isConfigurationChanged" class="subscription-delivery__issue-actions">
+          <template v-else-if="isConfigurationChanged">
             <VcButton
               v-if="changedItem"
-              size="xs"
-              :color="issueColor"
               :to="getProductRoute(changedItem.productId)"
               data-test-id="subscription-delivery-subscribe-again-button"
             >
@@ -98,9 +93,6 @@
 
             <VcButton
               v-if="renewal.canSkip"
-              size="xs"
-              :color="issueColor"
-              variant="outline"
               :loading="busy === 'skip'"
               :disabled="!!busy"
               data-test-id="subscription-delivery-skip-button"
@@ -108,12 +100,10 @@
             >
               {{ $t("product_subscriptions.renewal.skip_delivery") }}
             </VcButton>
-          </span>
+          </template>
 
           <VcButton
             v-else-if="renewal.canAcceptReview"
-            size="xs"
-            :color="issueColor"
             :loading="busy === 'accept'"
             :disabled="!!busy"
             data-test-id="subscription-delivery-accept-button"
@@ -121,10 +111,10 @@
           >
             {{ $t("product_subscriptions.renewal.accept") }}
           </VcButton>
-        </div>
+        </template>
       </VcAlert>
 
-      <VcLineItems :items="lines" with-image with-price with-total>
+      <VcLineItems :items="lines" with-image with-properties with-price with-total>
         <template #titles>
           <div class="subscription-delivery__quantity-title">{{ $t("product_subscriptions.deliveries.quantity") }}</div>
         </template>
@@ -202,14 +192,16 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { getProductRoute, ROUTES } from "@vc-frontend/core";
-import type { MoneyType, PreparedLineItemType } from "@vc-frontend/core";
+import type { MoneyType } from "@vc-frontend/core";
 import { useRenewalReasons } from "../composables/useRenewalReasons";
 import { useSubscriptionOffers } from "../composables/useSubscriptionOffers";
 import { ATTENTION_RENEWAL_STATES, UPCOMING_DELIVERY_STATE } from "../constants";
 import { intervalLabel, subscriptionAnchorId } from "../utils";
+import type { SubscriptionLineType } from "../utils";
 import SubscriptionConfiguration from "./subscription-configuration.vue";
 import SubscriptionItemMenu from "./subscription-item-menu.vue";
 import type { ProductSubscriptionFieldsFragment, RenewalFieldsFragment } from "../api/graphql/types";
+import type { PaymentFailureTextType } from "../composables/useRenewalReasons";
 
 type RenewalActionType = "accept" | "retry" | "skip";
 type SubscriptionType = ProductSubscriptionFieldsFragment;
@@ -250,7 +242,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PRICE_TOLERANCE = 0.005;
 
 const { t, d } = useI18n();
-const { reviewReasonText, errorText } = useRenewalReasons();
+const { reviewReasonText, errorText, paymentFailureText } = useRenewalReasons();
 const { offerFor } = useSubscriptionOffers();
 
 const scheduledDate = computed(() => new Date(props.renewal.scheduledDate));
@@ -289,12 +281,41 @@ const isConfigurationChanged = computed(
   () => props.renewal.state === "ReviewRequired" && props.renewal.reviewReasonCode === CONFIGURATION_CHANGED,
 );
 const changedItem = computed(() => props.renewal.items.find((x) => x.isConfigurationChanged && !x.isExcluded));
-
-const issueColor = computed<VcAlertColorType>(() =>
-  props.renewal.state === "Failed" || props.renewal.state === "RetryScheduled" ? "danger" : "warning",
+const hasIssueActions = computed(
+  () =>
+    (props.renewal.requiresPaymentAction && !!props.renewal.orderId) ||
+    props.renewal.canRetryPayment ||
+    (isConfigurationChanged.value && (!!changedItem.value || props.renewal.canSkip)) ||
+    props.renewal.canAcceptReview,
 );
-const issueTitle = computed(() => t(`product_subscriptions.statuses.${props.renewal.state}`));
+
+/** A declined payment: the same title, text and colour as the order page shows for the delivery's order. */
+const paymentFailure = computed<PaymentFailureTextType | undefined>(() =>
+  props.renewal.paymentFailureReason
+    ? {
+        reason: props.renewal.paymentFailureReason,
+        isRetryScheduled: props.renewal.state === "RetryScheduled",
+        nextAttemptDate: props.renewal.nextAttemptDate as string | null | undefined,
+      }
+    : undefined,
+);
+
+const issueColor = computed<VcAlertColorType>(() => {
+  // A failed payment is red whether or not a retry is scheduled, the same as on the order page.
+  if (paymentFailure.value) {
+    return "danger";
+  }
+  return props.renewal.state === "Failed" || props.renewal.state === "RetryScheduled" ? "danger" : "warning";
+});
+const issueTitle = computed(() =>
+  paymentFailure.value
+    ? t("product_subscriptions.payment_failure.title")
+    : t(`product_subscriptions.statuses.${props.renewal.state}`),
+);
 const issueText = computed(() => {
+  if (paymentFailure.value) {
+    return paymentFailureText(paymentFailure.value);
+  }
   const { state, nextAttemptDate } = props.renewal;
   if (state === "ReviewRequired") {
     return reviewReasonText(props.renewal);
@@ -325,7 +346,7 @@ const hint = computed(() => {
     : t("product_subscriptions.deliveries.cutoff_passed");
 });
 
-const lines = computed<PreparedLineItemType[]>(() =>
+const lines = computed<SubscriptionLineType[]>(() =>
   props.renewal.items.map((item) => {
     // Price per item: the product's current catalog price (its subscription offer). The renewal has its own unit
     // price only as a number; when it differs (a price change to review) the catalog price would not add up to the
@@ -340,6 +361,7 @@ const lines = computed<PreparedLineItemType[]>(() =>
       route: getProductRoute(item.productId),
       productId: item.productId,
       sku: item.sku ?? undefined,
+      properties: subscriptionOf(item.subscriptionId)?.variationProperties,
       quantity: item.quantity,
       listPrice: unitPrice,
       actualPrice: unitPrice,
@@ -432,14 +454,6 @@ function onChangeFrequency(id: string, event: MouseEvent): void {
 
   &__body {
     @apply flex flex-col gap-3;
-  }
-
-  &__issue {
-    @apply flex flex-wrap items-center justify-between gap-2;
-  }
-
-  &__issue-actions {
-    @apply flex flex-wrap gap-2;
   }
 
   &__quantity-title {

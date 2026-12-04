@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   success: vi.fn(),
   warning: vi.fn(),
   error: vi.fn(),
+  query: {} as Record<string, string>,
 }));
 
 vi.mock("vue-i18n", async () => {
@@ -30,7 +31,7 @@ vi.mock("vue-i18n", async () => {
   };
 });
 
-vi.mock("vue-router", () => ({ useRoute: () => ({ query: {} }) }));
+vi.mock("vue-router", () => ({ useRoute: () => ({ query: h.query }) }));
 
 vi.mock("@vc-frontend/core", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -130,7 +131,7 @@ function serve({ subscriptions, open = [], recent = [], lastBySubscription = {} 
   });
 }
 
-async function mountPage() {
+async function mountPage(stubs: Record<string, unknown> = {}) {
   const wrapper = mount(SubscriptionsPage, {
     global: {
       stubs: {
@@ -142,6 +143,7 @@ async function mountPage() {
         VcEmptyView: true,
         VcLineItems: true,
         VcBadge: true,
+        ...stubs,
       },
       mocks: { $t: (key: string) => key, $d: () => "" },
     },
@@ -163,6 +165,49 @@ async function orderNow(wrapper: Awaited<ReturnType<typeof mountPage>>, targets:
 describe("subscriptions page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    h.query = {};
+  });
+
+  describe("change card from an order whose payment failed", () => {
+    // The page scrolls to the subscription first; jsdom has no CSS.escape.
+    beforeEach(() => {
+      vi.stubGlobal("CSS", { escape: (value: string) => value });
+    });
+    it("opens the card picker for the failed delivery's subscriptions whose card can be changed", async () => {
+      const a = subscription("a", { status: "PastDue", canChangePaymentMethod: true });
+      const b = subscription("b", { status: "PastDue", canChangePaymentMethod: true });
+      const c = subscription("c", { status: "PastDue", canChangePaymentMethod: false });
+      const failed = renewal("failed", "Failed", daysFromNow(-3), ["a", "b", "c"], {
+        paymentFailureReason: "CARD_DECLINED",
+      });
+      serve({ subscriptions: [a, b, c], lastBySubscription: { a: failed, b: failed, c: failed } });
+      h.query = { subscription: "a", action: "change-card" };
+
+      await mountPage();
+
+      expect(h.openModal).toHaveBeenCalledTimes(1);
+      expect(h.openModal.mock.lastCall?.[0].props.products).toEqual(["Product a", "Product b"]);
+    });
+
+    it("opens nothing when the store doesn't let the customer change the card", async () => {
+      const a = subscription("a", { status: "PastDue", canChangePaymentMethod: false });
+      serve({ subscriptions: [a], lastBySubscription: { a: renewal("failed", "Failed", daysFromNow(-3), ["a"]) } });
+      h.query = { subscription: "a", action: "change-card" };
+
+      await mountPage();
+
+      expect(h.openModal).not.toHaveBeenCalled();
+    });
+
+    it("only scrolls to the subscription without the action", async () => {
+      const a = subscription("a", { status: "PastDue", canChangePaymentMethod: true });
+      serve({ subscriptions: [a], lastBySubscription: { a: renewal("failed", "Failed", daysFromNow(-3), ["a"]) } });
+      h.query = { subscription: "a" };
+
+      await mountPage();
+
+      expect(h.openModal).not.toHaveBeenCalled();
+    });
   });
 
   describe("deliveries", () => {
@@ -340,5 +385,23 @@ describe("subscriptions page", () => {
     await expect(onConfirm()).rejects.toThrow("refused");
 
     expect(h.cancelProductSubscriptions).toHaveBeenCalledExactlyOnceWith({ subscriptionIds: ["a", "b"] });
+  });
+
+  it("shows a paused or cancelled variation's properties, and none for a product without variations", async () => {
+    const color = [{ name: "Color", label: "Color", value: "Red" }];
+    serve({
+      subscriptions: [
+        subscription("a", { status: "Paused", variationProperties: color }),
+        subscription("b", { status: "Cancelled", variationProperties: [] }),
+      ],
+    });
+    const wrapper = await mountPage({
+      VcWidget: { template: "<div><slot /></div>" },
+      VcLineItems: { name: "VcLineItems", props: { items: Array, withProperties: Boolean }, template: "<div />" },
+    });
+    const lineItems = wrapper.findComponent({ name: "VcLineItems" });
+
+    expect(lineItems.props("withProperties")).toBe(true);
+    expect(lineItems.props("items").map((x: { properties?: unknown }) => x.properties)).toEqual([color, []]);
   });
 });
