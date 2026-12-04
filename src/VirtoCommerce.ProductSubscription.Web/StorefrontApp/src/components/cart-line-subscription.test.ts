@@ -48,7 +48,7 @@ function mountLine(props: { readonly?: boolean } = {}) {
     props: { lineItem, ...props },
     global: {
       stubs: {
-        VcAlert: { template: "<div class='alert'><slot /></div>" },
+        VcAlert: { template: "<div class='alert'><slot /><slot name='actions' /></div>" },
         VcButton: { props: ["loading", "disabled"], template: "<button :disabled='disabled'><slot /></button>" },
         VcLink: { props: ["to"], template: "<a :data-to='JSON.stringify(to)'><slot /></a>" },
         SubscriptionSummary: true,
