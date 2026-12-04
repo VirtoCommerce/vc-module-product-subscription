@@ -1,0 +1,1 @@
+As suas subscrições na loja {{ store_name }}: lembrete anual

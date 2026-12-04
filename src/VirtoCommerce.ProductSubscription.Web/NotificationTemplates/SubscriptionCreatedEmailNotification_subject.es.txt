@@ -1,0 +1,1 @@
+Tu suscripción en {{ store_name }} está activa

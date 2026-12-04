@@ -1,0 +1,7 @@
+#import "../../fragments/productSubscriptionFields.graphql"
+
+mutation CancelProductSubscriptions($command: InputCancelProductSubscriptions!) {
+  cancelProductSubscriptions(command: $command) {
+    ...productSubscriptionFields
+  }
+}

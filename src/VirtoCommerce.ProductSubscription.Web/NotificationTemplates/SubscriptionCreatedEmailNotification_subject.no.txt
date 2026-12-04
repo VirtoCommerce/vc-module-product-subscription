@@ -1,0 +1,1 @@
+Abonnementet ditt hos {{ store_name }} er opprettet
