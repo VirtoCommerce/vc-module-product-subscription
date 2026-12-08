@@ -47,7 +47,13 @@
       "action_disabled": "Den här butiken tillåter inte detta. Kontakta butiken.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Den här produkten finns i varukorgen mer än en gång. Prenumerera på var och en av dess rader, eller ta bort de andra, för att prenumerera på den här.",
-        "NO_OWN_PRICE": "Den här produkten har inget eget pris. Välj en av dess varianter för att prenumerera."
+        "NO_OWN_PRICE": "Den här produkten har inget eget pris. Välj en av dess varianter för att prenumerera.",
+        "DELIVERY_ALREADY_SKIPPED": "Den här leveransen har redan hoppats över. Vi har uppdaterat sidan.",
+        "DELIVERY_ALREADY_ORDERED": "Den här leveransen har redan beställts och kan inte hoppas över. Vi har uppdaterat sidan.",
+        "DELIVERY_CANCELLED": "Den här leveransen har avbrutits, så det finns inget att hoppa över. Vi har uppdaterat sidan.",
+        "DELIVERY_FAILED": "Den här leveransen kunde inte beställas, så det finns inget att hoppa över. Vi har uppdaterat sidan.",
+        "DELIVERY_DATE_CHANGED": "Den här leveransen har ändrats sedan du öppnade sidan. Vi har uppdaterat den: kontrollera datumet och försök igen.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Den här prenumerationen är inte längre aktiv, så den har ingen leverans att hoppa över. Vi har uppdaterat sidan."
       }
     },
     "purchase_options": {
@@ -67,7 +73,9 @@
       "deliver_every": "Leveransintervall",
       "cancel": "Avbryt",
       "save": "Spara",
-      "configuration_note": "Varje leverans kommer med den här konfigurationen. För att ändra den, starta en ny prenumeration."
+      "configuration_note": "Varje leverans kommer med den här konfigurationen. För att ändra den, starta en ny prenumeration.",
+      "guest_added_once": "Tillagd som engångsköp. Logga in för att aktivera prenumerationen i varukorgen.",
+      "sign_in": "Logga in"
     },
     "how_it_works": {
       "link": "Så fungerar det",
@@ -161,7 +169,10 @@
       "subscribe_button": "Prenumerera",
       "subscribed": "Prenumererad",
       "change": "Ändra",
-      "subscribed_hint": "Nästa leverans runt {date}. Vi mejlar dig före varje leverans."
+      "subscribed_hint": "Nästa leverans runt {date}. Vi mejlar dig före varje leverans.",
+      "pending_choice": "Valt innan du loggade in: Prenumerera och spara · {interval}",
+      "pending_subscribe": "Prenumerera · {interval}",
+      "pending_dismiss": "Behåll som engångsköp"
     },
     "checkout": {
       "title": "Din prenumeration",

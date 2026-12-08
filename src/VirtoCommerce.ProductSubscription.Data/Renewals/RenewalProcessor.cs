@@ -564,14 +564,13 @@ public class RenewalProcessor(
     {
         return WithLockAsync(renewalId, async renewal =>
         {
-            if (!RenewalState.BeforeOrder.Contains(renewal.State))
-            {
-                throw new SubscriptionOperationException("This renewal can no longer be skipped: the order has been placed.");
-            }
+            // A page opened before the delivery was skipped, cancelled or ordered: say which.
+            SubscriptionSkipRules.EnsureCanSkip(renewal);
 
             var subscriptions = await LoadSubscriptionsAsync(renewal, onlyActive: false);
             foreach (var subscription in subscriptions)
             {
+                subscription.SkippedOrderDate = subscription.NextOrderDate;
                 subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, UtcNow, subscription.EffectiveAnchorDay);
                 subscription.SkipCount++;
                 if (subscription.CurrentRenewalId == renewal.Id)

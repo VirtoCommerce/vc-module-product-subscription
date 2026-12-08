@@ -47,7 +47,13 @@
       "action_disabled": "Dieser Shop erlaubt das nicht. Bitte wenden Sie sich an den Shop.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Dieses Produkt ist mehrmals in Ihrem Warenkorb. Abonnieren Sie jede seiner Positionen oder entfernen Sie die anderen, um diese zu abonnieren.",
-        "NO_OWN_PRICE": "Dieses Produkt hat keinen eigenen Preis. Wählen Sie eine seiner Varianten, um sie zu abonnieren."
+        "NO_OWN_PRICE": "Dieses Produkt hat keinen eigenen Preis. Wählen Sie eine seiner Varianten, um sie zu abonnieren.",
+        "DELIVERY_ALREADY_SKIPPED": "Diese Lieferung wurde bereits übersprungen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_ALREADY_ORDERED": "Diese Lieferung wurde bereits bestellt und kann nicht mehr übersprungen werden. Wir haben die Seite aktualisiert.",
+        "DELIVERY_CANCELLED": "Diese Lieferung wurde storniert, es gibt also nichts zu überspringen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_FAILED": "Diese Lieferung konnte nicht bestellt werden, es gibt also nichts zu überspringen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_DATE_CHANGED": "Diese Lieferung hat sich geändert, seit Sie die Seite geöffnet haben. Wir haben sie aktualisiert: Prüfen Sie das Datum und versuchen Sie es erneut.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Dieses Abonnement ist nicht mehr aktiv und hat keine Lieferung zum Überspringen. Wir haben die Seite aktualisiert."
       }
     },
     "purchase_options": {
@@ -67,7 +73,9 @@
       "deliver_every": "Lieferintervall",
       "cancel": "Abbrechen",
       "save": "Speichern",
-      "configuration_note": "Jede Lieferung kommt mit dieser Konfiguration. Um sie zu ändern, schließen Sie ein neues Abo ab."
+      "configuration_note": "Jede Lieferung kommt mit dieser Konfiguration. Um sie zu ändern, schließen Sie ein neues Abo ab.",
+      "guest_added_once": "Als Einmalkauf hinzugefügt. Melden Sie sich an, um das Abonnement im Warenkorb zu aktivieren.",
+      "sign_in": "Anmelden"
     },
     "how_it_works": {
       "link": "So funktioniert's",
@@ -161,7 +169,10 @@
       "subscribe_button": "Abonnieren",
       "subscribed": "Abonniert",
       "change": "Ändern",
-      "subscribed_hint": "Nächste Lieferung um den {date}. Wir schreiben Ihnen vor jeder Lieferung."
+      "subscribed_hint": "Nächste Lieferung um den {date}. Wir schreiben Ihnen vor jeder Lieferung.",
+      "pending_choice": "Vor der Anmeldung gewählt: Abonnieren & sparen · {interval}",
+      "pending_subscribe": "Abonnieren · {interval}",
+      "pending_dismiss": "Als Einmalkauf behalten"
     },
     "checkout": {
       "title": "Ihr Abonnement",

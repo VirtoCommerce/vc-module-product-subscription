@@ -47,7 +47,13 @@
       "action_disabled": "Esta tienda no permite hacerlo. Ponte en contacto con la tienda.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Este producto está en tu carrito más de una vez. Suscríbete a cada una de sus líneas o elimina las demás para suscribirte a esta.",
-        "NO_OWN_PRICE": "Este producto no tiene precio propio. Elige una de sus variantes para suscribirte."
+        "NO_OWN_PRICE": "Este producto no tiene precio propio. Elige una de sus variantes para suscribirte.",
+        "DELIVERY_ALREADY_SKIPPED": "Esta entrega ya se ha omitido. Hemos actualizado la página.",
+        "DELIVERY_ALREADY_ORDERED": "Esta entrega ya se ha pedido, así que no se puede omitir. Hemos actualizado la página.",
+        "DELIVERY_CANCELLED": "Esta entrega se ha cancelado, así que no hay nada que omitir. Hemos actualizado la página.",
+        "DELIVERY_FAILED": "No se pudo hacer el pedido de esta entrega, así que no hay nada que omitir. Hemos actualizado la página.",
+        "DELIVERY_DATE_CHANGED": "Esta entrega ha cambiado desde que abriste la página. La hemos actualizado: revisa la fecha y vuelve a intentarlo.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Esta suscripción ya no está activa, así que no tiene ninguna entrega que omitir. Hemos actualizado la página."
       }
     },
     "purchase_options": {
@@ -67,7 +73,9 @@
       "deliver_every": "Frecuencia de entrega",
       "cancel": "Cancelar",
       "save": "Guardar",
-      "configuration_note": "Cada entrega llega con esta configuración. Para cambiarla, crea una nueva suscripción."
+      "configuration_note": "Cada entrega llega con esta configuración. Para cambiarla, crea una nueva suscripción.",
+      "guest_added_once": "Añadido como compra única. Inicia sesión para activar la suscripción en tu carrito.",
+      "sign_in": "Iniciar sesión"
     },
     "how_it_works": {
       "link": "Cómo funciona",
@@ -163,7 +171,10 @@
       "subscribe_button": "Suscribirse",
       "subscribed": "Suscrito",
       "change": "Cambiar",
-      "subscribed_hint": "Próxima entrega hacia el {date}. Te enviamos un correo antes de cada entrega."
+      "subscribed_hint": "Próxima entrega hacia el {date}. Te enviamos un correo antes de cada entrega.",
+      "pending_choice": "Elegido antes de iniciar sesión: Suscríbete y ahorra · {interval}",
+      "pending_subscribe": "Suscribirse · {interval}",
+      "pending_dismiss": "Mantener como compra única"
     },
     "checkout": {
       "title": "Tu suscripción",

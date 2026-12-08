@@ -586,6 +586,9 @@ namespace VirtoCommerce.ProductSubscription.Data.PostgreSql.Migrations
                     b.Property<int>("SkipCount")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("SkippedOrderDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Sku")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");

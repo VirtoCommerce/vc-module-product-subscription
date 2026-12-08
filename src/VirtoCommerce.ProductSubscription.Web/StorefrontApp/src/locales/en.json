@@ -47,7 +47,13 @@
       "action_disabled": "This store doesn't let you do this. Please contact the store.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "This product is in your cart more than once. Subscribe to each of its lines, or remove the others, to subscribe to this one.",
-        "NO_OWN_PRICE": "This product has no price of its own. Choose one of its variations to subscribe."
+        "NO_OWN_PRICE": "This product has no price of its own. Choose one of its variations to subscribe.",
+        "DELIVERY_ALREADY_SKIPPED": "This delivery has already been skipped. We've updated the page.",
+        "DELIVERY_ALREADY_ORDERED": "This delivery has already been ordered, so it can't be skipped. We've updated the page.",
+        "DELIVERY_CANCELLED": "This delivery has been cancelled, so there is nothing to skip. We've updated the page.",
+        "DELIVERY_FAILED": "This delivery couldn't be ordered, so there is nothing to skip. We've updated the page.",
+        "DELIVERY_DATE_CHANGED": "This delivery has changed since you opened the page. We've updated it: check the date and try again.",
+        "SUBSCRIPTION_NOT_ACTIVE": "This subscription is no longer active, so it has no delivery to skip. We've updated the page."
       }
     },
     "purchase_options": {
@@ -67,7 +73,9 @@
       "deliver_every": "Get it every",
       "cancel": "Cancel",
       "save": "Save",
-      "configuration_note": "Every delivery comes with this configuration. To change it, start a new subscription."
+      "configuration_note": "Every delivery comes with this configuration. To change it, start a new subscription.",
+      "guest_added_once": "Added as a one-time purchase. Sign in to turn on the subscription in your cart.",
+      "sign_in": "Sign in"
     },
     "how_it_works": {
       "link": "How it works",
@@ -161,7 +169,10 @@
       "subscribe_button": "Subscribe",
       "subscribed": "Subscribed",
       "change": "Change",
-      "subscribed_hint": "Next delivery around {date}. We email you before every delivery."
+      "subscribed_hint": "Next delivery around {date}. We email you before every delivery.",
+      "pending_choice": "Chosen before you signed in: Subscribe & Save · {interval}",
+      "pending_subscribe": "Subscribe · {interval}",
+      "pending_dismiss": "Keep one-time purchase"
     },
     "checkout": {
       "title": "Your subscription",

@@ -47,7 +47,13 @@
       "action_disabled": "Tämä kauppa ei salli tätä. Ota yhteyttä kauppaan.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Tämä tuote on ostoskorissasi useammin kuin kerran. Tilaa jokainen sen rivi tai poista muut, jotta voit tilata tämän.",
-        "NO_OWN_PRICE": "Tällä tuotteella ei ole omaa hintaa. Valitse jokin sen muunnelmista tilataksesi."
+        "NO_OWN_PRICE": "Tällä tuotteella ei ole omaa hintaa. Valitse jokin sen muunnelmista tilataksesi.",
+        "DELIVERY_ALREADY_SKIPPED": "Tämä toimitus on jo ohitettu. Päivitimme sivun.",
+        "DELIVERY_ALREADY_ORDERED": "Tämä toimitus on jo tilattu, joten sitä ei voi ohittaa. Päivitimme sivun.",
+        "DELIVERY_CANCELLED": "Tämä toimitus on peruttu, joten ohitettavaa ei ole. Päivitimme sivun.",
+        "DELIVERY_FAILED": "Tätä toimitusta ei voitu tilata, joten ohitettavaa ei ole. Päivitimme sivun.",
+        "DELIVERY_DATE_CHANGED": "Tämä toimitus on muuttunut sen jälkeen, kun avasit sivun. Päivitimme sen: tarkista päivämäärä ja yritä uudelleen.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Tämä tilaus ei ole enää aktiivinen, joten siinä ei ole ohitettavaa toimitusta. Päivitimme sivun."
       }
     },
     "purchase_options": {
@@ -67,7 +73,9 @@
       "deliver_every": "Toimitusväli",
       "cancel": "Peruuta",
       "save": "Tallenna",
-      "configuration_note": "Jokainen toimitus tulee tällä kokoonpanolla. Muuttaaksesi sen aloita uusi tilaus."
+      "configuration_note": "Jokainen toimitus tulee tällä kokoonpanolla. Muuttaaksesi sen aloita uusi tilaus.",
+      "guest_added_once": "Lisätty kertaostona. Kirjaudu sisään, niin voit ottaa tilauksen käyttöön ostoskorissa.",
+      "sign_in": "Kirjaudu sisään"
     },
     "how_it_works": {
       "link": "Näin se toimii",
@@ -161,7 +169,10 @@
       "subscribe_button": "Tilaa",
       "subscribed": "Tilattu",
       "change": "Muuta",
-      "subscribed_hint": "Seuraava toimitus noin {date}. Lähetämme sähköpostin ennen jokaista toimitusta."
+      "subscribed_hint": "Seuraava toimitus noin {date}. Lähetämme sähköpostin ennen jokaista toimitusta.",
+      "pending_choice": "Valittu ennen kirjautumista: Tilaa ja säästä · {interval}",
+      "pending_subscribe": "Tilaa · {interval}",
+      "pending_dismiss": "Pidä kertaostona"
     },
     "checkout": {
       "title": "Tilauksesi",

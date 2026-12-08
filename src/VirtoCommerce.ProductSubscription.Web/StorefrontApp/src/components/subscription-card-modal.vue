@@ -33,15 +33,12 @@
       >
         {{ $t("shared.payment.saved_cards.load_failed") }}
 
-        <VcButton
-          size="xs"
-          variant="outline"
-          class="subscription-card-modal__retry"
-          data-test-id="subscription-card-modal-retry-button"
-          @click="loadCards"
-        >
-          {{ $t("shared.payment.saved_cards.retry") }}
-        </VcButton>
+        <!-- The alert's actions slot gives the button the UI kit look for this alert. -->
+        <template #actions>
+          <VcButton data-test-id="subscription-card-modal-retry-button" @click="loadCards">
+            {{ $t("shared.payment.saved_cards.retry") }}
+          </VcButton>
+        </template>
       </VcAlert>
 
       <VcSelect
@@ -157,10 +154,6 @@ onMounted(loadCards);
 
   &__product {
     @apply line-clamp-2;
-  }
-
-  &__retry {
-    @apply mt-2;
   }
 
   &__link {

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using GraphQL;
 using Moq;
+using VirtoCommerce.ProductSubscription.Core.Exceptions;
 using VirtoCommerce.ProductSubscription.Core.Models;
 using VirtoCommerce.ProductSubscription.Core.Notifications;
 using VirtoCommerce.ProductSubscription.Core.Services;
@@ -27,8 +28,8 @@ public class ProductSubscriptionsCommandHandlerTests
     private readonly Mock<ISubscriptionNotificationService> _notifications = new();
     private readonly List<Subscription> _subscriptions =
     [
-        new() { Id = "a", StoreId = StoreId, CustomerId = UserId, NextOrderDate = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc) },
-        new() { Id = "b", StoreId = StoreId, CustomerId = UserId, NextOrderDate = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc) },
+        new() { Id = "a", StoreId = StoreId, CustomerId = UserId, Status = SubscriptionStatus.Active, NextOrderDate = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc) },
+        new() { Id = "b", StoreId = StoreId, CustomerId = UserId, Status = SubscriptionStatus.Active, NextOrderDate = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc) },
     ];
 
     public ProductSubscriptionsCommandHandlerTests()
@@ -85,6 +86,28 @@ public class ProductSubscriptionsCommandHandlerTests
         var email = new DeliverySkippedEmailNotification();
         configure!(email);
         email.SkippedDate.Should().Be(new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc));
+    }
+
+    [Fact]
+    public async Task Skip_WithOneStaleDelivery_SkipsNone_AndSaysWhy()
+    {
+        var shown = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc);
+        // "b" was skipped in another tab: its next delivery is a month later.
+        _subscriptions[1].NextOrderDate = shown.AddMonths(1);
+        _subscriptions[1].SkipCount = 1;
+        _subscriptions[1].AnchorDay = shown.Day;
+
+        var act = () => Handler().Handle(new SkipProductSubscriptionsCommand
+        {
+            UserId = UserId,
+            Items = [new() { SubscriptionId = "a", ExpectedNextOrderDate = shown }, new() { SubscriptionId = "b", ExpectedNextOrderDate = shown }],
+        }, CancellationToken.None);
+
+        var error = (await act.Should().ThrowAsync<ExecutionError>()).Which;
+        error.Code.Should().Be("SUBSCRIPTION_ERROR");
+        error.Data["reason"].Should().Be(SubscriptionErrorReasons.DeliveryAlreadySkipped);
+        _manager.Verify(x => x.SkipNextAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>()), Times.Never);
+        _notifications.VerifyNoOtherCalls();
     }
 
     [Fact]
