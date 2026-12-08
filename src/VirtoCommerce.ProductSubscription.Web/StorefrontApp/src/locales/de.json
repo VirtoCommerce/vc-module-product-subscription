@@ -47,7 +47,13 @@
       "action_disabled": "Dieser Shop erlaubt das nicht. Bitte wenden Sie sich an den Shop.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Dieses Produkt ist mehrmals in Ihrem Warenkorb. Abonnieren Sie jede seiner Positionen oder entfernen Sie die anderen, um diese zu abonnieren.",
-        "NO_OWN_PRICE": "Dieses Produkt hat keinen eigenen Preis. Wählen Sie eine seiner Varianten, um sie zu abonnieren."
+        "NO_OWN_PRICE": "Dieses Produkt hat keinen eigenen Preis. Wählen Sie eine seiner Varianten, um sie zu abonnieren.",
+        "DELIVERY_ALREADY_SKIPPED": "Diese Lieferung wurde bereits übersprungen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_ALREADY_ORDERED": "Diese Lieferung wurde bereits bestellt und kann nicht mehr übersprungen werden. Wir haben die Seite aktualisiert.",
+        "DELIVERY_CANCELLED": "Diese Lieferung wurde storniert, es gibt also nichts zu überspringen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_FAILED": "Diese Lieferung konnte nicht bestellt werden, es gibt also nichts zu überspringen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_DATE_CHANGED": "Diese Lieferung hat sich geändert, seit Sie die Seite geöffnet haben. Wir haben sie aktualisiert: Prüfen Sie das Datum und versuchen Sie es erneut.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Dieses Abonnement ist nicht mehr aktiv und hat keine Lieferung zum Überspringen. Wir haben die Seite aktualisiert."
       }
     },
     "purchase_options": {

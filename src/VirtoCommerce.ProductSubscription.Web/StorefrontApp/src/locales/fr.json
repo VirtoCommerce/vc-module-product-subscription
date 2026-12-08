@@ -47,7 +47,13 @@
       "action_disabled": "Cette boutique ne le permet pas. Veuillez contacter la boutique.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Ce produit figure plusieurs fois dans votre panier. Abonnez-vous à chacune de ses lignes, ou retirez les autres, pour vous abonner à celle-ci.",
-        "NO_OWN_PRICE": "Ce produit n'a pas de prix propre. Choisissez l'une de ses variantes pour vous abonner."
+        "NO_OWN_PRICE": "Ce produit n'a pas de prix propre. Choisissez l'une de ses variantes pour vous abonner.",
+        "DELIVERY_ALREADY_SKIPPED": "Cette livraison a déjà été sautée. Nous avons mis la page à jour.",
+        "DELIVERY_ALREADY_ORDERED": "Cette livraison a déjà été commandée, elle ne peut donc plus être sautée. Nous avons mis la page à jour.",
+        "DELIVERY_CANCELLED": "Cette livraison a été annulée, il n'y a donc rien à sauter. Nous avons mis la page à jour.",
+        "DELIVERY_FAILED": "Cette livraison n'a pas pu être commandée, il n'y a donc rien à sauter. Nous avons mis la page à jour.",
+        "DELIVERY_DATE_CHANGED": "Cette livraison a changé depuis que vous avez ouvert la page. Nous l'avons mise à jour : vérifiez la date et réessayez.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Cet abonnement n'est plus actif, il n'a donc aucune livraison à sauter. Nous avons mis la page à jour."
       }
     },
     "purchase_options": {

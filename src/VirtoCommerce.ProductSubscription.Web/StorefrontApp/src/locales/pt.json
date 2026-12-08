@@ -47,7 +47,13 @@
       "action_disabled": "Esta loja não permite isto. Contacte a loja.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Este produto está no seu carrinho mais do que uma vez. Subscreva cada uma das suas linhas, ou remova as outras, para subscrever esta.",
-        "NO_OWN_PRICE": "Este produto não tem preço próprio. Escolha uma das variantes para subscrever."
+        "NO_OWN_PRICE": "Este produto não tem preço próprio. Escolha uma das variantes para subscrever.",
+        "DELIVERY_ALREADY_SKIPPED": "Esta entrega já foi saltada. Atualizámos a página.",
+        "DELIVERY_ALREADY_ORDERED": "Esta entrega já foi encomendada, por isso não pode ser saltada. Atualizámos a página.",
+        "DELIVERY_CANCELLED": "Esta entrega foi cancelada, por isso não há nada para saltar. Atualizámos a página.",
+        "DELIVERY_FAILED": "Não foi possível encomendar esta entrega, por isso não há nada para saltar. Atualizámos a página.",
+        "DELIVERY_DATE_CHANGED": "Esta entrega mudou desde que abriu a página. Atualizámo-la: verifique a data e tente novamente.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Esta subscrição já não está ativa, por isso não tem nenhuma entrega para saltar. Atualizámos a página."
       }
     },
     "purchase_options": {

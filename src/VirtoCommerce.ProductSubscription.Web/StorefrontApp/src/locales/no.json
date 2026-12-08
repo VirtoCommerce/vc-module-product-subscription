@@ -47,7 +47,13 @@
       "action_disabled": "Denne butikken tillater ikke dette. Kontakt butikken.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Dette produktet ligger i handlekurven mer enn én gang. Abonner på hver av linjene, eller fjern de andre, for å abonnere på denne.",
-        "NO_OWN_PRICE": "Dette produktet har ingen egen pris. Velg en av variantene for å abonnere."
+        "NO_OWN_PRICE": "Dette produktet har ingen egen pris. Velg en av variantene for å abonnere.",
+        "DELIVERY_ALREADY_SKIPPED": "Denne leveringen er allerede hoppet over. Vi har oppdatert siden.",
+        "DELIVERY_ALREADY_ORDERED": "Denne leveringen er allerede bestilt, så den kan ikke hoppes over. Vi har oppdatert siden.",
+        "DELIVERY_CANCELLED": "Denne leveringen er kansellert, så det er ingenting å hoppe over. Vi har oppdatert siden.",
+        "DELIVERY_FAILED": "Denne leveringen kunne ikke bestilles, så det er ingenting å hoppe over. Vi har oppdatert siden.",
+        "DELIVERY_DATE_CHANGED": "Denne leveringen er endret siden du åpnet siden. Vi har oppdatert den: sjekk datoen og prøv igjen.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Dette abonnementet er ikke lenger aktivt, så det har ingen levering å hoppe over. Vi har oppdatert siden."
       }
     },
     "purchase_options": {
