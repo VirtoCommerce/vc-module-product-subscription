@@ -336,6 +336,21 @@
       "subscriptions": "Tilaus {numbers}. | Tilaukset {numbers}.",
       "manage": "Hallitse tilauksia"
     },
+    "payment_failure": {
+      "title": "Maksu epäonnistui",
+      "badge": "Maksu epäonnistui",
+      "reasons": {
+        "CARD_DECLINED": "Korttisi hylättiin.",
+        "RETRIES_EXHAUSTED": "Emme voineet veloittaa korttiasi useista yrityksistä huolimatta.",
+        "NO_CARD": "Tälle tilaukselle ei ole korttia, jolta voisimme veloittaa.",
+        "PAYMENT_FAILED": "Emme saaneet perittyä tämän tilauksen maksua.",
+        "UNHANDLED": "Emme saaneet perittyä tämän tilauksen maksua."
+      },
+      "next_attempt": "Yritämme uudelleen {date}.",
+      "retry_soon": "Yritämme uudelleen automaattisesti.",
+      "change_card": "Vaihda kortti",
+      "contact_store": "Jos haluat maksaa toisella kortilla, ota yhteyttä kauppaan."
+    },
     "configuration": {
       "unavailable_value": "{name} — ei enää saatavilla",
       "product_quantity": "{name} × {quantity}",

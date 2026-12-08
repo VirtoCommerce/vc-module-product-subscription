@@ -338,6 +338,21 @@
       "subscriptions": "Abbonamento {numbers}. | Abbonamenti {numbers}.",
       "manage": "Gestisci abbonamenti"
     },
+    "payment_failure": {
+      "title": "Pagamento non riuscito",
+      "badge": "Pagamento non riuscito",
+      "reasons": {
+        "CARD_DECLINED": "La tua carta è stata rifiutata.",
+        "RETRIES_EXHAUSTED": "Non siamo riusciti ad addebitare la tua carta dopo diversi tentativi.",
+        "NO_CARD": "Non c'è nessuna carta su cui addebitare questo abbonamento.",
+        "PAYMENT_FAILED": "Non siamo riusciti a riscuotere il pagamento di questo ordine.",
+        "UNHANDLED": "Non siamo riusciti a riscuotere il pagamento di questo ordine."
+      },
+      "next_attempt": "Riproveremo il {date}.",
+      "retry_soon": "Riproveremo automaticamente.",
+      "change_card": "Cambia carta",
+      "contact_store": "Per pagare con un'altra carta, contatta il negozio."
+    },
     "configuration": {
       "unavailable_value": "{name} — non più disponibile",
       "product_quantity": "{name} × {quantity}",

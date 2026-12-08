@@ -336,6 +336,21 @@
       "subscriptions": "Abo {numbers}. | Abos {numbers}.",
       "manage": "Abos verwalten"
     },
+    "payment_failure": {
+      "title": "Zahlung fehlgeschlagen",
+      "badge": "Zahlung fehlgeschlagen",
+      "reasons": {
+        "CARD_DECLINED": "Ihre Karte wurde abgelehnt.",
+        "RETRIES_EXHAUSTED": "Wir konnten Ihre Karte nach mehreren Versuchen nicht belasten.",
+        "NO_CARD": "Für dieses Abo gibt es keine Karte, die wir belasten können.",
+        "PAYMENT_FAILED": "Wir konnten die Zahlung für diese Bestellung nicht einziehen.",
+        "UNHANDLED": "Wir konnten die Zahlung für diese Bestellung nicht einziehen."
+      },
+      "next_attempt": "Wir versuchen es am {date} erneut.",
+      "retry_soon": "Wir versuchen es automatisch erneut.",
+      "change_card": "Karte ändern",
+      "contact_store": "Um mit einer anderen Karte zu bezahlen, wenden Sie sich bitte an den Shop."
+    },
     "configuration": {
       "unavailable_value": "{name} — nicht mehr verfügbar",
       "product_quantity": "{name} × {quantity}",

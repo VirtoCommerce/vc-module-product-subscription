@@ -338,6 +338,21 @@
       "subscriptions": "Abonnement {numbers}. | Abonnements {numbers}.",
       "manage": "Gérer les abonnements"
     },
+    "payment_failure": {
+      "title": "Paiement échoué",
+      "badge": "Paiement échoué",
+      "reasons": {
+        "CARD_DECLINED": "Votre carte a été refusée.",
+        "RETRIES_EXHAUSTED": "Nous n'avons pas pu débiter votre carte après plusieurs tentatives.",
+        "NO_CARD": "Aucune carte ne peut être débitée pour cet abonnement.",
+        "PAYMENT_FAILED": "Nous n'avons pas pu encaisser le paiement de cette commande.",
+        "UNHANDLED": "Nous n'avons pas pu encaisser le paiement de cette commande."
+      },
+      "next_attempt": "Nous réessaierons le {date}.",
+      "retry_soon": "Nous réessaierons automatiquement.",
+      "change_card": "Changer de carte",
+      "contact_store": "Pour payer avec une autre carte, veuillez contacter la boutique."
+    },
     "configuration": {
       "unavailable_value": "{name} — plus disponible",
       "product_quantity": "{name} × {quantity}",

@@ -52,3 +52,6 @@ export const TERMS_GUARD_ID = "product-subscription-terms";
 export const UPCOMING_DELIVERY_STATE = "Upcoming";
 /** The id prefix of a delivery built on the page from subscriptions. */
 export const UPCOMING_ID_PREFIX = "upcoming-";
+
+/** `?action=change-card` on the Subscriptions page (with `?subscription=<id>`) opens the card picker for that delivery. */
+export const CHANGE_CARD_ACTION = "change-card";

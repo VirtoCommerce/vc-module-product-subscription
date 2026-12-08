@@ -336,6 +336,21 @@
       "subscriptions": "Subscription {numbers}. | Subscriptions {numbers}.",
       "manage": "Manage subscriptions"
     },
+    "payment_failure": {
+      "title": "Payment failed",
+      "badge": "Payment failed",
+      "reasons": {
+        "CARD_DECLINED": "Your card was declined.",
+        "RETRIES_EXHAUSTED": "We couldn't charge your card after several attempts.",
+        "NO_CARD": "There is no card we can charge for this subscription.",
+        "PAYMENT_FAILED": "We couldn't collect the payment for this order.",
+        "UNHANDLED": "We couldn't collect the payment for this order."
+      },
+      "next_attempt": "We'll try again on {date}.",
+      "retry_soon": "We'll try again automatically.",
+      "change_card": "Change card",
+      "contact_store": "To pay with another card, please contact the store."
+    },
     "configuration": {
       "unavailable_value": "{name} — no longer available",
       "product_quantity": "{name} × {quantity}",

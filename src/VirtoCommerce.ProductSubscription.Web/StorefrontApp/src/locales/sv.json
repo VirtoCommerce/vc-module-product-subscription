@@ -336,6 +336,21 @@
       "subscriptions": "Prenumeration {numbers}. | Prenumerationer {numbers}.",
       "manage": "Hantera prenumerationer"
     },
+    "payment_failure": {
+      "title": "Betalning misslyckades",
+      "badge": "Betalning misslyckades",
+      "reasons": {
+        "CARD_DECLINED": "Ditt kort nekades.",
+        "RETRIES_EXHAUSTED": "Vi kunde inte debitera ditt kort efter flera försök.",
+        "NO_CARD": "Det finns inget kort vi kan debitera för den här prenumerationen.",
+        "PAYMENT_FAILED": "Vi kunde inte ta betalt för den här beställningen.",
+        "UNHANDLED": "Vi kunde inte ta betalt för den här beställningen."
+      },
+      "next_attempt": "Vi försöker igen {date}.",
+      "retry_soon": "Vi försöker igen automatiskt.",
+      "change_card": "Byt kort",
+      "contact_store": "Kontakta butiken om du vill betala med ett annat kort."
+    },
     "configuration": {
       "unavailable_value": "{name} — inte längre tillgänglig",
       "product_quantity": "{name} × {quantity}",

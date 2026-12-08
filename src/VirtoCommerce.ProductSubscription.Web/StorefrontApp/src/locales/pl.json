@@ -336,6 +336,21 @@
       "subscriptions": "Subskrypcje {numbers}. | Subskrypcja {numbers}. | Subskrypcje {numbers}. | Subskrypcje {numbers}.",
       "manage": "Zarządzaj subskrypcjami"
     },
+    "payment_failure": {
+      "title": "Płatność nieudana",
+      "badge": "Płatność nieudana",
+      "reasons": {
+        "CARD_DECLINED": "Twoja karta została odrzucona.",
+        "RETRIES_EXHAUSTED": "Nie udało się obciążyć Twojej karty po kilku próbach.",
+        "NO_CARD": "Nie ma karty, którą moglibyśmy obciążyć za tę subskrypcję.",
+        "PAYMENT_FAILED": "Nie udało się pobrać płatności za to zamówienie.",
+        "UNHANDLED": "Nie udało się pobrać płatności za to zamówienie."
+      },
+      "next_attempt": "Spróbujemy ponownie {date}.",
+      "retry_soon": "Spróbujemy ponownie automatycznie.",
+      "change_card": "Zmień kartę",
+      "contact_store": "Aby zapłacić inną kartą, skontaktuj się ze sklepem."
+    },
     "configuration": {
       "unavailable_value": "{name} — już niedostępne",
       "product_quantity": "{name} × {quantity}",

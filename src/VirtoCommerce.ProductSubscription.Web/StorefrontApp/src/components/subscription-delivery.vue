@@ -201,6 +201,7 @@ import type { SubscriptionLineType } from "../utils";
 import SubscriptionConfiguration from "./subscription-configuration.vue";
 import SubscriptionItemMenu from "./subscription-item-menu.vue";
 import type { ProductSubscriptionFieldsFragment, RenewalFieldsFragment } from "../api/graphql/types";
+import type { PaymentFailureTextType } from "../composables/useRenewalReasons";
 
 type RenewalActionType = "accept" | "retry" | "skip";
 type SubscriptionType = ProductSubscriptionFieldsFragment;
@@ -241,7 +242,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PRICE_TOLERANCE = 0.005;
 
 const { t, d } = useI18n();
-const { reviewReasonText, errorText } = useRenewalReasons();
+const { reviewReasonText, errorText, paymentFailureText } = useRenewalReasons();
 const { offerFor } = useSubscriptionOffers();
 
 const scheduledDate = computed(() => new Date(props.renewal.scheduledDate));
@@ -288,11 +289,33 @@ const hasIssueActions = computed(
     props.renewal.canAcceptReview,
 );
 
-const issueColor = computed<VcAlertColorType>(() =>
-  props.renewal.state === "Failed" || props.renewal.state === "RetryScheduled" ? "danger" : "warning",
+/** A declined payment: the same title, text and colour as the order page shows for the delivery's order. */
+const paymentFailure = computed<PaymentFailureTextType | undefined>(() =>
+  props.renewal.paymentFailureReason
+    ? {
+        reason: props.renewal.paymentFailureReason,
+        isRetryScheduled: props.renewal.state === "RetryScheduled",
+        nextAttemptDate: props.renewal.nextAttemptDate as string | null | undefined,
+      }
+    : undefined,
 );
-const issueTitle = computed(() => t(`product_subscriptions.statuses.${props.renewal.state}`));
+
+const issueColor = computed<VcAlertColorType>(() => {
+  // A failed payment is red whether or not a retry is scheduled, the same as on the order page.
+  if (paymentFailure.value) {
+    return "danger";
+  }
+  return props.renewal.state === "Failed" || props.renewal.state === "RetryScheduled" ? "danger" : "warning";
+});
+const issueTitle = computed(() =>
+  paymentFailure.value
+    ? t("product_subscriptions.payment_failure.title")
+    : t(`product_subscriptions.statuses.${props.renewal.state}`),
+);
 const issueText = computed(() => {
+  if (paymentFailure.value) {
+    return paymentFailureText(paymentFailure.value);
+  }
   const { state, nextAttemptDate } = props.renewal;
   if (state === "ReviewRequired") {
     return reviewReasonText(props.renewal);

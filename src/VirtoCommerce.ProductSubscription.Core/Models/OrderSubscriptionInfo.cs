@@ -23,6 +23,18 @@ public class OrderSubscriptionInfo
     /// <summary>Whether the renewal was ordered on request (Order now) rather than on its date.</summary>
     public bool IsManualRenewal { get; set; }
 
+    /// <summary>The store of that renewal: its settings decide whether the buyer can change the card.</summary>
+    public string StoreId { get; set; }
+
+    /// <summary>Why the payment of this order failed (<see cref="RenewalPaymentFailureReason"/>); null when it didn't.</summary>
+    public string PaymentFailureReason { get; set; }
+
+    /// <summary>Whether the declined payment is charged again automatically.</summary>
+    public bool IsPaymentRetryScheduled { get; set; }
+
+    /// <summary>When the platform charges the card again; null when no retry is scheduled or the provider retries on its own.</summary>
+    public DateTime? NextPaymentAttemptDate { get; set; }
+
     /// <summary>The subscriptions this order started or delivered, one per order line product.</summary>
     public IList<OrderSubscriptionLine> Subscriptions { get; set; } = [];
 }
