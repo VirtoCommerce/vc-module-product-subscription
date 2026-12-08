@@ -71,8 +71,8 @@ describe("how-it-works", () => {
   });
 
   it("promises a skip in the lead only when the store allows it", () => {
-    expect(mountPage({ canSkip: true }).get(".how-it-works__lead").text()).toBe(page.lead.skip);
-    expect(mountPage({ canSkip: false }).get(".how-it-works__lead").text()).toBe(page.lead.default);
+    expect(mountPage({ canSkip: true }).get("[data-test-id='how-it-works-lead']").text()).toBe(page.lead.skip);
+    expect(mountPage({ canSkip: false }).get("[data-test-id='how-it-works-lead']").text()).toBe(page.lead.default);
   });
 
   it("promises a card change only when the store allows it", () => {
