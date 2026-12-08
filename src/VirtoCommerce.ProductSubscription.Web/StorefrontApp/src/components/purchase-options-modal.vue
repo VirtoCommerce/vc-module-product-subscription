@@ -115,6 +115,8 @@ interface IProps {
   offer: SubscriptionOfferType;
   /** The line's current interval key; none when the line is a one-time purchase. */
   currentKey?: string;
+  /** Preselected when the line has no subscription yet: the frequency the shopper chose as a guest. */
+  suggestedKey?: string;
   /** Applies the choice: an interval key to subscribe, `undefined` for a one-time purchase. Rejects on failure. */
   onSave: (key: string | undefined) => Promise<void>;
   /** For a running subscription (Account › Subscriptions): pauses this product's subscription, after its own confirmation. */
@@ -136,6 +138,10 @@ const error = ref<string>();
 function initialKey(): string | undefined {
   if (props.currentKey) {
     return props.currentKey;
+  }
+
+  if (props.suggestedKey) {
+    return props.suggestedKey;
   }
 
   const defaultInterval = props.offer.intervals.find((x) => x.isDefault) ?? props.offer.intervals[0];

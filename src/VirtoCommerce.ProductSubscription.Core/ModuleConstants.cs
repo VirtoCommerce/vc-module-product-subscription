@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using VirtoCommerce.Platform.Core.DynamicProperties;
 using VirtoCommerce.Platform.Core.Settings;
+using VirtoCommerce.StoreModule.Core.Model;
 
 namespace VirtoCommerce.ProductSubscription.Core;
 
@@ -39,6 +41,29 @@ public static class ModuleConstants
 
     /// <summary>The notification layout of every subscription email (header and footer), registered from NotificationLayouts.</summary>
     public const string EmailLayoutName = "ProductSubscriptionEmailLayout";
+
+    /// <summary>
+    /// The store's dynamic properties this module registers. The store blade edits them per language with no extra UI.
+    /// </summary>
+    public static class DynamicProperties
+    {
+        /// <summary>
+        /// The subscription terms in each store language (multilingual long text, Markdown). A language without its own text
+        /// shows the store default language's text, then the "Subscription terms text" setting.
+        /// </summary>
+        public static DynamicProperty TermsText => new()
+        {
+            Id = "ProductSubscription_Store_TermsText",
+            Name = "SubscriptionTermsText",
+            ObjectType = typeof(Store).FullName,
+            ValueType = DynamicPropertyValueType.LongText,
+            IsMultilingual = true,
+            Description = "Subscription terms shown at checkout, per store language (Markdown: **bold**, a blank line " +
+                "between paragraphs). Empty: the store default language's text, then the Subscription terms text setting.",
+            DisplayNames = [new DynamicPropertyName { Locale = "en-US", Name = "Subscription terms text" }],
+            CreatedBy = "Auto",
+        };
+    }
 
     public static class Security
     {

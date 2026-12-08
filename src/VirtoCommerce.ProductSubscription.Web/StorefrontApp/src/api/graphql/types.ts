@@ -40,6 +40,8 @@ export type CurrencyType = {
 
 export type InputAcceptSubscriptionTerms = {
   cartId: Scalars['String']['input'];
+  /** The language the terms were shown in (the subscriptionTerms cultureName). */
+  cultureName?: InputMaybe<Scalars['String']['input']>;
   storeId: Scalars['String']['input'];
   termsHash: Scalars['String']['input'];
   termsVersion: Scalars['String']['input'];

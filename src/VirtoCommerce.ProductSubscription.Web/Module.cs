@@ -13,6 +13,7 @@ using VirtoCommerce.NotificationsModule.TemplateLoader.FileSystem;
 using VirtoCommerce.OrdersModule.Core.Events;
 using VirtoCommerce.PaymentModule.Core.Services;
 using VirtoCommerce.PaymentModule.Core.Events;
+using VirtoCommerce.Platform.Core.DynamicProperties;
 using VirtoCommerce.Platform.Core.Events;
 using VirtoCommerce.Platform.Core.Jobs;
 using VirtoCommerce.Platform.Core.Modularity;
@@ -149,6 +150,8 @@ public class Module : IModule, IHasConfiguration
 
         appBuilder.UseScopedSchema<XapiAssemblyMarker>("product-subscription");
 
+        RegisterDynamicProperties(serviceProvider);
+
         using (var serviceScope = serviceProvider.CreateScope())
         {
             using var dbContext = serviceScope.ServiceProvider.GetRequiredService<ProductSubscriptionDbContext>();
@@ -182,6 +185,21 @@ public class Module : IModule, IHasConfiguration
         {
             var paymentMethodsRegistrar = serviceProvider.GetRequiredService<IPaymentMethodsRegistrar>();
             paymentMethodsRegistrar.RegisterPaymentMethod(() => serviceProvider.GetRequiredService<MockStoredCardPaymentMethod>());
+        }
+    }
+
+    /// <summary>
+    /// The store's per-language subscription terms. Registered once: an administrator's later edits to the property (its
+    /// display name, description) are kept.
+    /// </summary>
+    private static void RegisterDynamicProperties(IServiceProvider serviceProvider)
+    {
+        var dynamicPropertyService = serviceProvider.GetRequiredService<IDynamicPropertyService>();
+        var termsText = ModuleConstants.DynamicProperties.TermsText;
+        var existing = dynamicPropertyService.GetDynamicPropertiesAsync([termsText.Id]).GetAwaiter().GetResult();
+        if (!existing.Any())
+        {
+            dynamicPropertyService.SaveDynamicPropertiesAsync([termsText]).GetAwaiter().GetResult();
         }
     }
 

@@ -11,5 +11,6 @@ public class InputAcceptSubscriptionTermsType : InputObjectGraphType
         Field<NonNullGraphType<StringGraphType>>("cartId");
         Field<NonNullGraphType<StringGraphType>>("termsVersion");
         Field<NonNullGraphType<StringGraphType>>("termsHash");
+        Field<StringGraphType>("cultureName").Description("The language the terms were shown in (the subscriptionTerms cultureName).");
     }
 }
