@@ -124,12 +124,25 @@ test("a subscription is paused and resumed", async ({ page }) => {
   await openDeliveries(page);
   test.skip(!(await storeCustomerActions(page)).pause, "the store doesn't let customers pause");
   // the frequency dialog of one product pauses that product only; taken from a delivery not placed yet, so the
-  // subscription is a healthy one (a past-due one would come back with its failed delivery still to pay)
-  const change = page.locator(`[data-test-id^="subscription-delivery-upcoming-"] ${FREQUENCY_CHANGE}`).first();
-  const subscriptionId = (await change.getAttribute("data-test-id"))!.replace("subscription-frequency-change-", "");
-  await change.click();
-  await expect(page.getByTestId("purchase-options-modal")).toBeVisible();
-  await page.getByTestId("purchase-options-modal-pause").click();
+  // subscription is a healthy one (a past-due one would come back with its failed delivery still to pay). Not every
+  // product there can be paused (one still awaiting its first payment can't), so the first one that offers it.
+  const dialog = page.getByTestId("purchase-options-modal");
+  const pause = page.getByTestId("purchase-options-modal-pause");
+  const changes = page.locator(`[data-test-id^="subscription-delivery-upcoming-"] ${FREQUENCY_CHANGE}`);
+  let subscriptionId = "";
+  for (let i = 0, count = await changes.count(); i < count && !subscriptionId; i++) {
+    const change = changes.nth(i);
+    await change.click();
+    await expect(dialog).toBeVisible();
+    if (await pause.isVisible()) {
+      subscriptionId = (await change.getAttribute("data-test-id"))!.replace("subscription-frequency-change-", "");
+    } else {
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+    }
+  }
+  test.skip(!subscriptionId, "no upcoming subscription can be paused");
+  await pause.click();
   await page.getByTestId("subscription-confirm-modal-ok").click();
   await expect(page.getByTestId("subscription-confirm-modal")).toHaveCount(0);
 
