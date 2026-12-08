@@ -360,21 +360,15 @@ public class SubscriptionManager(
     {
         return WithLockAsync(subscriptionId, async subscription =>
         {
-            EnsureStatus(subscription, SubscriptionStatus.Active, SubscriptionStatus.PastDue);
-
-            // The page the customer acted on may be stale: a minute of slack absorbs date serialization, while a real
-            // move (a skip, a change) is at least a day.
-            if (expectedNextOrderDate != null
-                && Math.Abs((expectedNextOrderDate.Value.ToUniversalTime() - DateTime.SpecifyKind(subscription.NextOrderDate, DateTimeKind.Utc)).TotalMinutes) >= 1)
-            {
-                throw new SubscriptionOperationException("The next delivery has changed since this page was opened. Refresh the page and try again.");
-            }
+            // The page the customer acted on may be stale: the refusal says what happened to the delivery they saw.
+            SubscriptionSkipRules.EnsureCanSkip(subscription, expectedNextOrderDate);
 
             await DetachFromOpenRenewalAsync(subscription, "Skipped by customer");
 
             var skippedDate = subscription.NextOrderDate;
             subscription.NextOrderDate = SubscriptionSchedule.AddInterval(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, subscription.EffectiveAnchorDay);
             subscription.SkipCount++;
+            subscription.SkippedOrderDate = skippedDate;
             await subscriptionService.SaveChangesAsync([subscription]);
 
             if (notify)
@@ -489,7 +483,11 @@ public class SubscriptionManager(
                 if (unit != subscription.IntervalUnit || count != subscription.IntervalCount)
                 {
                     // Keep the anchor: the next order is one new interval after the last order (or after today).
-                    var anchor = subscription.LastOrderDate ?? subscription.StartDate;
+                    // A skipped delivery stays skipped: while the skip holds, the new interval counts from the
+                    // skipped date instead, so the next delivery always comes after it.
+                    var anchor = subscription.IsSkipPending
+                        ? subscription.SkippedOrderDate!.Value
+                        : subscription.LastOrderDate ?? subscription.StartDate;
                     var next = SubscriptionSchedule.AddInterval(anchor, unit, count, subscription.EffectiveAnchorDay);
                     var earliest = await GetEarliestNextOrderDateAsync(subscription);
                     subscription.NextOrderDate = next < earliest ? earliest : next;
@@ -523,8 +521,9 @@ public class SubscriptionManager(
                 }
 
                 subscription.NextOrderDate = date;
-                // The customer picked a day: later monthly deliveries keep it.
+                // The customer picked a day: later monthly deliveries keep it, and it replaces any earlier skip.
                 subscription.AnchorDay = date.Day;
+                subscription.SkippedOrderDate = null;
                 detach = true;
             }
 

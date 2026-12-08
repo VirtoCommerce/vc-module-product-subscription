@@ -20,7 +20,11 @@ export const globals = {
 };
 
 export const useUser = () => ({ checkPermissions: () => true, isAuthenticated: { value: true } });
-export const useModuleSettings = () => ({ isEnabled: () => true, getModuleSettings: () => undefined });
+export const useModuleSettings = () => ({
+  isEnabled: () => true,
+  getModuleSettings: () => undefined,
+  getSettingValue: () => undefined,
+});
 export const useModal = () => ({ openModal: () => () => {}, closeModal: () => {} });
 export const useNotifications = () => ({ success: () => {}, error: () => {}, warning: () => {}, info: () => {} });
 export const useNavigations = () => ({ mergeMenuSchema: () => {}, registerAccountSection: () => {} });
@@ -35,6 +39,7 @@ export const ROUTES = {
   ACCOUNT: { NAME: "Account" },
   ORDER_DETAILS: { NAME: "OrderDetails" },
   PAYMENT_METHODS: { NAME: "PaymentMethods" },
+  SIGN_IN: { NAME: "SignIn", PATH: "/sign-in" },
 };
 export const graphqlClient = { query: async () => ({ data: {} }), mutate: async () => ({ data: {} }) };
 export const getProductRoute = (id: string) => ({ name: "Product", params: { productId: id } });
@@ -46,12 +51,13 @@ export const savedCardLabel = (brand: string | null | undefined, last4: string |
   `${brand || fallback} •••• ${last4 ?? "????"}`;
 export const savedCardExpiry = (month: string | number | null | undefined, year: string | number | null | undefined) =>
   month && year ? `${month}/${year}` : undefined;
-export const useShortCart = () => ({ cart: { value: undefined } });
+export const useShortCart = () => ({ cart: { value: undefined }, loading: { value: false } });
 export const useCurrentCart = () => ({
   cart: { value: undefined },
   availablePaymentMethods: { value: [] },
   refetch: async () => {},
 });
+export const useConfigurableLineItemId = () => ({ configurableLineItemId: { value: undefined } });
 export const useOrderPlacement = () => ({ placingOrder: { value: false } });
 export const useCheckoutGuards = () => ({ registerGuard: () => () => {}, unregisterGuard: () => {} });
 export const useCardSavingRequirement = () => ({ require: () => {}, read: () => undefined, clear: () => {} });

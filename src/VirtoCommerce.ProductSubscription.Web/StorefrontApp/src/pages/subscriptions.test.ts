@@ -11,7 +11,10 @@ const h = vi.hoisted(() => ({
   orderProductSubscriptionNow: vi.fn(),
   pauseProductSubscription: vi.fn(),
   pauseProductSubscriptions: vi.fn(),
+  cancelProductSubscription: vi.fn(),
   cancelProductSubscriptions: vi.fn(),
+  skipProductSubscription: vi.fn(),
+  skipSubscriptionRenewal: vi.fn(),
   openModal: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
@@ -44,7 +47,7 @@ vi.mock("@vc-frontend/core", async (importOriginal) => ({
 
 vi.mock("../api/graphql", () => ({
   acceptSubscriptionRenewal: vi.fn(),
-  cancelProductSubscription: vi.fn(),
+  cancelProductSubscription: h.cancelProductSubscription,
   changeProductSubscription: vi.fn(),
   getProductSubscriptions: h.getProductSubscriptions,
   getSubscriptionRenewals: h.getSubscriptionRenewals,
@@ -55,8 +58,8 @@ vi.mock("../api/graphql", () => ({
   skipProductSubscriptions: vi.fn(),
   resumeProductSubscription: vi.fn(),
   retrySubscriptionRenewalPayment: vi.fn(),
-  skipProductSubscription: vi.fn(),
-  skipSubscriptionRenewal: vi.fn(),
+  skipProductSubscription: h.skipProductSubscription,
+  skipSubscriptionRenewal: h.skipSubscriptionRenewal,
 }));
 
 vi.mock("../composables/useSubscriptionOffers", () => ({
@@ -340,6 +343,71 @@ describe("subscriptions page", () => {
     });
   });
 
+  describe("skip from an out-of-date page", () => {
+    const refused = (reason: string) =>
+      Object.assign(new Error("refused"), {
+        graphQLErrors: [{ extensions: { code: "SUBSCRIPTION_ERROR", data: { reason } } }],
+      });
+
+    async function skip(wrapper: Awaited<ReturnType<typeof mountPage>>) {
+      deliveries(wrapper)[0].vm.$emit("renewalAction", {
+        action: "skip",
+        renewal: deliveries(wrapper)[0].props("renewal"),
+      });
+      await flushPromises();
+      return (h.openModal.mock.lastCall?.[0] as { props: { onConfirm: () => Promise<void> } }).props.onConfirm;
+    }
+
+    it("closes the dialog, says the delivery was already skipped and shows the page as it is now", async () => {
+      const shown = renewal("r1", "Notified", daysFromNow(3), ["a"]);
+      serve({ subscriptions: [subscription("a")], open: [shown] });
+      h.skipSubscriptionRenewal.mockRejectedValueOnce(refused("DELIVERY_ALREADY_SKIPPED"));
+      const wrapper = await mountPage();
+      // Another tab skipped it: the server has no open delivery any more, only the one after it.
+      serve({ subscriptions: [subscription("a", { nextOrderDate: daysFromNow(33) })] });
+
+      await expect((await skip(wrapper))()).resolves.toBeUndefined();
+
+      expect(h.skipSubscriptionRenewal).toHaveBeenCalledExactlyOnceWith({ renewalId: "r1" });
+      expect(h.error).toHaveBeenCalledWith(
+        expect.objectContaining({ text: "product_subscriptions.errors.reasons.DELIVERY_ALREADY_SKIPPED" }),
+      );
+      expect(deliveries(wrapper).map((x) => x.props("renewal").id)).not.toContain("r1");
+      expect(h.success).not.toHaveBeenCalled();
+    });
+
+    it("says an upcoming delivery changed, and reloads it with its new date", async () => {
+      const a = subscription("a", { nextOrderDate: daysFromNow(10) });
+      serve({ subscriptions: [a] });
+      h.skipProductSubscription.mockRejectedValueOnce(refused("DELIVERY_DATE_CHANGED"));
+      const wrapper = await mountPage();
+      const moved = daysFromNow(15);
+      serve({ subscriptions: [subscription("a", { nextOrderDate: moved })] });
+
+      await expect((await skip(wrapper))()).resolves.toBeUndefined();
+
+      expect(h.skipProductSubscription).toHaveBeenCalledExactlyOnceWith({
+        subscriptionId: "a",
+        expectedNextOrderDate: a.nextOrderDate,
+      });
+      expect(h.error).toHaveBeenCalledWith(
+        expect.objectContaining({ text: "product_subscriptions.errors.reasons.DELIVERY_DATE_CHANGED" }),
+      );
+      expect(deliveries(wrapper)[0].props("renewal").scheduledDate).toBe(moved);
+    });
+
+    it("keeps any other refusal in the dialog", async () => {
+      serve({ subscriptions: [subscription("a")], open: [renewal("r1", "Notified", daysFromNow(3), ["a"])] });
+      const other = new Error("network");
+      h.skipSubscriptionRenewal.mockRejectedValueOnce(other);
+      const wrapper = await mountPage();
+
+      await expect((await skip(wrapper))()).rejects.toBe(other);
+
+      expect(h.error).not.toHaveBeenCalled();
+    });
+  });
+
   it("pauses all products of a delivery in one call, so the customer gets one email", async () => {
     const a = subscription("a", { canPause: true });
     const b = subscription("b", { canPause: true });
@@ -385,6 +453,50 @@ describe("subscriptions page", () => {
     await expect(onConfirm()).rejects.toThrow("refused");
 
     expect(h.cancelProductSubscriptions).toHaveBeenCalledExactlyOnceWith({ subscriptionIds: ["a", "b"] });
+  });
+
+  describe("paused and cancelled", () => {
+    // The block with its line items and buttons rendered, so the buttons of a paused subscription can be clicked.
+    const inactiveStubs = {
+      VcWidget: { template: "<div><slot /></div>" },
+      VcLineItems: {
+        props: ["items"],
+        template: "<div><div v-for='item in items' :key='item.id'><slot :item='item' /></div></div>",
+      },
+      VcButton: { template: "<button><slot /></button>" },
+    };
+
+    it("offers Cancel next to Resume for a paused subscription; it asks first, then cancels it", async () => {
+      const a = subscription("a", { status: "Paused", canResume: true, canCancel: true });
+      serve({ subscriptions: [a] });
+      h.cancelProductSubscription.mockResolvedValueOnce({});
+      const wrapper = await mountPage(inactiveStubs);
+
+      expect(wrapper.find("[data-test-id='subscription-resume-a']").exists()).toBe(true);
+      await wrapper.find("[data-test-id='subscription-cancel-a']").trigger("click");
+      expect(h.cancelProductSubscription).not.toHaveBeenCalled();
+
+      const modal = h.openModal.mock.lastCall?.[0] as { props: { title: string; onConfirm: () => Promise<void> } };
+      expect(modal.props.title).toBe("product_subscriptions.deliveries.cancel_title");
+
+      // The reload after the cancel brings the subscription back as cancelled: Subscribe again instead of the buttons.
+      serve({ subscriptions: [{ ...a, status: "Cancelled", canResume: false, canCancel: false }] });
+      await modal.props.onConfirm();
+      await flushPromises();
+
+      expect(h.cancelProductSubscription).toHaveBeenCalledExactlyOnceWith({ subscriptionId: "a" });
+      expect(h.success).toHaveBeenCalled();
+      expect(wrapper.find("[data-test-id='subscription-cancel-a']").exists()).toBe(false);
+      expect(wrapper.text()).toContain("product_subscriptions.deliveries.subscribe_again");
+    });
+
+    it("has no Cancel when the subscription can't be cancelled", async () => {
+      serve({ subscriptions: [subscription("a", { status: "Paused", canResume: true, canCancel: false })] });
+      const wrapper = await mountPage(inactiveStubs);
+
+      expect(wrapper.find("[data-test-id='subscription-resume-a']").exists()).toBe(true);
+      expect(wrapper.find("[data-test-id='subscription-cancel-a']").exists()).toBe(false);
+    });
   });
 
   it("shows a paused or cancelled variation's properties, and none for a product without variations", async () => {

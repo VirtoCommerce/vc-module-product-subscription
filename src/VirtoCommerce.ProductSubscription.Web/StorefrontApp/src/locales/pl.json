@@ -47,7 +47,13 @@
       "action_disabled": "Ten sklep na to nie pozwala. Skontaktuj się ze sklepem.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Ten produkt jest w koszyku więcej niż raz. Zasubskrybuj każdą z jego pozycji albo usuń pozostałe, aby zasubskrybować tę.",
-        "NO_OWN_PRICE": "Ten produkt nie ma własnej ceny. Wybierz jeden z jego wariantów, aby go zasubskrybować."
+        "NO_OWN_PRICE": "Ten produkt nie ma własnej ceny. Wybierz jeden z jego wariantów, aby go zasubskrybować.",
+        "DELIVERY_ALREADY_SKIPPED": "Ta dostawa została już pominięta. Odświeżyliśmy stronę.",
+        "DELIVERY_ALREADY_ORDERED": "Ta dostawa została już zamówiona, więc nie można jej pominąć. Odświeżyliśmy stronę.",
+        "DELIVERY_CANCELLED": "Ta dostawa została anulowana, więc nie ma czego pomijać. Odświeżyliśmy stronę.",
+        "DELIVERY_FAILED": "Nie udało się zamówić tej dostawy, więc nie ma czego pomijać. Odświeżyliśmy stronę.",
+        "DELIVERY_DATE_CHANGED": "Ta dostawa zmieniła się od czasu otwarcia strony. Odświeżyliśmy ją: sprawdź datę i spróbuj ponownie.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Ta subskrypcja nie jest już aktywna, więc nie ma dostawy do pominięcia. Odświeżyliśmy stronę."
       }
     },
     "purchase_options": {
@@ -55,19 +61,29 @@
       "one_time": "Zakup jednorazowy",
       "subscribe": "Subskrybuj i oszczędzaj",
       "benefit_reminder": "Przed każdą dostawą wysyłamy e-mail. Żadnych niespodziewanych opłat.",
-      "benefit_cancel": "Pomiń, wstrzymaj lub anuluj w dowolnym momencie.",
+      "benefit_actions": {
+        "skip_pause": "Pomiń, wstrzymaj lub anuluj w dowolnym momencie.",
+        "skip": "Pomiń lub anuluj w dowolnym momencie.",
+        "pause": "Wstrzymaj lub anuluj w dowolnym momencie.",
+        "default": "Anuluj w dowolnym momencie."
+      },
       "sign_in_required": "Zaloguj się, aby wykupić subskrypcję.",
       "in_cart_subscription": "W koszyku jako subskrypcja · {interval}",
       "in_cart_once": "W koszyku jako zakup jednorazowy",
       "deliver_every": "Częstotliwość dostaw",
       "cancel": "Anuluj",
       "save": "Zapisz",
-      "configuration_note": "Każda dostawa przychodzi z tą konfiguracją. Aby ją zmienić, załóż nową subskrypcję."
+      "configuration_note": "Każda dostawa przychodzi z tą konfiguracją. Aby ją zmienić, załóż nową subskrypcję.",
+      "guest_added_once": "Dodano jako zakup jednorazowy. Zaloguj się, aby włączyć subskrypcję w koszyku.",
+      "sign_in": "Zaloguj się"
     },
     "how_it_works": {
       "link": "Jak to działa",
       "title": "Jak działają subskrypcje",
-      "lead": "Produkty, które kupujesz regularnie, dostarczamy według Twojego harmonogramu i taniej. Masz pełną kontrolę: pomiń, zmień lub anuluj dostawę w dowolnym momencie przed terminem.",
+      "lead": {
+        "skip": "Produkty, które kupujesz regularnie, dostarczamy według Twojego harmonogramu i taniej. Masz pełną kontrolę: pomiń, zmień lub anuluj dostawę w dowolnym momencie przed terminem.",
+        "default": "Produkty, które kupujesz regularnie, dostarczamy według Twojego harmonogramu i taniej. Masz pełną kontrolę: zmień lub anuluj dostawę w dowolnym momencie przed terminem."
+      },
       "steps": {
         "title": "Jak to działa",
         "choose": {
@@ -101,17 +117,28 @@
           ]
         },
         "changes": {
-          "title": "Pomiń, wstrzymaj lub zmień",
-          "items": [
-            "Pomiń dostawę, wstrzymaj subskrypcję lub zmień ilość, częstotliwość albo datę następnej dostawy w sekcji „Konto › Subskrypcje”.",
-            "Zmiany wprowadzone przed terminem, dzień przed datą zamówienia, dotyczą najbliższej dostawy.",
-            "Jeśli potrzebujesz produktów wcześniej, zamów od razu."
-          ]
+          "title": {
+            "skip_pause": "Pomiń, wstrzymaj lub zmień",
+            "skip": "Pomiń lub zmień",
+            "pause": "Wstrzymaj lub zmień",
+            "default": "Zmień subskrypcję"
+          },
+          "manage": {
+            "skip_pause": "Pomiń dostawę, wstrzymaj subskrypcję lub zmień ilość, częstotliwość albo datę następnej dostawy w sekcji „Konto › Subskrypcje”.",
+            "skip": "Pomiń dostawę lub zmień ilość, częstotliwość albo datę następnej dostawy w sekcji „Konto › Subskrypcje”.",
+            "pause": "Wstrzymaj subskrypcję lub zmień ilość, częstotliwość albo datę następnej dostawy w sekcji „Konto › Subskrypcje”.",
+            "default": "Zmień ilość, częstotliwość albo datę następnej dostawy w sekcji „Konto › Subskrypcje”."
+          },
+          "items": ["Zmiany wprowadzone przed terminem, dzień przed datą zamówienia, dotyczą najbliższej dostawy."],
+          "order_now": "Jeśli potrzebujesz produktów wcześniej, zamów od razu."
         },
         "payment": {
           "title": "Płatność",
+          "charge": {
+            "change_card": "Pobieramy płatność z karty zapisanej przy zamówieniu. Kartę możesz zmienić w dowolnym momencie.",
+            "default": "Pobieramy płatność z karty zapisanej przy zamówieniu."
+          },
           "items": [
-            "Pobieramy płatność z karty zapisanej przy zamówieniu. Kartę możesz zmienić w dowolnym momencie.",
             "Kwota jest autoryzowana przy składaniu zamówienia i pobierana przy wysyłce.",
             "Jeśli płatność się nie powiedzie, spróbujemy ponownie i napiszemy do Ciebie, zanim subskrypcja zostanie wstrzymana."
           ]
@@ -142,7 +169,10 @@
       "subscribe_button": "Subskrybuj",
       "subscribed": "Subskrypcja",
       "change": "Zmień",
-      "subscribed_hint": "Następna dostawa około {date}. Przed każdą dostawą wysyłamy e-mail."
+      "subscribed_hint": "Następna dostawa około {date}. Przed każdą dostawą wysyłamy e-mail.",
+      "pending_choice": "Wybrano przed zalogowaniem: Subskrybuj i oszczędzaj · {interval}",
+      "pending_subscribe": "Subskrybuj · {interval}",
+      "pending_dismiss": "Zostaw jako zakup jednorazowy"
     },
     "checkout": {
       "title": "Twoja subskrypcja",

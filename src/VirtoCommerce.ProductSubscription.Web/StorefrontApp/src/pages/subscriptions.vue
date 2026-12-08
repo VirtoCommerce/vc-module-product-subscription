@@ -119,17 +119,32 @@
           </template>
 
           <template #default="{ item }">
-            <VcButton
-              v-if="subscriptionsById[item.id]?.canResume"
-              size="sm"
-              variant="outline"
-              color="secondary"
-              :loading="busy[item.id] === 'resume'"
-              :data-test-id="`subscription-resume-${item.id}`"
-              @click="resume(subscriptionsById[item.id])"
-            >
-              {{ $t("product_subscriptions.deliveries.resume") }}
-            </VcButton>
+            <!-- A paused subscription can be resumed, or cancelled as from a delivery's settings menu. -->
+            <span v-if="subscriptionsById[item.id]?.canResume" class="subscriptions__inactive-actions">
+              <VcButton
+                size="sm"
+                variant="outline"
+                color="secondary"
+                :loading="busy[item.id] === 'resume'"
+                :disabled="!!busy[item.id]"
+                :data-test-id="`subscription-resume-${item.id}`"
+                @click="resume(subscriptionsById[item.id])"
+              >
+                {{ $t("product_subscriptions.deliveries.resume") }}
+              </VcButton>
+
+              <VcButton
+                v-if="subscriptionsById[item.id].canCancel"
+                size="sm"
+                variant="outline"
+                color="secondary"
+                :disabled="!!busy[item.id]"
+                :data-test-id="`subscription-cancel-${item.id}`"
+                @click="confirmCancel([subscriptionsById[item.id]])"
+              >
+                {{ $t("product_subscriptions.deliveries.cancel") }}
+              </VcButton>
+            </span>
 
             <VcButton
               v-else-if="subscriptionsById[item.id]?.status === 'Cancelled'"
@@ -193,6 +208,7 @@ import {
   fetchAllPages,
   intervalKey,
   intervalLabel,
+  isOutdatedPageRefusal,
   parseIntervalKey,
   subscriptionAnchorId,
   subscriptionErrorMessage,
@@ -619,6 +635,12 @@ function confirmChange<T>(options: {
         const failed = options.steps.filter((_, i) => results[i].status === "rejected");
         const error = results.find((x): x is PromiseRejectedResult => x.status === "rejected")?.reason;
         if (failed.length && failed.length === results.length) {
+          // The delivery changed since the page was loaded (skipped or ordered in another tab, say): the dialog shows
+          // it as it was, so it closes and the reason is told over the reloaded page, which shows it as it is now.
+          if (isOutdatedPageRefusal(error)) {
+            notifyError(error);
+            return;
+          }
           throw error;
         }
         if (failed.length) {
@@ -848,6 +870,15 @@ onMounted(async () => {
 
   &__inactive-meta {
     @apply mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-neutral-600;
+  }
+
+  // Resume and Cancel side by side; on a narrow card they wrap instead of pushing past its edge.
+  &__inactive .vc-line-item__slot:has(.subscriptions__inactive-actions) {
+    @apply min-w-0 shrink;
+  }
+
+  &__inactive-actions {
+    @apply flex flex-wrap justify-end gap-2;
   }
 }
 </style>

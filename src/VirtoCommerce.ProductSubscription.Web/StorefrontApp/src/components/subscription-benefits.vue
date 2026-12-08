@@ -9,10 +9,21 @@
     <li class="subscription-benefits__item">
       <VcIcon class="subscription-benefits__icon" name="circle-check" size="xs" />
 
-      <span>{{ $t("product_subscriptions.purchase_options.benefit_cancel") }}</span>
+      <span data-test-id="subscription-benefits-actions">
+        {{ $t(`product_subscriptions.purchase_options.benefit_actions.${actionsVariant}`) }}
+      </span>
     </li>
   </ul>
 </template>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import { skipPauseVariant, useCustomerActions } from "../composables/useCustomerActions";
+
+// Names only the actions the store lets customers take: cancelling is always allowed, skip and pause are store settings.
+const { canSkip, canPause } = useCustomerActions();
+const actionsVariant = computed(() => skipPauseVariant(canSkip.value, canPause.value));
+</script>
 
 <style lang="scss">
 .subscription-benefits {

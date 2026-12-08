@@ -47,7 +47,13 @@
       "action_disabled": "Questo negozio non lo consente. Contatta il negozio.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Questo prodotto è nel carrello più di una volta. Abbonati a ciascuna delle sue righe, oppure rimuovi le altre, per abbonarti a questa.",
-        "NO_OWN_PRICE": "Questo prodotto non ha un prezzo proprio. Scegli una delle sue varianti per abbonarti."
+        "NO_OWN_PRICE": "Questo prodotto non ha un prezzo proprio. Scegli una delle sue varianti per abbonarti.",
+        "DELIVERY_ALREADY_SKIPPED": "Questa consegna è già stata saltata. Abbiamo aggiornato la pagina.",
+        "DELIVERY_ALREADY_ORDERED": "Questa consegna è già stata ordinata, quindi non si può saltare. Abbiamo aggiornato la pagina.",
+        "DELIVERY_CANCELLED": "Questa consegna è stata annullata, quindi non c'è nulla da saltare. Abbiamo aggiornato la pagina.",
+        "DELIVERY_FAILED": "Non è stato possibile ordinare questa consegna, quindi non c'è nulla da saltare. Abbiamo aggiornato la pagina.",
+        "DELIVERY_DATE_CHANGED": "Questa consegna è cambiata da quando hai aperto la pagina. L'abbiamo aggiornata: controlla la data e riprova.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Questo abbonamento non è più attivo, quindi non ha consegne da saltare. Abbiamo aggiornato la pagina."
       }
     },
     "purchase_options": {
@@ -55,19 +61,29 @@
       "one_time": "Acquisto singolo",
       "subscribe": "Abbonati e risparmia",
       "benefit_reminder": "Ti inviamo un’e-mail prima di ogni consegna. Nessun addebito a sorpresa.",
-      "benefit_cancel": "Salta, sospendi o annulla in qualsiasi momento.",
+      "benefit_actions": {
+        "skip_pause": "Salta, sospendi o annulla in qualsiasi momento.",
+        "skip": "Salta o annulla in qualsiasi momento.",
+        "pause": "Sospendi o annulla in qualsiasi momento.",
+        "default": "Annulla in qualsiasi momento."
+      },
       "sign_in_required": "Accedi per abbonarti.",
       "in_cart_subscription": "Nel carrello come abbonamento · {interval}",
       "in_cart_once": "Nel carrello come acquisto singolo",
       "deliver_every": "Frequenza di consegna",
       "cancel": "Annulla",
       "save": "Salva",
-      "configuration_note": "Ogni consegna arriva con questa configurazione. Per cambiarla, crea un nuovo abbonamento."
+      "configuration_note": "Ogni consegna arriva con questa configurazione. Per cambiarla, crea un nuovo abbonamento.",
+      "guest_added_once": "Aggiunto come acquisto singolo. Accedi per attivare l’abbonamento nel carrello.",
+      "sign_in": "Accedi"
     },
     "how_it_works": {
       "link": "Come funziona",
       "title": "Come funzionano gli abbonamenti",
-      "lead": "Ricevi i prodotti che acquisti regolarmente secondo il tuo calendario, a un prezzo più basso. Hai sempre il controllo: salta, modifica o annulla una consegna in qualsiasi momento prima della scadenza.",
+      "lead": {
+        "skip": "Ricevi i prodotti che acquisti regolarmente secondo il tuo calendario, a un prezzo più basso. Hai sempre il controllo: salta, modifica o annulla una consegna in qualsiasi momento prima della scadenza.",
+        "default": "Ricevi i prodotti che acquisti regolarmente secondo il tuo calendario, a un prezzo più basso. Hai sempre il controllo: modifica o annulla una consegna in qualsiasi momento prima della scadenza."
+      },
       "steps": {
         "title": "Come funziona",
         "choose": {
@@ -101,17 +117,30 @@
           ]
         },
         "changes": {
-          "title": "Salta, sospendi o modifica",
+          "title": {
+            "skip_pause": "Salta, sospendi o modifica",
+            "skip": "Salta o modifica",
+            "pause": "Sospendi o modifica",
+            "default": "Modifica l’abbonamento"
+          },
+          "manage": {
+            "skip_pause": "Salta una consegna, sospendi l’abbonamento o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
+            "skip": "Salta una consegna o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
+            "pause": "Sospendi l’abbonamento o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
+            "default": "Modifica quantità, frequenza o data successiva in «Account › Abbonamenti»."
+          },
           "items": [
-            "Salta una consegna, sospendi l’abbonamento o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
-            "Le modifiche fatte prima della scadenza, un giorno prima della data dell’ordine, valgono per la consegna successiva.",
-            "Se ti servono gli articoli prima, ordina subito."
-          ]
+            "Le modifiche fatte prima della scadenza, un giorno prima della data dell’ordine, valgono per la consegna successiva."
+          ],
+          "order_now": "Se ti servono gli articoli prima, ordina subito."
         },
         "payment": {
           "title": "Pagamento",
+          "charge": {
+            "change_card": "Addebitiamo la carta salvata al checkout. Puoi cambiare carta in qualsiasi momento.",
+            "default": "Addebitiamo la carta salvata al checkout."
+          },
           "items": [
-            "Addebitiamo la carta salvata al checkout. Puoi cambiare carta in qualsiasi momento.",
             "Il pagamento viene autorizzato quando l’ordine è effettuato e addebitato alla spedizione.",
             "Se un pagamento non va a buon fine, riproviamo e ti scriviamo prima di sospendere l’abbonamento."
           ]
@@ -142,7 +171,10 @@
       "subscribe_button": "Abbonati",
       "subscribed": "Abbonato",
       "change": "Modifica",
-      "subscribed_hint": "Prossima consegna intorno al {date}. Ti inviamo un’e-mail prima di ogni consegna."
+      "subscribed_hint": "Prossima consegna intorno al {date}. Ti inviamo un’e-mail prima di ogni consegna.",
+      "pending_choice": "Scelto prima di accedere: Abbonati e risparmia · {interval}",
+      "pending_subscribe": "Abbonati · {interval}",
+      "pending_dismiss": "Mantieni come acquisto singolo"
     },
     "checkout": {
       "title": "Il tuo abbonamento",

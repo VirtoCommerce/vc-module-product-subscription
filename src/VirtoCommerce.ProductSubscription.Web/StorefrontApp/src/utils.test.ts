@@ -8,6 +8,7 @@ import {
   intervalLabel,
   needsCardPaymentMethodNotice,
   parseIntervalKey,
+  isOutdatedPageRefusal,
   subscriptionErrorMessage,
 } from "./utils";
 
@@ -124,6 +125,19 @@ describe("subscriptionErrorMessage", () => {
     );
   });
 
+  it.each([
+    "DELIVERY_ALREADY_SKIPPED",
+    "DELIVERY_ALREADY_ORDERED",
+    "DELIVERY_CANCELLED",
+    "DELIVERY_FAILED",
+    "DELIVERY_DATE_CHANGED",
+    "SUBSCRIPTION_NOT_ACTIVE",
+  ])("says why a skip from an out-of-date page was refused: %s", (reason) => {
+    expect(subscriptionErrorMessage(refused({ data: { reason } }), t)).toBe(
+      `t:product_subscriptions.errors.reasons.${reason}`,
+    );
+  });
+
   it("says the store turned the action off", () => {
     const error = { graphQLErrors: [{ extensions: { code: "SUBSCRIPTION_ACTION_DISABLED" } }] };
     expect(subscriptionErrorMessage(error, t)).toBe("t:product_subscriptions.errors.action_disabled");
@@ -158,5 +172,28 @@ describe("configurationSummary", () => {
   it("skips empty choices and has nothing for no configuration", () => {
     expect(configurationSummary(t, [{ name: "Logo", files: [] }])).toBe("");
     expect(configurationSummary(t, undefined)).toBe("");
+  });
+});
+
+describe("isOutdatedPageRefusal", () => {
+  const refused = (reason: string) => ({
+    graphQLErrors: [{ extensions: { code: "SUBSCRIPTION_ERROR", data: { reason } } }],
+  });
+
+  it("is true for a refusal of a delivery that changed since the page was loaded", () => {
+    expect(isOutdatedPageRefusal(refused("DELIVERY_ALREADY_SKIPPED"))).toBe(true);
+    expect(isOutdatedPageRefusal(refused("DELIVERY_DATE_CHANGED"))).toBe(true);
+  });
+
+  it("is true when the store turned the action off", () => {
+    expect(isOutdatedPageRefusal({ graphQLErrors: [{ extensions: { code: "SUBSCRIPTION_ACTION_DISABLED" } }] })).toBe(
+      true,
+    );
+  });
+
+  it("is false for another refusal or a network error", () => {
+    expect(isOutdatedPageRefusal(refused("NO_OWN_PRICE"))).toBe(false);
+    expect(isOutdatedPageRefusal(new Error("network"))).toBe(false);
+    expect(isOutdatedPageRefusal(undefined)).toBe(false);
   });
 });
