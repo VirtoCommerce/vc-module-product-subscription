@@ -10,6 +10,9 @@ namespace VirtoCommerce.ProductSubscription.Core.Models;
 /// </summary>
 public static class SubscriptionSkipRules
 {
+    /// <summary>The share of an interval, before a delivery, in which an order placed is that delivery's own.</summary>
+    private const double OwnOrderWindowShare = 0.5;
+
     /// <summary>A minute of slack absorbs date serialization; a real move (a skip, a change) is at least a day.</summary>
     private static readonly TimeSpan _sameDateSlack = TimeSpan.FromMinutes(1);
 
@@ -63,7 +66,7 @@ public static class SubscriptionSkipRules
             // An order placed in the second half of the interval before the shown delivery is that delivery's order
             // (scheduled, or "Order now" from another tab); the previous delivery's order is placed around its start.
             var interval = SubscriptionSchedule.AddInterval(shown, subscription.IntervalUnit, subscription.IntervalCount) - shown;
-            if (subscription.LastOrderDate != null && ToUtc(subscription.LastOrderDate.Value) > shown - (interval / 2))
+            if (subscription.LastOrderDate != null && ToUtc(subscription.LastOrderDate.Value) > shown - (interval * OwnOrderWindowShare))
             {
                 return SubscriptionErrorReasons.DeliveryAlreadyOrdered;
             }

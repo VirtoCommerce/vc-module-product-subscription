@@ -75,28 +75,11 @@ public class ProductSubscriptionType : ExtendableGraphType<Subscription>
         // The fields below load related records through data loaders: one query per page of subscriptions, not one per subscription.
         Field<NonNullGraphType<SubscriptionQuantityRulesType>>("quantityRules")
             .Description("The product's ordering rules the subscription quantity must follow.")
-            .Resolve(context =>
-            {
-                if (string.IsNullOrEmpty(context.Source.ProductId))
-                {
-                    return ToQuantityRules(null);
-                }
-
-                return LoadProduct(context).Then(ToQuantityRules);
-            });
+            .Resolve(ResolveQuantityRules);
 
         Field<NonNullGraphType<ListGraphType<NonNullGraphType<SubscriptionVariationPropertyType>>>>("variationProperties")
             .Description("For a variation: the properties that tell it from its siblings (Color: Red), in the query's culture. Empty for other products.")
-            .Resolve(context =>
-            {
-                if (string.IsNullOrEmpty(context.Source.ProductId))
-                {
-                    return Array.Empty<SubscriptionVariationProperty>();
-                }
-
-                var cultureName = SubscriptionMoney.GetCultureName(context) ?? context.Source.LanguageCode;
-                return LoadProduct(context).Then(product => SubscriptionVariationProperty.FromProduct(product, cultureName));
-            });
+            .Resolve(ResolveVariationProperties);
 
         Field<VirtoCommerce.XCart.Core.Schemas.SavedPaymentMethodType>("savedPaymentMethod").Resolve(context =>
         {
@@ -139,6 +122,27 @@ public class ProductSubscriptionType : ExtendableGraphType<Subscription>
             x.Source.Status != SubscriptionStatus.Cancelled && (await GetCustomerActionsAsync(x)).CanChangeFrequency);
         Field<NonNullGraphType<BooleanGraphType>>("canChangePaymentMethod").ResolveAsync(async x =>
             x.Source.Status != SubscriptionStatus.Cancelled && (await GetCustomerActionsAsync(x)).CanChangePaymentMethod);
+    }
+
+    private static object ResolveQuantityRules(IResolveFieldContext<Subscription> context)
+    {
+        if (string.IsNullOrEmpty(context.Source.ProductId))
+        {
+            return ToQuantityRules(null);
+        }
+
+        return LoadProduct(context).Then(ToQuantityRules);
+    }
+
+    private static object ResolveVariationProperties(IResolveFieldContext<Subscription> context)
+    {
+        if (string.IsNullOrEmpty(context.Source.ProductId))
+        {
+            return Array.Empty<SubscriptionVariationProperty>();
+        }
+
+        var cultureName = SubscriptionMoney.GetCultureName(context) ?? context.Source.LanguageCode;
+        return LoadProduct(context).Then(product => SubscriptionVariationProperty.FromProduct(product, cultureName));
     }
 
     /// <summary>The store's customer actions; the store service caches the store, so a page of subscriptions reads it once.</summary>

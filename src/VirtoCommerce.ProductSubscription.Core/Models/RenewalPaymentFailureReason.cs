@@ -27,24 +27,25 @@ public static class RenewalPaymentFailureReason
     /// </summary>
     public static string Of(Renewal renewal)
     {
-        if (renewal == null)
+        if (renewal?.State == RenewalState.RetryScheduled)
         {
-            return null;
+            return OfRetry(renewal.LastErrorCode);
         }
 
-        if (renewal.State == RenewalState.RetryScheduled)
-        {
-            return renewal.LastErrorCode is RenewalErrorCode.CardDeclinedWillRetry or RenewalErrorCode.CardDeclinedProviderRetry
-                ? CardDeclined
-                : null;
-        }
+        return renewal?.State == RenewalState.Failed ? OfFailure(renewal.LastErrorCode) : null;
+    }
 
-        if (renewal.State != RenewalState.Failed)
-        {
-            return null;
-        }
+    /// <summary>A retry is a failure to show only when the card was declined; a provider outage is not.</summary>
+    private static string OfRetry(string errorCode)
+    {
+        return errorCode is RenewalErrorCode.CardDeclinedWillRetry or RenewalErrorCode.CardDeclinedProviderRetry
+            ? CardDeclined
+            : null;
+    }
 
-        return renewal.LastErrorCode switch
+    private static string OfFailure(string errorCode)
+    {
+        return errorCode switch
         {
             RenewalErrorCode.CardDeclined or RenewalErrorCode.CardDeclinedOnCapture => CardDeclined,
             RenewalErrorCode.RetriesExhausted => RetriesExhausted,

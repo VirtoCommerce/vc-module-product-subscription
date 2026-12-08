@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using GraphQL.MicrosoftDI;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
@@ -194,12 +195,19 @@ public class Module : IModule, IHasConfiguration
     /// </summary>
     private static void RegisterDynamicProperties(IServiceProvider serviceProvider)
     {
+#pragma warning disable S4462 // one-shot startup registration in a sync PostInitialize, the platform's standard pattern
+        RegisterDynamicPropertiesAsync(serviceProvider).GetAwaiter().GetResult();
+#pragma warning restore S4462
+    }
+
+    private static async Task RegisterDynamicPropertiesAsync(IServiceProvider serviceProvider)
+    {
         var dynamicPropertyService = serviceProvider.GetRequiredService<IDynamicPropertyService>();
         var termsText = ModuleConstants.DynamicProperties.TermsText;
-        var existing = dynamicPropertyService.GetDynamicPropertiesAsync([termsText.Id]).GetAwaiter().GetResult();
-        if (!existing.Any())
+        var existing = await dynamicPropertyService.GetDynamicPropertiesAsync([termsText.Id]);
+        if (existing.Length == 0)
         {
-            dynamicPropertyService.SaveDynamicPropertiesAsync([termsText]).GetAwaiter().GetResult();
+            await dynamicPropertyService.SaveDynamicPropertiesAsync([termsText]);
         }
     }
 
