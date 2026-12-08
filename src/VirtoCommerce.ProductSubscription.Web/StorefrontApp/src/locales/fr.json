@@ -61,7 +61,12 @@
       "one_time": "Achat unique",
       "subscribe": "S’abonner et économiser",
       "benefit_reminder": "Nous vous écrivons avant chaque livraison. Aucun prélèvement surprise.",
-      "benefit_cancel": "Sautez, suspendez ou annulez à tout moment.",
+      "benefit_actions": {
+        "skip_pause": "Sautez, suspendez ou annulez à tout moment.",
+        "skip": "Sautez ou annulez à tout moment.",
+        "pause": "Suspendez ou annulez à tout moment.",
+        "default": "Annulez à tout moment."
+      },
       "sign_in_required": "Connectez-vous pour vous abonner.",
       "in_cart_subscription": "Dans votre panier en abonnement · {interval}",
       "in_cart_once": "Dans votre panier en achat unique",
@@ -75,7 +80,10 @@
     "how_it_works": {
       "link": "Comment ça marche",
       "title": "Comment fonctionnent les abonnements",
-      "lead": "Recevez les produits que vous achetez régulièrement selon votre calendrier, à un prix plus bas. Vous gardez le contrôle : sautez, modifiez ou annulez une livraison à tout moment avant la date limite.",
+      "lead": {
+        "skip": "Recevez les produits que vous achetez régulièrement selon votre calendrier, à un prix plus bas. Vous gardez le contrôle : sautez, modifiez ou annulez une livraison à tout moment avant la date limite.",
+        "default": "Recevez les produits que vous achetez régulièrement selon votre calendrier, à un prix plus bas. Vous gardez le contrôle : modifiez ou annulez une livraison à tout moment avant la date limite."
+      },
       "steps": {
         "title": "Comment ça marche",
         "choose": {
@@ -109,17 +117,30 @@
           ]
         },
         "changes": {
-          "title": "Sauter, suspendre ou modifier",
+          "title": {
+            "skip_pause": "Sauter, suspendre ou modifier",
+            "skip": "Sauter ou modifier",
+            "pause": "Suspendre ou modifier",
+            "default": "Modifier l’abonnement"
+          },
+          "manage": {
+            "skip_pause": "Sautez une livraison, suspendez l’abonnement ou modifiez la quantité, la fréquence ou la prochaine date dans « Compte › Abonnements ».",
+            "skip": "Sautez une livraison ou modifiez la quantité, la fréquence ou la prochaine date dans « Compte › Abonnements ».",
+            "pause": "Suspendez l’abonnement ou modifiez la quantité, la fréquence ou la prochaine date dans « Compte › Abonnements ».",
+            "default": "Modifiez la quantité, la fréquence ou la prochaine date dans « Compte › Abonnements »."
+          },
           "items": [
-            "Sautez une livraison, suspendez l’abonnement ou modifiez la quantité, la fréquence ou la prochaine date dans « Compte › Abonnements ».",
-            "Les modifications faites avant la date limite, un jour avant la date de commande, s’appliquent à la prochaine livraison.",
-            "Commandez tout de suite si vous avez besoin des articles plus tôt."
-          ]
+            "Les modifications faites avant la date limite, un jour avant la date de commande, s’appliquent à la prochaine livraison."
+          ],
+          "order_now": "Commandez tout de suite si vous avez besoin des articles plus tôt."
         },
         "payment": {
           "title": "Paiement",
+          "charge": {
+            "change_card": "Nous débitons la carte enregistrée lors du paiement. Vous pouvez changer de carte à tout moment.",
+            "default": "Nous débitons la carte enregistrée lors du paiement."
+          },
           "items": [
-            "Nous débitons la carte enregistrée lors du paiement. Vous pouvez changer de carte à tout moment.",
             "Le paiement est autorisé lors de la commande et débité à l’expédition.",
             "Si un paiement échoue, nous réessayons et vous écrivons avant de suspendre l’abonnement."
           ]

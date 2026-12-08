@@ -61,7 +61,12 @@
       "one_time": "Einmalkauf",
       "subscribe": "Abonnieren & sparen",
       "benefit_reminder": "Wir schreiben Ihnen vor jeder Lieferung. Keine überraschenden Abbuchungen.",
-      "benefit_cancel": "Jederzeit überspringen, pausieren oder kündigen.",
+      "benefit_actions": {
+        "skip_pause": "Jederzeit überspringen, pausieren oder kündigen.",
+        "skip": "Jederzeit überspringen oder kündigen.",
+        "pause": "Jederzeit pausieren oder kündigen.",
+        "default": "Jederzeit kündbar."
+      },
       "sign_in_required": "Melden Sie sich an, um zu abonnieren.",
       "in_cart_subscription": "Im Warenkorb als Abonnement · {interval}",
       "in_cart_once": "Im Warenkorb als Einmalkauf",
@@ -75,7 +80,10 @@
     "how_it_works": {
       "link": "So funktioniert's",
       "title": "So funktionieren Abonnements",
-      "lead": "Produkte, die Sie regelmäßig kaufen, kommen nach Ihrem Zeitplan und günstiger. Sie behalten die Kontrolle: Sie können jede Lieferung bis zum Stichtag überspringen, ändern oder kündigen.",
+      "lead": {
+        "skip": "Produkte, die Sie regelmäßig kaufen, kommen nach Ihrem Zeitplan und günstiger. Sie behalten die Kontrolle: Sie können jede Lieferung bis zum Stichtag überspringen, ändern oder kündigen.",
+        "default": "Produkte, die Sie regelmäßig kaufen, kommen nach Ihrem Zeitplan und günstiger. Sie behalten die Kontrolle: Sie können jede Lieferung bis zum Stichtag ändern oder kündigen."
+      },
       "steps": {
         "title": "So funktioniert's",
         "choose": {
@@ -109,17 +117,28 @@
           ]
         },
         "changes": {
-          "title": "Überspringen, pausieren, ändern",
-          "items": [
-            "Lieferung überspringen, Abonnement pausieren oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
-            "Änderungen bis zum Stichtag, einen Tag vor dem Bestelldatum, gelten für die nächste Lieferung.",
-            "Wenn Sie die Artikel früher brauchen, bestellen Sie sofort."
-          ]
+          "title": {
+            "skip_pause": "Überspringen, pausieren, ändern",
+            "skip": "Überspringen oder ändern",
+            "pause": "Pausieren oder ändern",
+            "default": "Abonnement ändern"
+          },
+          "manage": {
+            "skip_pause": "Lieferung überspringen, Abonnement pausieren oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
+            "skip": "Lieferung überspringen oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
+            "pause": "Abonnement pausieren oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
+            "default": "Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“."
+          },
+          "items": ["Änderungen bis zum Stichtag, einen Tag vor dem Bestelldatum, gelten für die nächste Lieferung."],
+          "order_now": "Wenn Sie die Artikel früher brauchen, bestellen Sie sofort."
         },
         "payment": {
           "title": "Zahlung",
+          "charge": {
+            "change_card": "Wir belasten die beim Checkout gespeicherte Karte. Sie können die Karte jederzeit wechseln.",
+            "default": "Wir belasten die beim Checkout gespeicherte Karte."
+          },
           "items": [
-            "Wir belasten die beim Checkout gespeicherte Karte. Sie können die Karte jederzeit wechseln.",
             "Der Betrag wird bei der Bestellung reserviert und beim Versand abgebucht.",
             "Schlägt eine Zahlung fehl, versuchen wir es erneut und schreiben Ihnen, bevor das Abonnement pausiert wird."
           ]

@@ -61,7 +61,12 @@
       "one_time": "Compra única",
       "subscribe": "Suscríbete y ahorra",
       "benefit_reminder": "Te enviamos un correo antes de cada entrega. Sin cargos inesperados.",
-      "benefit_cancel": "Omite, pausa o cancela cuando quieras.",
+      "benefit_actions": {
+        "skip_pause": "Omite, pausa o cancela cuando quieras.",
+        "skip": "Omite o cancela cuando quieras.",
+        "pause": "Pausa o cancela cuando quieras.",
+        "default": "Cancela cuando quieras."
+      },
       "sign_in_required": "Inicia sesión para suscribirte.",
       "in_cart_subscription": "En tu carrito como suscripción · {interval}",
       "in_cart_once": "En tu carrito como compra única",
@@ -75,7 +80,10 @@
     "how_it_works": {
       "link": "Cómo funciona",
       "title": "Cómo funcionan las suscripciones",
-      "lead": "Recibe los productos que compras con regularidad según tu calendario y a un precio más bajo. Tú tienes el control: omite, cambia o cancela cualquier entrega antes de la fecha límite.",
+      "lead": {
+        "skip": "Recibe los productos que compras con regularidad según tu calendario y a un precio más bajo. Tú tienes el control: omite, cambia o cancela cualquier entrega antes de la fecha límite.",
+        "default": "Recibe los productos que compras con regularidad según tu calendario y a un precio más bajo. Tú tienes el control: cambia o cancela cualquier entrega antes de la fecha límite."
+      },
       "steps": {
         "title": "Cómo funciona",
         "choose": {
@@ -109,17 +117,30 @@
           ]
         },
         "changes": {
-          "title": "Omitir, pausar o cambiar",
+          "title": {
+            "skip_pause": "Omitir, pausar o cambiar",
+            "skip": "Omitir o cambiar",
+            "pause": "Pausar o cambiar",
+            "default": "Cambiar la suscripción"
+          },
+          "manage": {
+            "skip_pause": "Omite una entrega, pausa la suscripción o cambia la cantidad, la frecuencia o la próxima fecha en «Cuenta › Suscripciones».",
+            "skip": "Omite una entrega o cambia la cantidad, la frecuencia o la próxima fecha en «Cuenta › Suscripciones».",
+            "pause": "Pausa la suscripción o cambia la cantidad, la frecuencia o la próxima fecha en «Cuenta › Suscripciones».",
+            "default": "Cambia la cantidad, la frecuencia o la próxima fecha en «Cuenta › Suscripciones»."
+          },
           "items": [
-            "Omite una entrega, pausa la suscripción o cambia la cantidad, la frecuencia o la próxima fecha en «Cuenta › Suscripciones».",
-            "Los cambios hechos antes de la fecha límite, un día antes de la fecha del pedido, se aplican a la próxima entrega.",
-            "Si necesitas los artículos antes, haz el pedido ahora."
-          ]
+            "Los cambios hechos antes de la fecha límite, un día antes de la fecha del pedido, se aplican a la próxima entrega."
+          ],
+          "order_now": "Si necesitas los artículos antes, haz el pedido ahora."
         },
         "payment": {
           "title": "Pago",
+          "charge": {
+            "change_card": "Cobramos en la tarjeta que guardaste al pagar. Puedes cambiar de tarjeta en cualquier momento.",
+            "default": "Cobramos en la tarjeta que guardaste al pagar."
+          },
           "items": [
-            "Cobramos en la tarjeta que guardaste al pagar. Puedes cambiar de tarjeta en cualquier momento.",
             "El pago se autoriza al realizar el pedido y se cobra al enviarlo.",
             "Si un pago falla, lo reintentamos y te escribimos antes de pausar la suscripción."
           ]

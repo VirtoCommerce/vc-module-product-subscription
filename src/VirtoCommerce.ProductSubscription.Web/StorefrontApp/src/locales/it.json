@@ -61,7 +61,12 @@
       "one_time": "Acquisto singolo",
       "subscribe": "Abbonati e risparmia",
       "benefit_reminder": "Ti inviamo un’e-mail prima di ogni consegna. Nessun addebito a sorpresa.",
-      "benefit_cancel": "Salta, sospendi o annulla in qualsiasi momento.",
+      "benefit_actions": {
+        "skip_pause": "Salta, sospendi o annulla in qualsiasi momento.",
+        "skip": "Salta o annulla in qualsiasi momento.",
+        "pause": "Sospendi o annulla in qualsiasi momento.",
+        "default": "Annulla in qualsiasi momento."
+      },
       "sign_in_required": "Accedi per abbonarti.",
       "in_cart_subscription": "Nel carrello come abbonamento · {interval}",
       "in_cart_once": "Nel carrello come acquisto singolo",
@@ -75,7 +80,10 @@
     "how_it_works": {
       "link": "Come funziona",
       "title": "Come funzionano gli abbonamenti",
-      "lead": "Ricevi i prodotti che acquisti regolarmente secondo il tuo calendario, a un prezzo più basso. Hai sempre il controllo: salta, modifica o annulla una consegna in qualsiasi momento prima della scadenza.",
+      "lead": {
+        "skip": "Ricevi i prodotti che acquisti regolarmente secondo il tuo calendario, a un prezzo più basso. Hai sempre il controllo: salta, modifica o annulla una consegna in qualsiasi momento prima della scadenza.",
+        "default": "Ricevi i prodotti che acquisti regolarmente secondo il tuo calendario, a un prezzo più basso. Hai sempre il controllo: modifica o annulla una consegna in qualsiasi momento prima della scadenza."
+      },
       "steps": {
         "title": "Come funziona",
         "choose": {
@@ -109,17 +117,30 @@
           ]
         },
         "changes": {
-          "title": "Salta, sospendi o modifica",
+          "title": {
+            "skip_pause": "Salta, sospendi o modifica",
+            "skip": "Salta o modifica",
+            "pause": "Sospendi o modifica",
+            "default": "Modifica l’abbonamento"
+          },
+          "manage": {
+            "skip_pause": "Salta una consegna, sospendi l’abbonamento o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
+            "skip": "Salta una consegna o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
+            "pause": "Sospendi l’abbonamento o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
+            "default": "Modifica quantità, frequenza o data successiva in «Account › Abbonamenti»."
+          },
           "items": [
-            "Salta una consegna, sospendi l’abbonamento o modifica quantità, frequenza o data successiva in «Account › Abbonamenti».",
-            "Le modifiche fatte prima della scadenza, un giorno prima della data dell’ordine, valgono per la consegna successiva.",
-            "Se ti servono gli articoli prima, ordina subito."
-          ]
+            "Le modifiche fatte prima della scadenza, un giorno prima della data dell’ordine, valgono per la consegna successiva."
+          ],
+          "order_now": "Se ti servono gli articoli prima, ordina subito."
         },
         "payment": {
           "title": "Pagamento",
+          "charge": {
+            "change_card": "Addebitiamo la carta salvata al checkout. Puoi cambiare carta in qualsiasi momento.",
+            "default": "Addebitiamo la carta salvata al checkout."
+          },
           "items": [
-            "Addebitiamo la carta salvata al checkout. Puoi cambiare carta in qualsiasi momento.",
             "Il pagamento viene autorizzato quando l’ordine è effettuato e addebitato alla spedizione.",
             "Se un pagamento non va a buon fine, riproviamo e ti scriviamo prima di sospendere l’abbonamento."
           ]

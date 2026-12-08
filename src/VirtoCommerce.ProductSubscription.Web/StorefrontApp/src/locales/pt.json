@@ -61,7 +61,12 @@
       "one_time": "Compra única",
       "subscribe": "Subscrever e poupar",
       "benefit_reminder": "Enviamos um e-mail antes de cada entrega. Sem cobranças inesperadas.",
-      "benefit_cancel": "Salte, suspenda ou cancele quando quiser.",
+      "benefit_actions": {
+        "skip_pause": "Salte, suspenda ou cancele quando quiser.",
+        "skip": "Salte ou cancele quando quiser.",
+        "pause": "Suspenda ou cancele quando quiser.",
+        "default": "Cancele quando quiser."
+      },
       "sign_in_required": "Inicie sessão para subscrever.",
       "in_cart_subscription": "No seu carrinho como subscrição · {interval}",
       "in_cart_once": "No seu carrinho como compra única",
@@ -75,7 +80,10 @@
     "how_it_works": {
       "link": "Como funciona",
       "title": "Como funcionam as subscrições",
-      "lead": "Receba os produtos que compra com frequência, ao seu ritmo e a um preço mais baixo. O controlo é seu: salte, altere ou cancele qualquer entrega antes do prazo.",
+      "lead": {
+        "skip": "Receba os produtos que compra com frequência, ao seu ritmo e a um preço mais baixo. O controlo é seu: salte, altere ou cancele qualquer entrega antes do prazo.",
+        "default": "Receba os produtos que compra com frequência, ao seu ritmo e a um preço mais baixo. O controlo é seu: altere ou cancele qualquer entrega antes do prazo."
+      },
       "steps": {
         "title": "Como funciona",
         "choose": {
@@ -109,17 +117,30 @@
           ]
         },
         "changes": {
-          "title": "Saltar, suspender ou alterar",
+          "title": {
+            "skip_pause": "Saltar, suspender ou alterar",
+            "skip": "Saltar ou alterar",
+            "pause": "Suspender ou alterar",
+            "default": "Alterar a subscrição"
+          },
+          "manage": {
+            "skip_pause": "Salte uma entrega, suspenda a subscrição ou altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\".",
+            "skip": "Salte uma entrega ou altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\".",
+            "pause": "Suspenda a subscrição ou altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\".",
+            "default": "Altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\"."
+          },
           "items": [
-            "Salte uma entrega, suspenda a subscrição ou altere a quantidade, a frequência ou a próxima data em \"Conta › Subscrições\".",
-            "As alterações feitas antes do prazo, um dia antes da data da encomenda, aplicam-se à próxima entrega.",
-            "Se precisar dos artigos mais cedo, encomende agora."
-          ]
+            "As alterações feitas antes do prazo, um dia antes da data da encomenda, aplicam-se à próxima entrega."
+          ],
+          "order_now": "Se precisar dos artigos mais cedo, encomende agora."
         },
         "payment": {
           "title": "Pagamento",
+          "charge": {
+            "change_card": "Cobramos no cartão guardado ao finalizar a compra. Pode trocar de cartão a qualquer momento.",
+            "default": "Cobramos no cartão guardado ao finalizar a compra."
+          },
           "items": [
-            "Cobramos no cartão guardado ao finalizar a compra. Pode trocar de cartão a qualquer momento.",
             "O pagamento é autorizado quando a encomenda é feita e cobrado no envio.",
             "Se um pagamento falhar, tentamos novamente e enviamos um e-mail antes de suspender a subscrição."
           ]

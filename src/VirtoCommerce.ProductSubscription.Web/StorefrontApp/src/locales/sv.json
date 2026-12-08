@@ -61,7 +61,12 @@
       "one_time": "Engångsköp",
       "subscribe": "Prenumerera och spara",
       "benefit_reminder": "Vi mejlar dig före varje leverans. Inga oväntade debiteringar.",
-      "benefit_cancel": "Hoppa över, pausa eller avsluta när du vill.",
+      "benefit_actions": {
+        "skip_pause": "Hoppa över, pausa eller avsluta när du vill.",
+        "skip": "Hoppa över eller avsluta när du vill.",
+        "pause": "Pausa eller avsluta när du vill.",
+        "default": "Avsluta när du vill."
+      },
       "sign_in_required": "Logga in för att prenumerera.",
       "in_cart_subscription": "I varukorgen som prenumeration · {interval}",
       "in_cart_once": "I varukorgen som engångsköp",
@@ -75,7 +80,10 @@
     "how_it_works": {
       "link": "Så fungerar det",
       "title": "Så fungerar prenumerationer",
-      "lead": "Få varorna du köper regelbundet levererade enligt ditt schema, till ett lägre pris. Du har kontrollen: hoppa över, ändra eller avsluta en leverans när som helst före stoppdatumet.",
+      "lead": {
+        "skip": "Få varorna du köper regelbundet levererade enligt ditt schema, till ett lägre pris. Du har kontrollen: hoppa över, ändra eller avsluta en leverans när som helst före stoppdatumet.",
+        "default": "Få varorna du köper regelbundet levererade enligt ditt schema, till ett lägre pris. Du har kontrollen: ändra eller avsluta en leverans när som helst före stoppdatumet."
+      },
       "steps": {
         "title": "Så fungerar det",
         "choose": {
@@ -109,17 +117,28 @@
           ]
         },
         "changes": {
-          "title": "Hoppa över, pausa eller ändra",
-          "items": [
-            "Hoppa över en leverans, pausa prenumerationen eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
-            "Ändringar som görs före stoppdatumet, en dag före beställningsdatumet, gäller nästa leverans.",
-            "Beställ nu om du behöver varorna tidigare."
-          ]
+          "title": {
+            "skip_pause": "Hoppa över, pausa eller ändra",
+            "skip": "Hoppa över eller ändra",
+            "pause": "Pausa eller ändra",
+            "default": "Ändra prenumerationen"
+          },
+          "manage": {
+            "skip_pause": "Hoppa över en leverans, pausa prenumerationen eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
+            "skip": "Hoppa över en leverans eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
+            "pause": "Pausa prenumerationen eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
+            "default": "Ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”."
+          },
+          "items": ["Ändringar som görs före stoppdatumet, en dag före beställningsdatumet, gäller nästa leverans."],
+          "order_now": "Beställ nu om du behöver varorna tidigare."
         },
         "payment": {
           "title": "Betalning",
+          "charge": {
+            "change_card": "Vi debiterar kortet du sparade i kassan. Du kan byta kort när som helst.",
+            "default": "Vi debiterar kortet du sparade i kassan."
+          },
           "items": [
-            "Vi debiterar kortet du sparade i kassan. Du kan byta kort när som helst.",
             "Betalningen reserveras när beställningen läggs och debiteras när den skickas.",
             "Om en betalning misslyckas försöker vi igen och mejlar dig innan prenumerationen pausas."
           ]

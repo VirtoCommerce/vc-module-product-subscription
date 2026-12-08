@@ -20,7 +20,11 @@ export const globals = {
 };
 
 export const useUser = () => ({ checkPermissions: () => true, isAuthenticated: { value: true } });
-export const useModuleSettings = () => ({ isEnabled: () => true, getModuleSettings: () => undefined });
+export const useModuleSettings = () => ({
+  isEnabled: () => true,
+  getModuleSettings: () => undefined,
+  getSettingValue: () => undefined,
+});
 export const useModal = () => ({ openModal: () => () => {}, closeModal: () => {} });
 export const useNotifications = () => ({ success: () => {}, error: () => {}, warning: () => {}, info: () => {} });
 export const useNavigations = () => ({ mergeMenuSchema: () => {}, registerAccountSection: () => {} });
