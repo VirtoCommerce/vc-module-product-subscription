@@ -20,6 +20,18 @@
       <span v-else>{{ $t("product_subscriptions.purchase_options.in_cart_once") }}</span>
     </output>
 
+    <!-- A guest can't subscribe: "Add to cart" put a one-time line in the cart. Say so, and how to turn the choice on. -->
+    <output v-else-if="isGuestOneTimeLine" class="purchase-options__status purchase-options__status--guest">
+      <VcIcon name="info" size="xs" />
+
+      <span>
+        {{ $t("product_subscriptions.purchase_options.guest_added_once") }}
+        <VcLink :to="signInRoute" data-test-id="purchase-option-guest-sign-in-link">
+          {{ $t("product_subscriptions.purchase_options.sign_in") }}
+        </VcLink>
+      </span>
+    </output>
+
     <!-- A row of a variation list: one checkbox under the row's own add-to-cart, the frequency once it is ticked. -->
     <div v-if="compact" class="purchase-options__compact">
       <VcCheckbox
@@ -103,9 +115,14 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useConfigurableLineItemId, useShortCart, useUser } from "@vc-frontend/core";
+import { useRoute } from "vue-router";
+import { ROUTES, useConfigurableLineItemId, useNotifications, useShortCart, useUser } from "@vc-frontend/core";
 import type { Product } from "@vc-frontend/core";
 import { useDefaultCartSubscriptions } from "../composables/useCartSubscriptions";
+import {
+  useForgetChoicesOutsideCart,
+  usePendingSubscriptionChoices,
+} from "../composables/usePendingSubscriptionChoices";
 import { useSubscriptionOffers } from "../composables/useSubscriptionOffers";
 import { subscriptionErrorMessage, intervalKey, intervalLabel, intervalShortLabel, parseIntervalKey } from "../utils";
 import HowItWorksLink from "./how-it-works-link.vue";
@@ -124,9 +141,13 @@ const product = toRef(props, "product");
 
 const { t } = useI18n();
 const { isAuthenticated } = useUser();
-const { cart } = useShortCart();
+const { cart, loading: cartLoading } = useShortCart();
 const { loadOffers, offerFor } = useSubscriptionOffers();
 const { byLineItemId, setSubscription, removeSubscription } = useDefaultCartSubscriptions();
+const route = useRoute();
+const notifications = useNotifications();
+const { choiceFor, remember, forget } = usePendingSubscriptionChoices();
+useForgetChoicesOutsideCart(cart);
 
 const offer = computed(() => offerFor(product.value.id));
 const mode = ref<"once" | "subscribe">("once");
@@ -163,6 +184,13 @@ watch(
       return;
     }
 
+    // A guest back on the page sees the frequency they chose before adding the product.
+    const remembered = isAuthenticated.value ? undefined : offerIntervalKey(choiceFor(product.value.id));
+    if (remembered) {
+      mode.value = "subscribe";
+      selectedInterval.value = remembered;
+    }
+
     selectedInterval.value ??= defaultIntervalKey();
   },
   { immediate: true },
@@ -185,16 +213,66 @@ function isSavedLine(item: { sku?: string | null } | undefined): boolean {
   return !!item?.sku;
 }
 
+const signInRoute = computed(() => ({ name: ROUTES.SIGN_IN.NAME, query: { returnUrl: route.fullPath } }));
+const wantsSubscription = computed(() => mode.value === "subscribe" && !!selectedInterval.value);
+/** A guest chose Subscribe & Save, and the product is in the cart as a one-time purchase. */
+const isGuestOneTimeLine = computed(
+  () => !isAuthenticated.value && isSavedLine(lineItem.value) && wantsSubscription.value,
+);
+// Undefined while the cart is loading, so the line of a cart that just loaded is not taken for one just added. A
+// guest with no cart yet has none once the query is done: 0, so the first add (which creates the cart) counts too.
+const quantityInCart = computed(() => {
+  if (!cart.value) {
+    return cartLoading?.value === false ? 0 : undefined;
+  }
+  return isSavedLine(lineItem.value) ? (lineItem.value?.quantity ?? 0) : 0;
+});
+
+const GUEST_NOTIFICATION_GROUP = "product-subscription-guest-added";
+
+/** Keeps a guest's choice for the cart to offer after sign-in, or drops it when they go back to a one-time purchase. */
+function keepGuestChoice(): void {
+  if (wantsSubscription.value) {
+    remember(product.value.id, selectedInterval.value!);
+  } else {
+    forget(product.value.id);
+  }
+}
+
+// A guest who chose Subscribe & Save and added the product: it is a one-time line, and they are told why.
+watch(quantityInCart, (quantity, previous) => {
+  if (isAuthenticated.value || !wantsSubscription.value || quantity === undefined || previous === undefined) {
+    return;
+  }
+  if (quantity <= previous) {
+    return;
+  }
+
+  keepGuestChoice();
+  notifications.warning({
+    text: t("product_subscriptions.purchase_options.guest_added_once"),
+    group: GUEST_NOTIFICATION_GROUP,
+    singleInGroup: true,
+    button: { text: t("product_subscriptions.purchase_options.sign_in"), to: signInRoute.value },
+  });
+});
+
+// A guest who changes the choice of a product already in the cart: the kept choice follows.
+watch([mode, selectedInterval], () => {
+  if (!isAuthenticated.value && isSavedLine(lineItem.value)) {
+    keepGuestChoice();
+  }
+});
+
 async function syncCartLine(): Promise<void> {
   if (!offer.value || !lineItem.value || !isSavedLine(lineItem.value) || !isAuthenticated.value) {
     return;
   }
 
-  const wantsSubscription = mode.value === "subscribe" && selectedInterval.value;
   const current = activeSubscription.value;
 
   try {
-    if (wantsSubscription) {
+    if (wantsSubscription.value) {
       const { unit, count } = parseIntervalKey(selectedInterval.value!);
       if (current?.intervalUnit === unit && current.intervalCount === count) {
         syncState.value = "ok";
@@ -218,6 +296,11 @@ async function syncCartLine(): Promise<void> {
 
 // The core add-to-cart creates the line; the choice is applied to it as soon as it exists or changes.
 watch([() => lineItem.value?.id, mode, selectedInterval], () => void syncCartLine());
+
+/** The key, if the offer still has that frequency. */
+function offerIntervalKey(key: string | undefined): string | undefined {
+  return key && offer.value?.intervals.some((x) => intervalKey(x.unit, x.count) === key) ? key : undefined;
+}
 
 /** The offer's default frequency (its first when none is marked). */
 function defaultIntervalKey(): string | undefined {
@@ -262,6 +345,10 @@ void loadOffers([product.value.id]);
 
     &--error {
       @apply text-danger;
+    }
+
+    &--guest {
+      @apply items-start text-warning-700;
     }
   }
 }

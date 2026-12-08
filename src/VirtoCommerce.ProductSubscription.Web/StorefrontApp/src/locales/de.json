@@ -62,7 +62,9 @@
       "deliver_every": "Lieferintervall",
       "cancel": "Abbrechen",
       "save": "Speichern",
-      "configuration_note": "Jede Lieferung kommt mit dieser Konfiguration. Um sie zu ändern, schließen Sie ein neues Abo ab."
+      "configuration_note": "Jede Lieferung kommt mit dieser Konfiguration. Um sie zu ändern, schließen Sie ein neues Abo ab.",
+      "guest_added_once": "Als Einmalkauf hinzugefügt. Melden Sie sich an, um das Abonnement im Warenkorb zu aktivieren.",
+      "sign_in": "Anmelden"
     },
     "how_it_works": {
       "link": "So funktioniert's",
@@ -142,7 +144,10 @@
       "subscribe_button": "Abonnieren",
       "subscribed": "Abonniert",
       "change": "Ändern",
-      "subscribed_hint": "Nächste Lieferung um den {date}. Wir schreiben Ihnen vor jeder Lieferung."
+      "subscribed_hint": "Nächste Lieferung um den {date}. Wir schreiben Ihnen vor jeder Lieferung.",
+      "pending_choice": "Vor der Anmeldung gewählt: Abonnieren & sparen · {interval}",
+      "pending_subscribe": "Abonnieren · {interval}",
+      "pending_dismiss": "Als Einmalkauf behalten"
     },
     "checkout": {
       "title": "Ihr Abonnement",

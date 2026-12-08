@@ -62,7 +62,9 @@
       "deliver_every": "Leveringsintervall",
       "cancel": "Avbryt",
       "save": "Lagre",
-      "configuration_note": "Hver levering kommer med denne konfigurasjonen. For å endre den, start et nytt abonnement."
+      "configuration_note": "Hver levering kommer med denne konfigurasjonen. For å endre den, start et nytt abonnement.",
+      "guest_added_once": "Lagt til som engangskjøp. Logg inn for å slå på abonnementet i handlekurven.",
+      "sign_in": "Logg inn"
     },
     "how_it_works": {
       "link": "Slik fungerer det",
@@ -142,7 +144,10 @@
       "subscribe_button": "Abonner",
       "subscribed": "Abonnert",
       "change": "Endre",
-      "subscribed_hint": "Neste levering rundt {date}. Vi sender deg en e-post før hver levering."
+      "subscribed_hint": "Neste levering rundt {date}. Vi sender deg en e-post før hver levering.",
+      "pending_choice": "Valgt før du logget inn: Abonner og spar · {interval}",
+      "pending_subscribe": "Abonner · {interval}",
+      "pending_dismiss": "Behold som engangskjøp"
     },
     "checkout": {
       "title": "Ditt abonnement",
