@@ -1,5 +1,7 @@
 import { Logger } from "@vc-frontend/core";
+import type { PreparedLineItemType } from "@vc-frontend/core";
 import { SubscriptionIntervalUnit } from "./api/graphql/types";
+import type { ProductSubscriptionFieldsFragment } from "./api/graphql/types";
 import type { Composer } from "vue-i18n";
 
 /** The server's error code for an action the store has turned off in its "Customer actions" settings. */
@@ -234,3 +236,11 @@ export function configurationSummary(t: TranslateType, choices: ConfigurationCho
     .filter(Boolean)
     .join(t("product_subscriptions.configuration.separator"));
 }
+
+/**
+ * A line of a subscriptions card. Its properties are the subscribed variation's (Color: Red, Size: M), which the line
+ * items show the way the cart shows a product's; a product without variations has none.
+ */
+export type SubscriptionLineType = Omit<PreparedLineItemType, "properties"> & {
+  properties?: ProductSubscriptionFieldsFragment["variationProperties"];
+};
