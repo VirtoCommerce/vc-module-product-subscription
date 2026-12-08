@@ -29,7 +29,7 @@ vi.mock("@vc-frontend/core", async (importOriginal) => {
   state.placingOrder = ref(false);
   return {
     ...(await importOriginal<Record<string, unknown>>()),
-    globals: { storeId: "store-1" },
+    globals: { storeId: "store-1", cultureName: "pt-BR" },
     Logger: { error: vi.fn(), warn: vi.fn() },
     prepareLineItem: (item: { id: string; name: string }) => ({ id: item.id, name: item.name }),
     useCurrentCart: () => ({ availablePaymentMethods: ref([{ code: "card" }]) }),
@@ -75,7 +75,7 @@ function mountTerms() {
     global: {
       stubs: {
         VcWidget: { template: "<div><slot /></div>" },
-        VcAlert: { template: "<div><slot /></div>" },
+        VcAlert: { template: "<div><slot /><slot name='actions' /></div>" },
         VcButton: true,
         VcLoader: true,
         VcLineItems: true,
@@ -113,6 +113,23 @@ describe("CheckoutSubscriptionTerms: stored card-saving consent", () => {
     await tickTerms(wrapper);
 
     expect(storedRequirement()).toMatchObject({ consentId: "consent-1", cartId: "cart-1" });
+  });
+
+  // VCST-6995: the terms are per language; the consent is checked against the text in the language on screen.
+  it("accepts the terms in the storefront language they were shown in", async () => {
+    h.getSubscriptionTerms.mockResolvedValue({ text: "Termos", version: "1", hash: "hash-pt-BR" });
+    const wrapper = mountTerms();
+    await flushPromises();
+
+    await tickTerms(wrapper);
+
+    expect(h.acceptSubscriptionTerms).toHaveBeenCalledWith({
+      storeId: "store-1",
+      cartId: "cart-1",
+      termsVersion: "1",
+      termsHash: "hash-pt-BR",
+      cultureName: "pt-BR",
+    });
   });
 
   it("clears a consent stored earlier when the block mounts with the box unticked", async () => {

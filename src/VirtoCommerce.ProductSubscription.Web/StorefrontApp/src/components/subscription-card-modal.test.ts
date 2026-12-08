@@ -48,7 +48,7 @@ function mountModal() {
     global: {
       stubs: {
         VcModal: { template: "<div><slot /><slot name='actions' :close='() => {}' /></div>" },
-        VcAlert: { template: "<div><slot /></div>" },
+        VcAlert: { template: "<div><slot /><slot name='actions' /></div>" },
         VcButton: { template: "<button><slot /></button>" },
         VcSelect: { name: "VcSelect", props: ["modelValue", "items"], template: "<div />" },
         VcList: true,

@@ -41,8 +41,16 @@ The Product Subscription module adds Subscribe & Save to Virto Commerce: item-le
 | `ProductSubscription.MaxRetriesPer30Days` | Integer | `15` | Card network limit on payment attempts per 30 days |
 | `ProductSubscription.Customer.ResponseHours` | Integer | `24` | Hours the customer has to review a changed delivery or confirm a payment (3-D Secure). The review and 3-D Secure emails and My account state the deadline; after it the delivery is skipped or the payment fails |
 | `ProductSubscription.Terms.Version` | ShortText | `2026-11` | Version of the subscription terms; change it with the text, and customers accept the new version at checkout |
-| `ProductSubscription.Terms.Text` | LongText | *(US auto-renewal disclosure, Markdown)* | Terms shown before the payment fields at checkout, rendered as Markdown (bold lead-ins, a blank line between paragraphs) |
+| `ProductSubscription.Terms.Text` | LongText | *(US auto-renewal disclosure, Markdown)* | Terms shown before the payment fields at checkout, rendered as Markdown (bold lead-ins, a blank line between paragraphs). The fallback for languages without their own text, see below |
 | `ProductSubscription.AnnualReminder.Enabled` | Boolean | `true` | Send the yearly reminder (required in California, Minnesota and Connecticut) |
+
+### Subscription terms per language
+
+The module adds the multilingual store dynamic property `SubscriptionTermsText` (LongText, Markdown). Fill it in per
+language in the store's Dynamic properties widget. Checkout shows the terms in the storefront language: that
+language's text, else the store default language's text, else the `ProductSubscription.Terms.Text` setting. Each
+language's text has its own hash: the consent records the text the customer read, and an order is accepted when the
+consent's hash is that of the current text in the order's language or in another store language.
 
 ### Application Configuration
 
@@ -94,7 +102,7 @@ The module follows the layered architecture of Virto Commerce modules:
 1. **Schedule** — `RenewalSchedulerJob` (a platform background job on the `ProductSubscription.Scheduler.CronExpression` schedule) runs `IRenewalProcessor`, which groups a customer's due subscriptions into one renewal (`Scheduled`)
 2. **Remind** — `ReminderLeadDays` before the delivery the customer gets a reminder with the maximum price (`Notified`)
 3. **Cutoff** — `CutoffHours` before the delivery the renewal is priced again through the cart; a higher price or an unavailable item moves it to `ReviewRequired`, otherwise the order is placed (`Ordered`)
-4. **Charge** — the saved card is authorized with `ProcessStoredPaymentAsync` (`Authorized`); a soft decline schedules a retry (`RetryScheduled`), 3-D Secure asks the customer to confirm (`PaymentActionRequired`), a hard decline fails the renewal and marks the card for update (`Failed`)
+4. **Charge** — the saved card is authorized with `ProcessStoredPaymentAsync` (`Authorized`); a soft decline schedules a retry (`RetryScheduled`), 3-D Secure asks the customer to confirm (`PaymentActionRequired`), a hard decline fails the renewal and marks the card for update (`Failed`). A failed renewal leaves the order's payment `Declined`, whatever the reason (a hard decline, the retries ran out, no card to charge), and the buyer sees why on the order (`orderSubscriptionInfos.paymentFailureReason`) and the delivery (`SubscriptionRenewal.paymentFailureReason`)
 5. **Capture** — the payment is captured at shipment, re-authorized first if the authorization expired (`Completed`)
 6. Each step is recorded in the renewal's history; renewals can also be skipped or cancelled before the order (`Skipped`, `Cancelled`)
 

@@ -564,14 +564,13 @@ public class RenewalProcessor(
     {
         return WithLockAsync(renewalId, async renewal =>
         {
-            if (!RenewalState.BeforeOrder.Contains(renewal.State))
-            {
-                throw new SubscriptionOperationException("This renewal can no longer be skipped: the order has been placed.");
-            }
+            // A page opened before the delivery was skipped, cancelled or ordered: say which.
+            SubscriptionSkipRules.EnsureCanSkip(renewal);
 
             var subscriptions = await LoadSubscriptionsAsync(renewal, onlyActive: false);
             foreach (var subscription in subscriptions)
             {
+                subscription.SkippedOrderDate = subscription.NextOrderDate;
                 subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, UtcNow, subscription.EffectiveAnchorDay);
                 subscription.SkipCount++;
                 if (subscription.CurrentRenewalId == renewal.Id)
@@ -1147,9 +1146,6 @@ public class RenewalProcessor(
             default:
                 storedMethod.Status = StoredPaymentMethodStatus.NeedsUpdate;
                 await storedPaymentMethodService.SaveChangesAsync([storedMethod]);
-                payment.PaymentStatus = PaymentStatus.Declined;
-                payment.Status = PaymentStatus.Declined.ToString();
-                await customerOrderService.SaveChangesAsync([order]);
                 await FailAsync(renewal, RenewalErrorCode.CardDeclined, "Your card was declined. Please update your payment method.", markCardForUpdate: true);
                 break;
         }
@@ -1337,6 +1333,7 @@ public class RenewalProcessor(
         renewal.LastErrorMessage = customerMessage;
         renewal.NextAttemptDate = null;
         renewal.ChangeState(RenewalState.Failed, customerMessage);
+        await DeclineOrderPaymentAsync(renewal);
 
         var subscriptions = await LoadSubscriptionsAsync(renewal, onlyActive: false);
         var toPastDue = subscriptions.Where(x => x.Status == SubscriptionStatus.Active).ToList();
@@ -1351,6 +1348,30 @@ public class RenewalProcessor(
         }
 
         await notificationService.SendAsync<RenewalPaymentFailedEmailNotification>(subscriptions, renewal, x => x.WillRetry = false);
+    }
+
+    /// <summary>
+    /// A failed renewal leaves its order with a <c>Declined</c> payment, whatever the reason (a hard decline, the retries
+    /// ran out, no card to charge, …), so the admin and the storefront see one status for a failed payment. A payment
+    /// already paid or already settled as failed by the provider (declined, voided, cancelled) keeps its status.
+    /// </summary>
+    protected virtual async Task DeclineOrderPaymentAsync(Renewal renewal)
+    {
+        if (string.IsNullOrEmpty(renewal.OrderId))
+        {
+            return;
+        }
+
+        var order = await customerOrderService.GetByIdAsync(renewal.OrderId);
+        var payment = order?.InPayments?.FirstOrDefault(x => x.Id == renewal.PaymentId) ?? order?.InPayments?.FirstOrDefault();
+        if (payment == null || payment.PaymentStatus == PaymentStatus.Paid || _failedStatuses.Contains(payment.PaymentStatus))
+        {
+            return;
+        }
+
+        payment.PaymentStatus = PaymentStatus.Declined;
+        payment.Status = PaymentStatus.Declined.ToString();
+        await customerOrderService.SaveChangesAsync([order]);
     }
 
     protected virtual async Task CaptureAsync(Renewal renewal, CustomerOrder order, PaymentIn payment)

@@ -47,7 +47,13 @@
       "action_disabled": "Den här butiken tillåter inte detta. Kontakta butiken.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Den här produkten finns i varukorgen mer än en gång. Prenumerera på var och en av dess rader, eller ta bort de andra, för att prenumerera på den här.",
-        "NO_OWN_PRICE": "Den här produkten har inget eget pris. Välj en av dess varianter för att prenumerera."
+        "NO_OWN_PRICE": "Den här produkten har inget eget pris. Välj en av dess varianter för att prenumerera.",
+        "DELIVERY_ALREADY_SKIPPED": "Den här leveransen har redan hoppats över. Vi har uppdaterat sidan.",
+        "DELIVERY_ALREADY_ORDERED": "Den här leveransen har redan beställts och kan inte hoppas över. Vi har uppdaterat sidan.",
+        "DELIVERY_CANCELLED": "Den här leveransen har avbrutits, så det finns inget att hoppa över. Vi har uppdaterat sidan.",
+        "DELIVERY_FAILED": "Den här leveransen kunde inte beställas, så det finns inget att hoppa över. Vi har uppdaterat sidan.",
+        "DELIVERY_DATE_CHANGED": "Den här leveransen har ändrats sedan du öppnade sidan. Vi har uppdaterat den: kontrollera datumet och försök igen.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Den här prenumerationen är inte längre aktiv, så den har ingen leverans att hoppa över. Vi har uppdaterat sidan."
       }
     },
     "purchase_options": {
@@ -55,7 +61,12 @@
       "one_time": "Engångsköp",
       "subscribe": "Prenumerera och spara",
       "benefit_reminder": "Vi mejlar dig före varje leverans. Inga oväntade debiteringar.",
-      "benefit_cancel": "Hoppa över, pausa eller avsluta när du vill.",
+      "benefit_actions": {
+        "skip_pause": "Hoppa över, pausa eller avsluta när du vill.",
+        "skip": "Hoppa över eller avsluta när du vill.",
+        "pause": "Pausa eller avsluta när du vill.",
+        "default": "Avsluta när du vill."
+      },
       "sign_in_required": "Logga in för att prenumerera.",
       "in_cart_subscription": "I varukorgen som prenumeration · {interval}",
       "in_cart_once": "I varukorgen som engångsköp",
@@ -69,7 +80,10 @@
     "how_it_works": {
       "link": "Så fungerar det",
       "title": "Så fungerar prenumerationer",
-      "lead": "Få varorna du köper regelbundet levererade enligt ditt schema, till ett lägre pris. Du har kontrollen: hoppa över, ändra eller avsluta en leverans när som helst före stoppdatumet.",
+      "lead": {
+        "skip": "Få varorna du köper regelbundet levererade enligt ditt schema, till ett lägre pris. Du har kontrollen: hoppa över, ändra eller avsluta en leverans när som helst före stoppdatumet.",
+        "default": "Få varorna du köper regelbundet levererade enligt ditt schema, till ett lägre pris. Du har kontrollen: ändra eller avsluta en leverans när som helst före stoppdatumet."
+      },
       "steps": {
         "title": "Så fungerar det",
         "choose": {
@@ -103,17 +117,28 @@
           ]
         },
         "changes": {
-          "title": "Hoppa över, pausa eller ändra",
-          "items": [
-            "Hoppa över en leverans, pausa prenumerationen eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
-            "Ändringar som görs före stoppdatumet, en dag före beställningsdatumet, gäller nästa leverans.",
-            "Beställ nu om du behöver varorna tidigare."
-          ]
+          "title": {
+            "skip_pause": "Hoppa över, pausa eller ändra",
+            "skip": "Hoppa över eller ändra",
+            "pause": "Pausa eller ändra",
+            "default": "Ändra prenumerationen"
+          },
+          "manage": {
+            "skip_pause": "Hoppa över en leverans, pausa prenumerationen eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
+            "skip": "Hoppa över en leverans eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
+            "pause": "Pausa prenumerationen eller ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”.",
+            "default": "Ändra antal, intervall eller nästa datum under ”Konto › Prenumerationer”."
+          },
+          "items": ["Ändringar som görs före stoppdatumet, en dag före beställningsdatumet, gäller nästa leverans."],
+          "order_now": "Beställ nu om du behöver varorna tidigare."
         },
         "payment": {
           "title": "Betalning",
+          "charge": {
+            "change_card": "Vi debiterar kortet du sparade i kassan. Du kan byta kort när som helst.",
+            "default": "Vi debiterar kortet du sparade i kassan."
+          },
           "items": [
-            "Vi debiterar kortet du sparade i kassan. Du kan byta kort när som helst.",
             "Betalningen reserveras när beställningen läggs och debiteras när den skickas.",
             "Om en betalning misslyckas försöker vi igen och mejlar dig innan prenumerationen pausas."
           ]
@@ -310,6 +335,21 @@
       "automatic": "Lagd automatiskt av din prenumeration för leveransen {date}.",
       "subscriptions": "Prenumeration {numbers}. | Prenumerationer {numbers}.",
       "manage": "Hantera prenumerationer"
+    },
+    "payment_failure": {
+      "title": "Betalning misslyckades",
+      "badge": "Betalning misslyckades",
+      "reasons": {
+        "CARD_DECLINED": "Ditt kort nekades.",
+        "RETRIES_EXHAUSTED": "Vi kunde inte debitera ditt kort efter flera försök.",
+        "NO_CARD": "Det finns inget kort vi kan debitera för den här prenumerationen.",
+        "PAYMENT_FAILED": "Vi kunde inte ta betalt för den här beställningen.",
+        "UNHANDLED": "Vi kunde inte ta betalt för den här beställningen."
+      },
+      "next_attempt": "Vi försöker igen {date}.",
+      "retry_soon": "Vi försöker igen automatiskt.",
+      "change_card": "Byt kort",
+      "contact_store": "Kontakta butiken om du vill betala med ett annat kort."
     },
     "configuration": {
       "unavailable_value": "{name} — inte längre tillgänglig",

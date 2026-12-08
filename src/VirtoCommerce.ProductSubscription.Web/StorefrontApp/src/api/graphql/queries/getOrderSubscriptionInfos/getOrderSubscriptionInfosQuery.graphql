@@ -5,6 +5,10 @@ query GetOrderSubscriptionInfos($orderIds: [String!]!) {
     renewalNumber
     renewalScheduledDate
     isManualRenewal
+    paymentFailureReason
+    isPaymentRetryScheduled
+    nextPaymentAttemptDate
+    canChangeCard
     subscriptions {
       subscriptionId
       subscriptionNumber

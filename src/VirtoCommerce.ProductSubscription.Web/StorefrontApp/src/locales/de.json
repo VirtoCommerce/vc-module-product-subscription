@@ -47,7 +47,13 @@
       "action_disabled": "Dieser Shop erlaubt das nicht. Bitte wenden Sie sich an den Shop.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Dieses Produkt ist mehrmals in Ihrem Warenkorb. Abonnieren Sie jede seiner Positionen oder entfernen Sie die anderen, um diese zu abonnieren.",
-        "NO_OWN_PRICE": "Dieses Produkt hat keinen eigenen Preis. Wählen Sie eine seiner Varianten, um sie zu abonnieren."
+        "NO_OWN_PRICE": "Dieses Produkt hat keinen eigenen Preis. Wählen Sie eine seiner Varianten, um sie zu abonnieren.",
+        "DELIVERY_ALREADY_SKIPPED": "Diese Lieferung wurde bereits übersprungen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_ALREADY_ORDERED": "Diese Lieferung wurde bereits bestellt und kann nicht mehr übersprungen werden. Wir haben die Seite aktualisiert.",
+        "DELIVERY_CANCELLED": "Diese Lieferung wurde storniert, es gibt also nichts zu überspringen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_FAILED": "Diese Lieferung konnte nicht bestellt werden, es gibt also nichts zu überspringen. Wir haben die Seite aktualisiert.",
+        "DELIVERY_DATE_CHANGED": "Diese Lieferung hat sich geändert, seit Sie die Seite geöffnet haben. Wir haben sie aktualisiert: Prüfen Sie das Datum und versuchen Sie es erneut.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Dieses Abonnement ist nicht mehr aktiv und hat keine Lieferung zum Überspringen. Wir haben die Seite aktualisiert."
       }
     },
     "purchase_options": {
@@ -55,7 +61,12 @@
       "one_time": "Einmalkauf",
       "subscribe": "Abonnieren & sparen",
       "benefit_reminder": "Wir schreiben Ihnen vor jeder Lieferung. Keine überraschenden Abbuchungen.",
-      "benefit_cancel": "Jederzeit überspringen, pausieren oder kündigen.",
+      "benefit_actions": {
+        "skip_pause": "Jederzeit überspringen, pausieren oder kündigen.",
+        "skip": "Jederzeit überspringen oder kündigen.",
+        "pause": "Jederzeit pausieren oder kündigen.",
+        "default": "Jederzeit kündbar."
+      },
       "sign_in_required": "Melden Sie sich an, um zu abonnieren.",
       "in_cart_subscription": "Im Warenkorb als Abonnement · {interval}",
       "in_cart_once": "Im Warenkorb als Einmalkauf",
@@ -69,7 +80,10 @@
     "how_it_works": {
       "link": "So funktioniert's",
       "title": "So funktionieren Abonnements",
-      "lead": "Produkte, die Sie regelmäßig kaufen, kommen nach Ihrem Zeitplan und günstiger. Sie behalten die Kontrolle: Sie können jede Lieferung bis zum Stichtag überspringen, ändern oder kündigen.",
+      "lead": {
+        "skip": "Produkte, die Sie regelmäßig kaufen, kommen nach Ihrem Zeitplan und günstiger. Sie behalten die Kontrolle: Sie können jede Lieferung bis zum Stichtag überspringen, ändern oder kündigen.",
+        "default": "Produkte, die Sie regelmäßig kaufen, kommen nach Ihrem Zeitplan und günstiger. Sie behalten die Kontrolle: Sie können jede Lieferung bis zum Stichtag ändern oder kündigen."
+      },
       "steps": {
         "title": "So funktioniert's",
         "choose": {
@@ -103,17 +117,28 @@
           ]
         },
         "changes": {
-          "title": "Überspringen, pausieren, ändern",
-          "items": [
-            "Lieferung überspringen, Abonnement pausieren oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
-            "Änderungen bis zum Stichtag, einen Tag vor dem Bestelldatum, gelten für die nächste Lieferung.",
-            "Wenn Sie die Artikel früher brauchen, bestellen Sie sofort."
-          ]
+          "title": {
+            "skip_pause": "Überspringen, pausieren, ändern",
+            "skip": "Überspringen oder ändern",
+            "pause": "Pausieren oder ändern",
+            "default": "Abonnement ändern"
+          },
+          "manage": {
+            "skip_pause": "Lieferung überspringen, Abonnement pausieren oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
+            "skip": "Lieferung überspringen oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
+            "pause": "Abonnement pausieren oder Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“.",
+            "default": "Menge, Rhythmus und nächstes Datum ändern: unter „Konto › Abonnements“."
+          },
+          "items": ["Änderungen bis zum Stichtag, einen Tag vor dem Bestelldatum, gelten für die nächste Lieferung."],
+          "order_now": "Wenn Sie die Artikel früher brauchen, bestellen Sie sofort."
         },
         "payment": {
           "title": "Zahlung",
+          "charge": {
+            "change_card": "Wir belasten die beim Checkout gespeicherte Karte. Sie können die Karte jederzeit wechseln.",
+            "default": "Wir belasten die beim Checkout gespeicherte Karte."
+          },
           "items": [
-            "Wir belasten die beim Checkout gespeicherte Karte. Sie können die Karte jederzeit wechseln.",
             "Der Betrag wird bei der Bestellung reserviert und beim Versand abgebucht.",
             "Schlägt eine Zahlung fehl, versuchen wir es erneut und schreiben Ihnen, bevor das Abonnement pausiert wird."
           ]
@@ -310,6 +335,21 @@
       "automatic": "Automatisch von Ihrem Abo für die Lieferung am {date} aufgegeben.",
       "subscriptions": "Abo {numbers}. | Abos {numbers}.",
       "manage": "Abos verwalten"
+    },
+    "payment_failure": {
+      "title": "Zahlung fehlgeschlagen",
+      "badge": "Zahlung fehlgeschlagen",
+      "reasons": {
+        "CARD_DECLINED": "Ihre Karte wurde abgelehnt.",
+        "RETRIES_EXHAUSTED": "Wir konnten Ihre Karte nach mehreren Versuchen nicht belasten.",
+        "NO_CARD": "Für dieses Abo gibt es keine Karte, die wir belasten können.",
+        "PAYMENT_FAILED": "Wir konnten die Zahlung für diese Bestellung nicht einziehen.",
+        "UNHANDLED": "Wir konnten die Zahlung für diese Bestellung nicht einziehen."
+      },
+      "next_attempt": "Wir versuchen es am {date} erneut.",
+      "retry_soon": "Wir versuchen es automatisch erneut.",
+      "change_card": "Karte ändern",
+      "contact_store": "Um mit einer anderen Karte zu bezahlen, wenden Sie sich bitte an den Shop."
     },
     "configuration": {
       "unavailable_value": "{name} — nicht mehr verfügbar",

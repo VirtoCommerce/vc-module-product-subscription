@@ -26,7 +26,9 @@ public class AcceptSubscriptionTermsCommandHandler(
         var cart = await cartService.GetNoCloneAsync(request.CartId) ?? throw new SubscriptionOperationException("Cart not found.");
         AccessGuard.EnsureOwner(request.UserId, cart.CustomerId);
 
-        var terms = await termsService.GetTermsAsync(cart.StoreId);
+        // The text in the language the customer read: its hash is what the consent records and the order is checked against.
+        var cultureName = string.IsNullOrEmpty(request.CultureName) ? cart.LanguageCode : request.CultureName;
+        var terms = await termsService.GetTermsAsync(cart.StoreId, cultureName);
         if (terms.Version != request.TermsVersion || terms.Hash != request.TermsHash)
         {
             throw new SubscriptionOperationException("The subscription terms have changed. Please review them again.");

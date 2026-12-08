@@ -89,9 +89,9 @@ public class ProductSubscriptionController(
 
     [HttpGet("terms")]
     [Authorize(Permissions.Read)]
-    public async Task<ActionResult<SubscriptionTerms>> GetTerms([FromQuery] string storeId)
+    public async Task<ActionResult<SubscriptionTerms>> GetTerms([FromQuery] string storeId, [FromQuery] string languageCode = null)
     {
-        return Ok(await termsService.GetTermsAsync(storeId));
+        return Ok(await termsService.GetTermsAsync(storeId, languageCode));
     }
 
     #endregion

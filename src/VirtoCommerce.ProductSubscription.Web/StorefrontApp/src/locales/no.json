@@ -47,7 +47,13 @@
       "action_disabled": "Denne butikken tillater ikke dette. Kontakt butikken.",
       "reasons": {
         "PRODUCT_IN_CART_MORE_THAN_ONCE": "Dette produktet ligger i handlekurven mer enn én gang. Abonner på hver av linjene, eller fjern de andre, for å abonnere på denne.",
-        "NO_OWN_PRICE": "Dette produktet har ingen egen pris. Velg en av variantene for å abonnere."
+        "NO_OWN_PRICE": "Dette produktet har ingen egen pris. Velg en av variantene for å abonnere.",
+        "DELIVERY_ALREADY_SKIPPED": "Denne leveringen er allerede hoppet over. Vi har oppdatert siden.",
+        "DELIVERY_ALREADY_ORDERED": "Denne leveringen er allerede bestilt, så den kan ikke hoppes over. Vi har oppdatert siden.",
+        "DELIVERY_CANCELLED": "Denne leveringen er kansellert, så det er ingenting å hoppe over. Vi har oppdatert siden.",
+        "DELIVERY_FAILED": "Denne leveringen kunne ikke bestilles, så det er ingenting å hoppe over. Vi har oppdatert siden.",
+        "DELIVERY_DATE_CHANGED": "Denne leveringen er endret siden du åpnet siden. Vi har oppdatert den: sjekk datoen og prøv igjen.",
+        "SUBSCRIPTION_NOT_ACTIVE": "Dette abonnementet er ikke lenger aktivt, så det har ingen levering å hoppe over. Vi har oppdatert siden."
       }
     },
     "purchase_options": {
@@ -55,7 +61,12 @@
       "one_time": "Engangskjøp",
       "subscribe": "Abonner og spar",
       "benefit_reminder": "Vi sender deg en e-post før hver levering. Ingen overraskende trekk.",
-      "benefit_cancel": "Hopp over, sett på pause eller avbryt når som helst.",
+      "benefit_actions": {
+        "skip_pause": "Hopp over, sett på pause eller avbryt når som helst.",
+        "skip": "Hopp over eller avbryt når som helst.",
+        "pause": "Sett på pause eller avbryt når som helst.",
+        "default": "Avbryt når som helst."
+      },
       "sign_in_required": "Logg inn for å abonnere.",
       "in_cart_subscription": "I handlekurven som abonnement · {interval}",
       "in_cart_once": "I handlekurven som engangskjøp",
@@ -69,7 +80,10 @@
     "how_it_works": {
       "link": "Slik fungerer det",
       "title": "Slik fungerer abonnementer",
-      "lead": "Få varene du kjøper jevnlig levert etter din egen plan, til en lavere pris. Du har kontrollen: hopp over, endre eller avbryt en levering når som helst før fristen.",
+      "lead": {
+        "skip": "Få varene du kjøper jevnlig levert etter din egen plan, til en lavere pris. Du har kontrollen: hopp over, endre eller avbryt en levering når som helst før fristen.",
+        "default": "Få varene du kjøper jevnlig levert etter din egen plan, til en lavere pris. Du har kontrollen: endre eller avbryt en levering når som helst før fristen."
+      },
       "steps": {
         "title": "Slik fungerer det",
         "choose": {
@@ -103,17 +117,28 @@
           ]
         },
         "changes": {
-          "title": "Hopp over, sett på pause eller endre",
-          "items": [
-            "Hopp over en levering, sett abonnementet på pause eller endre antall, intervall eller neste dato under «Konto › Abonnementer».",
-            "Endringer gjort før fristen, én dag før bestillingsdatoen, gjelder neste levering.",
-            "Bestill nå hvis du trenger varene tidligere."
-          ]
+          "title": {
+            "skip_pause": "Hopp over, sett på pause eller endre",
+            "skip": "Hopp over eller endre",
+            "pause": "Sett på pause eller endre",
+            "default": "Endre abonnementet"
+          },
+          "manage": {
+            "skip_pause": "Hopp over en levering, sett abonnementet på pause eller endre antall, intervall eller neste dato under «Konto › Abonnementer».",
+            "skip": "Hopp over en levering eller endre antall, intervall eller neste dato under «Konto › Abonnementer».",
+            "pause": "Sett abonnementet på pause eller endre antall, intervall eller neste dato under «Konto › Abonnementer».",
+            "default": "Endre antall, intervall eller neste dato under «Konto › Abonnementer»."
+          },
+          "items": ["Endringer gjort før fristen, én dag før bestillingsdatoen, gjelder neste levering."],
+          "order_now": "Bestill nå hvis du trenger varene tidligere."
         },
         "payment": {
           "title": "Betaling",
+          "charge": {
+            "change_card": "Vi belaster kortet du lagret i kassen. Du kan bytte kort når som helst.",
+            "default": "Vi belaster kortet du lagret i kassen."
+          },
           "items": [
-            "Vi belaster kortet du lagret i kassen. Du kan bytte kort når som helst.",
             "Betalingen reserveres når bestillingen legges inn, og trekkes når den sendes.",
             "Hvis en betaling mislykkes, prøver vi igjen og sender deg en e-post før abonnementet settes på pause."
           ]
@@ -310,6 +335,21 @@
       "automatic": "Lagt inn automatisk av abonnementet ditt for leveringen {date}.",
       "subscriptions": "Abonnement {numbers}. | Abonnementer {numbers}.",
       "manage": "Administrer abonnementer"
+    },
+    "payment_failure": {
+      "title": "Betaling mislyktes",
+      "badge": "Betaling mislyktes",
+      "reasons": {
+        "CARD_DECLINED": "Kortet ditt ble avvist.",
+        "RETRIES_EXHAUSTED": "Vi klarte ikke å belaste kortet ditt etter flere forsøk.",
+        "NO_CARD": "Det finnes ikke noe kort vi kan belaste for dette abonnementet.",
+        "PAYMENT_FAILED": "Vi klarte ikke å innkreve betalingen for denne bestillingen.",
+        "UNHANDLED": "Vi klarte ikke å innkreve betalingen for denne bestillingen."
+      },
+      "next_attempt": "Vi prøver igjen {date}.",
+      "retry_soon": "Vi prøver igjen automatisk.",
+      "change_card": "Bytt kort",
+      "contact_store": "For å betale med et annet kort, ta kontakt med butikken."
     },
     "configuration": {
       "unavailable_value": "{name} — ikke lenger tilgjengelig",
