@@ -15,7 +15,7 @@ namespace VirtoCommerce.ProductSubscription.Xapi.Commands;
 
 /// <summary>
 /// Pause, cancel or skip several subscriptions in one call and send one email listing them all. Every subscription is
-/// checked first (the customer owns it, the store allows the action), so a refused one changes nothing.
+/// checked first (the customer owns it, the store allows the action, its status allows it), so a refused one changes nothing.
 /// </summary>
 public class ProductSubscriptionsCommandHandler(
     ISubscriptionService subscriptionService,
@@ -26,10 +26,20 @@ public class ProductSubscriptionsCommandHandler(
         IRequestHandler<CancelProductSubscriptionsCommand, IList<Subscription>>,
         IRequestHandler<SkipProductSubscriptionsCommand, IList<Subscription>>
 {
+    /// <summary>The statuses <see cref="ISubscriptionManager.PauseAsync"/> accepts.</summary>
+    protected static readonly string[] PausableStatuses = [SubscriptionStatus.Active, SubscriptionStatus.PastDue];
+
     public virtual Task<IList<Subscription>> Handle(PauseProductSubscriptionsCommand request, CancellationToken cancellationToken)
         => CommandErrors.Run(async () =>
         {
-            await EnsureAllowedAsync(request.UserId, request.SubscriptionIds, actions => actions.CanPause);
+            var before = await EnsureAllowedAsync(request.UserId, request.SubscriptionIds, actions => actions.CanPause);
+
+            // Every subscription is checked before any is paused, so one already paused or cancelled leaves the others as they were.
+            var notPausable = before.FirstOrDefault(x => !PausableStatuses.Contains(x.Status));
+            if (notPausable != null)
+            {
+                throw new SubscriptionOperationException($"This action isn't available for a subscription that is {notPausable.Status}.");
+            }
 
             var result = new List<Subscription>();
             foreach (var id in request.SubscriptionIds.Distinct())
@@ -44,7 +54,8 @@ public class ProductSubscriptionsCommandHandler(
     public virtual Task<IList<Subscription>> Handle(CancelProductSubscriptionsCommand request, CancellationToken cancellationToken)
         => CommandErrors.Run(async () =>
         {
-            await EnsureAllowedAsync(request.UserId, request.SubscriptionIds, _ => true);
+            var before = await EnsureAllowedAsync(request.UserId, request.SubscriptionIds, _ => true);
+            var alreadyCancelled = before.Where(x => x.Status == SubscriptionStatus.Cancelled).Select(x => x.Id).ToHashSet();
 
             var result = new List<Subscription>();
             foreach (var id in request.SubscriptionIds.Distinct())
@@ -52,7 +63,13 @@ public class ProductSubscriptionsCommandHandler(
                 result.Add(await subscriptionManager.CancelAsync(id, request.Reason, byStore: false, notify: false));
             }
 
-            await notificationService.SendAsync<SubscriptionCancelledEmailNotification>(result);
+            // A subscription cancelled before this call is returned as it is, but the email lists only the ones cancelled now.
+            var cancelledNow = result.Where(x => !alreadyCancelled.Contains(x.Id)).ToList();
+            if (cancelledNow.Count > 0)
+            {
+                await notificationService.SendAsync<SubscriptionCancelledEmailNotification>(cancelledNow);
+            }
+
             return (IList<Subscription>)result;
         });
 

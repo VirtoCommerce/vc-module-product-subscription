@@ -574,11 +574,8 @@ public class SubscriptionManager(
             return;
         }
 
-        var item = renewal.Items.FirstOrDefault(x => x.SubscriptionId == subscription.Id);
-        if (item != null)
-        {
-            renewal.Items.Remove(item);
-        }
+        // By subscription, not Items.Remove: items not saved yet have no id, and entities without an id are all equal.
+        renewal.Items = renewal.Items.Where(x => x.SubscriptionId != subscription.Id).ToList();
 
         if (renewal.Items.Count == 0)
         {
@@ -587,10 +584,14 @@ public class SubscriptionManager(
         else
         {
             renewal.AddEvent(RenewalEventType.CustomerAction, $"{subscription.ProductName}: {reason}");
-            // Recalculate before the order is placed.
             if (renewal.State == RenewalState.Notified || renewal.State == RenewalState.ReviewRequired)
             {
-                renewal.NextProcessingDate = DateTime.UtcNow;
+                // Recalculate the remaining items on the next run: the preview is rebuilt (no second reminder) and the
+                // renewal waits for its cutoff again. A review reason that left with this item no longer holds the
+                // others back; one that still applies asks for a review again.
+                renewal.ReviewReason = null;
+                renewal.ReviewReasonCode = null;
+                renewal.ChangeState(RenewalState.Scheduled, "Recalculating after a customer change", DateTime.UtcNow);
             }
         }
 

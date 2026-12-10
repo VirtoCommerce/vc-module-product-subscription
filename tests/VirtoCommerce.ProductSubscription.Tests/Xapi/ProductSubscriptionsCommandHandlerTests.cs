@@ -69,6 +69,40 @@ public class ProductSubscriptionsCommandHandlerTests
     }
 
     [Fact]
+    public async Task Pause_WithOneAlreadyPaused_PausesNone_AndSendsNoEmail()
+    {
+        _subscriptions[1].Status = SubscriptionStatus.Paused;
+
+        var act = () => Handler().Handle(new PauseProductSubscriptionsCommand { UserId = UserId, SubscriptionIds = ["a", "b"] }, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<ExecutionError>()).Which.Code.Should().Be("SUBSCRIPTION_ERROR");
+        _manager.Verify(x => x.PauseAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
+        _notifications.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Cancel_WithOneAlreadyCancelled_ReturnsBoth_ButEmailsOnlyTheOneCancelledNow()
+    {
+        _subscriptions[1].Status = SubscriptionStatus.Cancelled;
+
+        var result = await Handler().Handle(new CancelProductSubscriptionsCommand { UserId = UserId, SubscriptionIds = ["a", "b"] }, CancellationToken.None);
+
+        result.Select(x => x.Id).Should().Equal("a", "b");
+        _notifications.Verify(x => x.SendAsync<SubscriptionCancelledEmailNotification>(
+            It.Is<IList<Subscription>>(s => s.Count == 1 && s[0].Id == "a"), null, null), Times.Once);
+    }
+
+    [Fact]
+    public async Task Cancel_OfOnlyCancelledSubscriptions_SendsNoEmail()
+    {
+        _subscriptions.ForEach(x => x.Status = SubscriptionStatus.Cancelled);
+
+        await Handler().Handle(new CancelProductSubscriptionsCommand { UserId = UserId, SubscriptionIds = ["a", "b"] }, CancellationToken.None);
+
+        _notifications.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task Skip_SendsOneEmailWithTheSkippedDate()
     {
         Action<DeliverySkippedEmailNotification> configure = null;

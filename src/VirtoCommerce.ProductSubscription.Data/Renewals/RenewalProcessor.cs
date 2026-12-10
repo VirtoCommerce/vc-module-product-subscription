@@ -893,10 +893,17 @@ public class RenewalProcessor(
         var cart = await cartBuilder.BuildAsync(renewal, subscriptions);
         ApplyCartResult(renewal, cart);
         renewal.PreviewTotal = cart.Total;
-        renewal.NotifiedTotal = cart.Total;
         renewal.AddEvent(RenewalEventType.Calculated, $"Preview total {cart.Total:0.00} {renewal.Currency}", cart.Problems.Count > 0 ? string.Join("; ", cart.Problems) : null);
 
-        if (!renewal.IsManual)
+        // Recalculated after a customer change (see SubscriptionManager.DetachFromOpenRenewalAsync): the customer already
+        // has the reminder, and the total it told them stays the one a price increase is checked against.
+        var isRecalculation = renewal.ReminderSentDate != null;
+        if (!isRecalculation)
+        {
+            renewal.NotifiedTotal = cart.Total;
+        }
+
+        if (!renewal.IsManual && !isRecalculation)
         {
             await notificationService.SendAsync<RenewalReminderEmailNotification>(subscriptions, renewal);
             renewal.ReminderSentDate = UtcNow;
@@ -1239,7 +1246,8 @@ public class RenewalProcessor(
             return;
         }
 
-        if (retryIndex >= schedule.Count || declinesIn30Days >= maxRetries)
+        // Like EnsureRetryAllowedAsync: zero or less means no 30-day limit, only the retry schedule.
+        if (retryIndex >= schedule.Count || (maxRetries > 0 && declinesIn30Days >= maxRetries))
         {
             await FailAsync(renewal, RenewalErrorCode.RetriesExhausted, "We couldn't charge your card after several attempts. Please update your payment method.", markCardForUpdate: false);
             return;
@@ -1467,11 +1475,13 @@ public class RenewalProcessor(
     protected virtual void RemoveInactiveItems(Renewal renewal, IList<Subscription> activeSubscriptions)
     {
         var activeIds = activeSubscriptions.Select(x => x.Id).ToHashSet();
-        foreach (var item in renewal.Items.Where(x => !activeIds.Contains(x.SubscriptionId)).ToList())
+        foreach (var item in renewal.Items.Where(x => !activeIds.Contains(x.SubscriptionId)))
         {
-            renewal.Items.Remove(item);
             renewal.AddEvent(RenewalEventType.StateChanged, $"{item.ProductName} removed: the subscription is no longer active");
         }
+
+        // By subscription, not Items.Remove: items not saved yet have no id, and entities without an id are all equal.
+        renewal.Items = renewal.Items.Where(x => activeIds.Contains(x.SubscriptionId)).ToList();
     }
 
     protected virtual void ApplyCartResult(Renewal renewal, RenewalCartResult cart)
