@@ -1,0 +1,1 @@
+{% if lines.size == 1 %}A sua subscrição de {{ lines[0].product_name }} está suspensa{% else %}As suas subscrições estão suspensas{% endif %}

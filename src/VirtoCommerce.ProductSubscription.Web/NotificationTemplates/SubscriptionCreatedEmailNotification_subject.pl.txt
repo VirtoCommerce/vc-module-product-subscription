@@ -1,0 +1,1 @@
+Twoja subskrypcja w sklepie {{ store_name }} została utworzona
