@@ -18,7 +18,7 @@
     "generate:graphql-types": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {
-    "@vc-frontend/core": "https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.19-alpha.13.vcst-6507/vc-frontend-core-0.2.19-alpha.13.vcst-6507.tgz"
+    "@vc-frontend/core": "https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.22-alpha.14.vcst-6507/vc-frontend-core-0.2.22-alpha.14.vcst-6507.tgz"
   },
   "devDependencies": {
     "@apollo/client": "^3.14.1",

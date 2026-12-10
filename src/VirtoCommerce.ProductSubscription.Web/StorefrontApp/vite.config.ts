@@ -18,7 +18,7 @@ export default defineConfig({
         // CONTRACT GATE: the facade versions this plugin runs on. A host OUTSIDE the range is
         // refused before any of your code runs. Keep it ^ the facade you pin: check:plugin-module
         // fails a range that reaches below the pin or past its breaking line (README, rule 5).
-        requiredHostVersion: "^0.2.19-alpha.13.vcst-6507",
+        requiredHostVersion: "^0.2.22-alpha.14.vcst-6507",
       }),
     ),
   ],

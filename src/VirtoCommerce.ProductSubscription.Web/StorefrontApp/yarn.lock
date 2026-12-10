@@ -2807,9 +2807,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vc-frontend/core@https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.19-alpha.13.vcst-6507/vc-frontend-core-0.2.19-alpha.13.vcst-6507.tgz":
-  version: 0.2.19-alpha.13.vcst-6507
-  resolution: "@vc-frontend/core@https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.19-alpha.13.vcst-6507/vc-frontend-core-0.2.19-alpha.13.vcst-6507.tgz"
+"@vc-frontend/core@https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.22-alpha.14.vcst-6507/vc-frontend-core-0.2.22-alpha.14.vcst-6507.tgz":
+  version: 0.2.22-alpha.14.vcst-6507
+  resolution: "@vc-frontend/core@https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.22-alpha.14.vcst-6507/vc-frontend-core-0.2.22-alpha.14.vcst-6507.tgz"
   peerDependencies:
     "@apollo/client": ^3.14.0
     "@floating-ui/vue": ^2.0.1
@@ -2818,7 +2818,7 @@ __metadata:
     "@tailwindcss/container-queries": ^0.1.1
     "@vue/apollo-composable": ^4.2.0
     "@vue/shared": ^3.5.40
-    "@vue/test-utils": ^2.5.1
+    "@vue/test-utils": ^2.6.0
     "@vueuse/core": ^14.3.0
     lodash-es: ^4.18.1
     maska: ^3.2.0
@@ -2837,7 +2837,7 @@ __metadata:
       optional: true
     tw-elements:
       optional: true
-  checksum: 10c0/7eb136d23d82232744733ae1adc400b368fcaef1d06a93a98f525785c039eec659f4c89205be384d01203de4b4b6d6a59078e908338cf2ffd2e85df0768dc9b5
+  checksum: 10c0/3e709a4e0e83e2b7c29459f848ecb91a36b348ce2c2bd1ee7cac3355398ca55102a82596cf34e0684cf1ded72a382c65440e9f7e70c6907fc6bcc86f00e2cbd5
   languageName: node
   linkType: hard
 
@@ -6409,7 +6409,7 @@ __metadata:
     "@tailwindcss/container-queries": "npm:^0.1.1"
     "@types/lodash-es": "npm:^4.17.12"
     "@unhead/vue": "npm:^3.2.1"
-    "@vc-frontend/core": "https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.19-alpha.13.vcst-6507/vc-frontend-core-0.2.19-alpha.13.vcst-6507.tgz"
+    "@vc-frontend/core": "https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.22-alpha.14.vcst-6507/vc-frontend-core-0.2.22-alpha.14.vcst-6507.tgz"
     "@vitejs/plugin-vue": "npm:^6.0.10"
     "@vue/apollo-composable": "npm:^4.2.2"
     "@vue/eslint-config-typescript": "npm:^14.9.0"
