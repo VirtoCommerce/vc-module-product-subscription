@@ -181,6 +181,11 @@
       "deliver_every": "Frequenza di consegna",
       "agree": "Accetto i termini dell’abbonamento e il salvataggio della mia carta per i pagamenti automatici.",
       "required": "Accetta i termini per effettuare l’ordine.",
+      "terms_changed": "I termini dell’abbonamento sono cambiati. Leggi i nuovi termini e accettali di nuovo per effettuare l’ordine.",
+      "place_order_hints": {
+        "terms_not_accepted": "Accetta i termini dell’abbonamento in “Il tuo abbonamento” per effettuare l’ordine.",
+        "check_failed": "Non è stato possibile verificare gli abbonamenti di questo carrello. Seleziona “Riprova” in “Il tuo abbonamento” per effettuare l’ordine."
+      },
       "items_failed": "Non è stato possibile verificare gli abbonamenti in questo carrello. Riprova per effettuare l’ordine.",
       "terms_failed": "Non è stato possibile caricare i termini dell’abbonamento.",
       "retry": "Riprova",

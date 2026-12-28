@@ -179,6 +179,11 @@
       "deliver_every": "Lieferintervall",
       "agree": "Ich stimme den Abonnementbedingungen und der Speicherung meiner Karte für automatische Zahlungen zu.",
       "required": "Bitte akzeptieren Sie die Bedingungen, um Ihre Bestellung aufzugeben.",
+      "terms_changed": "Die Abonnementbedingungen haben sich geändert. Lesen Sie die neuen Bedingungen und akzeptieren Sie sie erneut, um Ihre Bestellung aufzugeben.",
+      "place_order_hints": {
+        "terms_not_accepted": "Akzeptieren Sie die Abonnementbedingungen unter „Ihr Abonnement“, um Ihre Bestellung aufzugeben.",
+        "check_failed": "Wir konnten diesen Warenkorb nicht auf Abonnements prüfen. Wählen Sie unter „Ihr Abonnement“ „Erneut versuchen“, um Ihre Bestellung aufzugeben."
+      },
       "items_failed": "Wir konnten diesen Warenkorb nicht auf Abonnements prüfen. Versuchen Sie erneut, die Bestellung aufzugeben.",
       "terms_failed": "Die Abonnementbedingungen konnten nicht geladen werden.",
       "retry": "Erneut versuchen",

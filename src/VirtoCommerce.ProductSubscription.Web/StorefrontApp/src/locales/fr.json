@@ -181,6 +181,11 @@
       "deliver_every": "Fréquence de livraison",
       "agree": "J’accepte les conditions de l’abonnement et l’enregistrement de ma carte pour les paiements automatiques.",
       "required": "Veuillez accepter les conditions pour passer votre commande.",
+      "terms_changed": "Les conditions de l’abonnement ont changé. Lisez les nouvelles conditions et acceptez-les à nouveau pour passer votre commande.",
+      "place_order_hints": {
+        "terms_not_accepted": "Acceptez les conditions de l’abonnement dans « Votre abonnement » pour passer votre commande.",
+        "check_failed": "Nous n’avons pas pu vérifier si ce panier contient des abonnements. Sélectionnez « Réessayer » dans « Votre abonnement » pour passer votre commande."
+      },
       "items_failed": "Nous n’avons pas pu vérifier les abonnements de ce panier. Réessayez de passer la commande.",
       "terms_failed": "Impossible de charger les conditions de l’abonnement.",
       "retry": "Réessayer",

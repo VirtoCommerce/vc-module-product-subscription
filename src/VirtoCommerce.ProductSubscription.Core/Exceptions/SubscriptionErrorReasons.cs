@@ -12,6 +12,12 @@ public static class SubscriptionErrorReasons
     /// <summary>The product has no price of its own (the parent of variations): a variation is subscribed instead.</summary>
     public const string NoOwnPrice = "NO_OWN_PRICE";
 
+    /// <summary>
+    /// The store changed the subscription terms after the customer opened them: the consent is for the text on screen,
+    /// so the storefront shows the new text and asks for consent again.
+    /// </summary>
+    public const string TermsChanged = "TERMS_CHANGED";
+
     // Why a skip is refused. They come from a page opened before the delivery changed (in another tab, by the
     // scheduler or by the store), so the storefront says what happened and shows the delivery as it is now.
 

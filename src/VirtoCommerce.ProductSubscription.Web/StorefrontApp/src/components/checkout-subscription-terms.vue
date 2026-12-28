@@ -81,31 +81,45 @@
 
       <VcLoader v-else-if="!terms" size="sm" class="checkout-subscription-terms__text" />
 
-      <!-- The store's terms are Markdown (bold lead-ins, one paragraph per topic); the consent covers exactly this text. -->
-      <VcAlert
-        v-else
-        color="info"
-        size="sm"
-        variant="outline"
-        icon
-        class="checkout-subscription-terms__text"
-        data-test-id="checkout-subscription-terms-text"
-      >
-        <VcMarkdownRender :src="terms.text" />
-      </VcAlert>
+      <template v-else>
+        <!-- The store changed the terms after they were shown: the text below is the new one, and the box is unticked. -->
+        <VcAlert
+          v-if="termsChanged"
+          color="warning"
+          size="sm"
+          variant="soft"
+          icon
+          role="alert"
+          class="checkout-subscription-terms__notice"
+          data-test-id="checkout-subscription-terms-changed"
+        >
+          {{ $t("product_subscriptions.checkout.terms_changed") }}
+        </VcAlert>
 
+        <!-- The store's terms are Markdown (bold lead-ins, one paragraph per topic); the consent covers exactly this text. -->
+        <VcAlert
+          color="info"
+          size="sm"
+          variant="outline"
+          icon
+          class="checkout-subscription-terms__text"
+          data-test-id="checkout-subscription-terms-text"
+        >
+          <VcMarkdownRender :src="terms.text" />
+        </VcAlert>
+      </template>
+
+      <!-- The hint is the checkbox's message, so a screen reader reads it with the checkbox (aria-describedby). -->
       <VcCheckbox
         :model-value="accepted"
         :disabled="saving || !terms"
+        :message="accepted ? undefined : $t('product_subscriptions.checkout.required')"
+        class="checkout-subscription-terms__checkbox"
         test-id="checkout-subscription-terms-checkbox"
         @update:model-value="onToggle"
       >
         {{ $t("product_subscriptions.checkout.agree") }}
       </VcCheckbox>
-
-      <p v-if="!accepted" class="checkout-subscription-terms__required">
-        {{ $t("product_subscriptions.checkout.required") }}
-      </p>
 
       <VcAlert v-if="error" color="danger" size="sm" variant="soft" icon class="checkout-subscription-terms__error">{{
         error
@@ -132,6 +146,7 @@ import {
   configurationSummary,
   intervalShortLabel,
   needsCardPaymentMethodNotice,
+  isTermsChangedRefusal,
   subscriptionErrorMessage,
 } from "../utils";
 import type { GetSubscriptionTermsQuery } from "../api/graphql/types";
@@ -155,6 +170,8 @@ const { placingOrder } = useOrderPlacement();
 
 const terms = ref<GetSubscriptionTermsQuery["subscriptionTerms"]>();
 const termsFailed = ref(false);
+/** The store changed the terms after they were shown; the new text is on screen and waits for a consent. */
+const termsChanged = ref(false);
 const saving = ref(false);
 const error = ref<string>();
 
@@ -208,6 +225,31 @@ async function loadTerms(): Promise<void> {
   }
 }
 
+/** Shows the store's new terms in place of the ones the customer read, unticked: a consent covers the text on screen. */
+function showChangedTerms(current: NonNullable<typeof terms.value>): void {
+  terms.value = current;
+  termsChanged.value = true;
+  accepted.value = false;
+  cardSaving.clear();
+}
+
+/** Whether the terms on screen are still the store's; when they aren't, the new ones are shown. */
+async function checkTermsUnchanged(): Promise<void> {
+  const shown = terms.value;
+  if (!shown) {
+    return;
+  }
+
+  try {
+    const current = await getSubscriptionTerms();
+    if (current && (current.hash !== shown.hash || current.version !== shown.version)) {
+      showChangedTerms(current);
+    }
+  } catch (e) {
+    Logger.error("checkout-subscription-terms.checkTermsUnchanged", e);
+  }
+}
+
 async function onToggle(value: boolean) {
   error.value = undefined;
 
@@ -233,10 +275,16 @@ async function onToggle(value: boolean) {
     });
 
     accepted.value = true;
+    termsChanged.value = false;
     cardSaving.require(consentId, cart.value.id);
   } catch (e) {
     accepted.value = false;
-    error.value = subscriptionErrorMessage(e, t);
+    if (isTermsChangedRefusal(e)) {
+      termsChanged.value = true;
+      await loadTerms();
+    } else {
+      error.value = subscriptionErrorMessage(e, t);
+    }
   } finally {
     saving.value = false;
   }
@@ -250,6 +298,14 @@ function withdrawConsent(): void {
     cardSaving.clear();
   }
 }
+
+// An order the server refused leaves the shopper on this page. The store may have changed the terms after they were
+// accepted (the server refuses the old consent), so the block shows the current ones and asks again when they differ.
+watch(placingOrder, (placing, wasPlacing) => {
+  if (wasPlacing && !placing && accepted.value) {
+    void checkTermsUnchanged();
+  }
+});
 
 watch(hasSubscriptionItems, (hasItems) => {
   if (!hasItems) {
@@ -313,8 +369,8 @@ onUnmounted(() => {
     @apply mb-4;
   }
 
-  &__required {
-    @apply mt-2 text-xs text-warning-700;
+  &__checkbox .vc-input-details__message {
+    @apply text-warning-700;
   }
 
   &__notice {

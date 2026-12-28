@@ -179,6 +179,11 @@
       "deliver_every": "Toimitusväli",
       "agree": "Hyväksyn tilausehdot ja korttini tallentamisen automaattisia maksuja varten.",
       "required": "Hyväksy ehdot tehdäksesi tilauksen.",
+      "terms_changed": "Tilauksen ehdot ovat muuttuneet. Lue uudet ehdot ja hyväksy ne uudelleen tehdäksesi tilauksen.",
+      "place_order_hints": {
+        "terms_not_accepted": "Hyväksy tilauksen ehdot kohdassa ”Tilauksesi” tehdäksesi tilauksen.",
+        "check_failed": "Emme voineet tarkistaa, onko ostoskorissa tilauksia. Valitse ”Yritä uudelleen” kohdassa ”Tilauksesi” tehdäksesi tilauksen."
+      },
       "items_failed": "Emme voineet tarkistaa, onko ostoskorissa tilauksia. Yritä uudelleen tehdäksesi tilauksen.",
       "terms_failed": "Tilausehtoja ei voitu ladata.",
       "retry": "Yritä uudelleen",

@@ -14,7 +14,7 @@ vi.mock("@vc-frontend/core", async (importOriginal) => {
   const { ref } = await import("vue");
   return {
     ...(await importOriginal<Record<string, unknown>>()),
-    globals: { router: { addRoute: vi.fn() } },
+    globals: { router: { addRoute: vi.fn() }, i18n: { global: { t: (key: string) => key } } },
     EXTENSION_NAMES: {
       productPage: {},
       cartLineItem: {},
@@ -48,5 +48,28 @@ describe("product subscriptions plugin init", () => {
     await flushPromises();
 
     expect(toValue(guard.canPlaceOrder)).toBe(false);
+  });
+
+  // VCST-6863: the storefront shows why Place order is closed next to the button.
+  it("gives the reason the guard holds the order, and none when it lets it through", async () => {
+    const [, guard] = h.registerGuard.mock.calls[0] as [string, CheckoutGuardType & { reason: () => string }];
+    const checkout = useSubscriptionCheckout();
+
+    checkout.accepted.value = false;
+    expect(guard.reason()).toBe("product_subscriptions.checkout.place_order_hints.terms_not_accepted");
+
+    checkout.accepted.value = true;
+    expect(guard.reason()).toBeUndefined();
+  });
+
+  it("holds the order with a reason while the cart's subscriptions can't be checked", async () => {
+    const [, guard] = h.registerGuard.mock.calls[0] as [string, CheckoutGuardType & { reason: () => string }];
+    vi.mocked(getCartSubscriptionItems).mockRejectedValue(new Error("network"));
+
+    useSubscriptionCheckout().cart.value = { id: "cart-2", items: [{ id: "line-1" }] };
+    await flushPromises();
+
+    expect(toValue(guard.canPlaceOrder)).toBe(false);
+    expect(guard.reason()).toBe("product_subscriptions.checkout.place_order_hints.check_failed");
   });
 });

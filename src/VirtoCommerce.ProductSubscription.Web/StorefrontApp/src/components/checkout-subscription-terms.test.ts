@@ -1,5 +1,5 @@
-import { flushPromises, mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSubscriptionCheckout } from "../composables/useSubscriptionCheckout";
 import CheckoutSubscriptionTerms from "./checkout-subscription-terms.vue";
 import type { CartType } from "@vc-frontend/core";
@@ -66,6 +66,9 @@ vi.mock("../composables/useCartSubscriptions", async () => {
   };
 });
 
+// A block left mounted would still watch the shared checkout state of the next test.
+enableAutoUnmount(afterEach);
+
 const cart = { id: "cart-1", items: [{ id: "line-1", name: "Coffee" }] } as unknown as CartType;
 const cartWithoutSubscribedLine = { id: "cart-1", items: [{ id: "line-2", name: "Mug" }] } as unknown as CartType;
 
@@ -80,7 +83,7 @@ function mountTerms() {
         VcLoader: true,
         VcLineItems: true,
         VcMarkdownRender: true,
-        VcCheckbox: { name: "VcCheckbox", props: ["modelValue"], template: "<input type='checkbox' />" },
+        VcCheckbox: { name: "VcCheckbox", props: ["modelValue", "message"], template: "<input type='checkbox' />" },
       },
       mocks: { $t: (key: string) => key },
     },
@@ -263,14 +266,30 @@ describe("CheckoutSubscriptionTerms: checkout guard state", () => {
     wrapper.unmount();
   });
 
-  it("does not hold the order when the cart's subscriptions fail to load", async () => {
+  // VCST-6863: a failed check can't tell a subscription line from a one-time one, so the order waits for "Try again".
+  it("holds the order while the cart's subscriptions can't be checked, and lets it through once they are", async () => {
     state.failed.value = true;
     state.subscribedItems.value = [];
 
     const wrapper = mountTerms();
     await flushPromises();
 
+    expect(checkout.canPlaceOrder.value).toBe(false);
+    expect(checkout.blockReason.value).toBe("check_failed");
+
+    state.failed.value = false;
     expect(checkout.canPlaceOrder.value).toBe(true);
+    expect(checkout.blockReason.value).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it("says the terms are not accepted while they hold the order", async () => {
+    const wrapper = mountTerms();
+    await flushPromises();
+    expect(checkout.blockReason.value).toBe("terms_not_accepted");
+
+    await tickTerms(wrapper);
+    expect(checkout.blockReason.value).toBeUndefined();
     wrapper.unmount();
   });
 
@@ -282,5 +301,113 @@ describe("CheckoutSubscriptionTerms: checkout guard state", () => {
 
     expect(checkout.canPlaceOrder.value).toBe(true);
     wrapper.unmount();
+  });
+});
+
+// VCST-6863: the store changed the terms after the customer read them. The consent covers the text on screen, so the
+// block shows the new text, unticked, says why, and accepting it works without reloading the page.
+describe("CheckoutSubscriptionTerms: terms changed during checkout", () => {
+  const oldTerms = { text: "Old terms", version: "1", hash: "hash-old" };
+  const newTerms = { text: "New terms", version: "2", hash: "hash-new" };
+  const termsChangedError = {
+    graphQLErrors: [{ extensions: { code: "SUBSCRIPTION_ERROR", data: { reason: "TERMS_CHANGED" } } }],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    state.cardSaving = undefined;
+    state.placingOrder.value = false;
+    state.loading.value = false;
+    state.failed.value = false;
+    state.subscribedItems.value = [{ lineItemId: "line-1" }];
+    h.getSubscriptionTerms.mockResolvedValue(oldTerms);
+    h.acceptSubscriptionTerms.mockResolvedValue("consent-1");
+  });
+
+  function shownTermsText(wrapper: ReturnType<typeof mountTerms>) {
+    return wrapper.findComponent({ name: "VcMarkdownRender" }).attributes("src");
+  }
+
+  it("shows the new terms when the consent is refused for old ones, and accepts the new ones", async () => {
+    const wrapper = mountTerms();
+    await flushPromises();
+    h.getSubscriptionTerms.mockResolvedValue(newTerms);
+    h.acceptSubscriptionTerms.mockRejectedValueOnce(termsChangedError);
+
+    await tickTerms(wrapper);
+
+    expect(shownTermsText(wrapper)).toBe("New terms");
+    expect(wrapper.find("[data-test-id='checkout-subscription-terms-changed']").exists()).toBe(true);
+    expect(wrapper.findComponent({ name: "VcCheckbox" }).props("modelValue")).toBe(false);
+    expect(wrapper.text()).not.toContain("product_subscriptions.errors.generic");
+
+    await tickTerms(wrapper);
+
+    expect(h.acceptSubscriptionTerms).toHaveBeenLastCalledWith(
+      expect.objectContaining({ termsVersion: "2", termsHash: "hash-new" }),
+    );
+    expect(wrapper.findComponent({ name: "VcCheckbox" }).props("modelValue")).toBe(true);
+    expect(wrapper.find("[data-test-id='checkout-subscription-terms-changed']").exists()).toBe(false);
+    expect(storedRequirement()).toMatchObject({ consentId: "consent-1", cartId: "cart-1" });
+  });
+
+  it("shows the new terms, unticked, when the order is refused after the store changed them", async () => {
+    const wrapper = mountTerms();
+    await flushPromises();
+    await tickTerms(wrapper);
+
+    // The order is refused (SUBSCRIPTION_TERMS_CHANGED): placing it ends and the shopper stays on the page.
+    h.getSubscriptionTerms.mockResolvedValue(newTerms);
+    state.placingOrder.value = true;
+    await flushPromises();
+    state.placingOrder.value = false;
+    await flushPromises();
+
+    expect(shownTermsText(wrapper)).toBe("New terms");
+    expect(wrapper.find("[data-test-id='checkout-subscription-terms-changed']").exists()).toBe(true);
+    expect(wrapper.findComponent({ name: "VcCheckbox" }).props("modelValue")).toBe(false);
+    expect(storedRequirement()).toBeUndefined();
+    expect(useSubscriptionCheckout().canPlaceOrder.value).toBe(false);
+  });
+
+  it("keeps the consent when an order is refused for another reason", async () => {
+    const wrapper = mountTerms();
+    await flushPromises();
+    await tickTerms(wrapper);
+
+    state.placingOrder.value = true;
+    await flushPromises();
+    state.placingOrder.value = false;
+    await flushPromises();
+
+    expect(shownTermsText(wrapper)).toBe("Old terms");
+    expect(wrapper.find("[data-test-id='checkout-subscription-terms-changed']").exists()).toBe(false);
+    expect(wrapper.findComponent({ name: "VcCheckbox" }).props("modelValue")).toBe(true);
+    expect(storedRequirement()).toMatchObject({ consentId: "consent-1" });
+  });
+});
+
+// VCST-6863: the hint is the checkbox's own message, so a screen reader reads it with the checkbox (aria-describedby).
+describe("CheckoutSubscriptionTerms: consent hint", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    state.placingOrder.value = false;
+    state.loading.value = false;
+    state.failed.value = false;
+    state.subscribedItems.value = [{ lineItemId: "line-1" }];
+    h.getSubscriptionTerms.mockResolvedValue({ text: "Terms", version: "1", hash: "hash" });
+    h.acceptSubscriptionTerms.mockResolvedValue("consent-1");
+  });
+
+  it("gives the checkbox the hint until the terms are accepted", async () => {
+    const wrapper = mountTerms();
+    await flushPromises();
+    expect(wrapper.findComponent({ name: "VcCheckbox" }).props("message")).toBe(
+      "product_subscriptions.checkout.required",
+    );
+
+    await tickTerms(wrapper);
+
+    expect(wrapper.findComponent({ name: "VcCheckbox" }).props("message")).toBeUndefined();
   });
 });

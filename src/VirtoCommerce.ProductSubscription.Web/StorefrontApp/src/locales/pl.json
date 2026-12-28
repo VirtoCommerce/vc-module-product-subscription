@@ -179,6 +179,11 @@
       "deliver_every": "Częstotliwość dostaw",
       "agree": "Akceptuję warunki subskrypcji i zapisanie karty do płatności automatycznych.",
       "required": "Zaakceptuj warunki, aby złożyć zamówienie.",
+      "terms_changed": "Warunki subskrypcji zmieniły się. Przeczytaj nowe warunki i zaakceptuj je ponownie, aby złożyć zamówienie.",
+      "place_order_hints": {
+        "terms_not_accepted": "Zaakceptuj warunki subskrypcji w sekcji „Twoja subskrypcja”, aby złożyć zamówienie.",
+        "check_failed": "Nie udało się sprawdzić subskrypcji w tym koszyku. Wybierz „Spróbuj ponownie” w sekcji „Twoja subskrypcja”, aby złożyć zamówienie."
+      },
       "items_failed": "Nie udało się sprawdzić subskrypcji w tym koszyku. Spróbuj ponownie złożyć zamówienie.",
       "terms_failed": "Nie udało się wczytać warunków subskrypcji.",
       "retry": "Spróbuj ponownie",

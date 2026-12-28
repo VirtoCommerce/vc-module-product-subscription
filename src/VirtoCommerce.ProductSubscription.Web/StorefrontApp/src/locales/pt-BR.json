@@ -179,6 +179,11 @@
       "deliver_every": "Frequência de entrega",
       "agree": "Concordo com os termos da assinatura e com o salvamento do meu cartão para pagamentos automáticos.",
       "required": "Aceite os termos para fazer o pedido.",
+      "terms_changed": "Os termos da assinatura mudaram. Leia os novos termos e aceite-os novamente para fazer o pedido.",
+      "place_order_hints": {
+        "terms_not_accepted": "Aceite os termos da assinatura em “Sua assinatura” para fazer o pedido.",
+        "check_failed": "Não foi possível verificar as assinaturas deste carrinho. Selecione “Tentar novamente” em “Sua assinatura” para fazer o pedido."
+      },
       "items_failed": "Não foi possível verificar se este carrinho tem assinaturas. Tente novamente para fazer o pedido.",
       "terms_failed": "Não foi possível carregar os termos da assinatura.",
       "retry": "Tentar novamente",

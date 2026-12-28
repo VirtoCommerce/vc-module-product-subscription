@@ -181,6 +181,11 @@
       "deliver_every": "Frequência de entrega",
       "agree": "Concordo com os termos da subscrição e com a gravação do meu cartão para pagamentos automáticos.",
       "required": "Aceite os termos para fazer a encomenda.",
+      "terms_changed": "Os termos da subscrição foram alterados. Leia os novos termos e aceite-os novamente para fazer a encomenda.",
+      "place_order_hints": {
+        "terms_not_accepted": "Aceite os termos da subscrição em «A sua subscrição» para fazer a encomenda.",
+        "check_failed": "Não foi possível verificar as subscrições deste carrinho. Selecione «Tentar novamente» em «A sua subscrição» para fazer a encomenda."
+      },
       "items_failed": "Não foi possível verificar se este carrinho tem subscrições. Tente novamente para fazer a encomenda.",
       "terms_failed": "Não foi possível carregar os termos da subscrição.",
       "retry": "Tentar novamente",
