@@ -207,7 +207,10 @@ public class SubscriptionManager(
         subscription.IntervalCount = Math.Max(1, choice.IntervalCount);
         subscription.DiscountType = plan.DiscountType;
         subscription.DiscountValue = plan.DiscountValue;
-        subscription.Status = defaults.IsPaymentAuthorized ? SubscriptionStatus.Active : SubscriptionStatus.PendingActivation;
+        // Active only with the card that will pay the renewals: a paid order without a saved card waits for one.
+        subscription.Status = defaults.IsPaymentAuthorized && !string.IsNullOrEmpty(defaults.StoredPaymentMethodId)
+            ? SubscriptionStatus.Active
+            : SubscriptionStatus.PendingActivation;
         subscription.StartDate = defaults.Now;
         subscription.AnchorDay = defaults.PlacedDate.Day;
         subscription.NextOrderDate = SubscriptionSchedule.AddInterval(defaults.PlacedDate, subscription.IntervalUnit, subscription.IntervalCount, subscription.AnchorDay);
@@ -302,15 +305,21 @@ public class SubscriptionManager(
                 return pending;
             }
 
+            // A subscription is only active with the card that paid its order: never with another card of the customer,
+            // never without one. The card is recorded right after the payment is saved, so it can still be on its way:
+            // saving it activates the subscriptions then (StoredPaymentMethodChangedEventHandler).
             var storedPaymentMethod = await FindStoredPaymentMethodAsync(order);
+            if (storedPaymentMethod == null)
+            {
+                logger.LogWarning("Order {OrderNumber} is paid, but no card was saved with its payment yet: its {Count} subscription(s) wait for one", order.Number, pending.Count);
+                return [];
+            }
+
             foreach (var subscription in pending)
             {
                 subscription.Status = SubscriptionStatus.Active;
-                if (storedPaymentMethod != null)
-                {
-                    subscription.StoredPaymentMethodId = storedPaymentMethod.Id;
-                    subscription.PaymentMethodCode = storedPaymentMethod.PaymentMethodCode;
-                }
+                subscription.StoredPaymentMethodId = storedPaymentMethod.Id;
+                subscription.PaymentMethodCode = storedPaymentMethod.PaymentMethodCode;
             }
 
             await subscriptionService.SaveChangesAsync(pending);
@@ -667,7 +676,8 @@ public class SubscriptionManager(
 
     /// <summary>
     /// The card that paid the order: a card saved with this order, otherwise the customer's saved card for the
-    /// payment method that was charged since the order was placed, otherwise their default card.
+    /// payment method that was charged since the order was placed (a card saved before, or saved again). Never the
+    /// customer's default card: the order may have been paid with another card that wasn't saved, or without a card.
     /// </summary>
     protected virtual async Task<StoredPaymentMethod> FindStoredPaymentMethodAsync(CustomerOrder order)
     {
@@ -685,6 +695,11 @@ public class SubscriptionManager(
             .Where(x => _paidStatuses.Contains(x.PaymentStatus))
             .Select(x => x.GatewayCode)
             .FirstOrDefault(x => !string.IsNullOrEmpty(x));
+        if (string.IsNullOrEmpty(paymentMethodCode))
+        {
+            // Not paid yet: a card the customer used meanwhile paid something else.
+            return null;
+        }
 
         var customerCriteria = AbstractTypeFactory<StoredPaymentMethodSearchCriteria>.TryCreateInstance();
         customerCriteria.StoreId = order.StoreId;
@@ -697,10 +712,9 @@ public class SubscriptionManager(
         var placedDate = order.CreatedDate == default ? DateTime.MinValue : order.CreatedDate.AddMinutes(-1);
 
         return cards
-                   .Where(x => x.LastUsedDate >= placedDate)
-                   .OrderByDescending(x => x.LastUsedDate)
-                   .FirstOrDefault()
-               ?? cards.FirstOrDefault(x => x.IsDefault);
+            .Where(x => x.LastUsedDate >= placedDate)
+            .OrderByDescending(x => x.LastUsedDate)
+            .FirstOrDefault();
     }
 
     public virtual async Task<string> GetCheckoutConsentIdAsync(string cartId)

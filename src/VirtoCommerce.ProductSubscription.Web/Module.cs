@@ -103,6 +103,7 @@ public class Module : IModule, IHasConfiguration
         serviceCollection.AddTransient<IRenewalProcessor, RenewalProcessor>();
         serviceCollection.AddTransient<ICartValidator<CartValidationContext>, SubscriptionTermsCartValidator>();
         serviceCollection.AddTransient<IStoredPaymentMethodUsageProvider, SubscriptionStoredPaymentMethodUsageProvider>();
+        serviceCollection.AddTransient<IStoredPaymentRequirementProvider, SubscriptionStoredPaymentRequirementProvider>();
         serviceCollection.AddTransient<ILegacySubscriptionImporter, LegacySubscriptionImporter>();
         serviceCollection.AddTransient<LegacySubscriptionJsonMapper>();
 

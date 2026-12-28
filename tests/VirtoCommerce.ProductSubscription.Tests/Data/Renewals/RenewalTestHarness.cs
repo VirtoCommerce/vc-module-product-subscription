@@ -73,7 +73,7 @@ public class RenewalTestHarness
                 }
             }));
 
-        var subscriptionSearchService = new Mock<ISubscriptionSearchService>();
+        var subscriptionSearchService = SubscriptionSearchServiceMock;
         subscriptionSearchService
             .Setup(x => x.SearchAsync(It.IsAny<SubscriptionSearchCriteria>(), It.IsAny<bool>()))
             .ReturnsAsync((SubscriptionSearchCriteria criteria, bool _) => Read(() => SearchSubscriptions(criteria)));
@@ -107,7 +107,7 @@ public class RenewalTestHarness
             .Setup(x => x.PlaceOrderAsync(It.IsAny<Renewal>(), It.IsAny<RenewalCartResult>()))
             .Returns((Renewal renewal, RenewalCartResult cart) => PlaceOrderAsync(renewal, cart));
 
-        var customerOrderService = new Mock<ICustomerOrderService>();
+        var customerOrderService = CustomerOrderServiceMock;
         customerOrderService
             .Setup(x => x.GetAsync(It.IsAny<IList<string>>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync((IList<string> ids, string _, bool _) => Read(() => ids.Where(x => x != null && _orders.ContainsKey(x)).Select(id => _orders[id]).ToList()));
@@ -166,7 +166,7 @@ public class RenewalTestHarness
             CartItemSearchService.Object,
             renewalService.Object,
             storedPaymentMethodService.Object,
-            Mock.Of<IStoredPaymentMethodSearchService>(x => x.SearchAsync(It.IsAny<StoredPaymentMethodSearchCriteria>(), It.IsAny<bool>()) == Task.FromResult(new StoredPaymentMethodSearchResult { Results = new List<StoredPaymentMethod>() })),
+            StoredPaymentMethodSearchService(),
             Mock.Of<IPaymentConsentSearchService>(x => x.SearchAsync(It.IsAny<PaymentConsentSearchCriteria>(), It.IsAny<bool>()) == Task.FromResult(new PaymentConsentSearchResult { Results = new List<PaymentConsent>() })),
             Mock.Of<VirtoCommerce.CartModule.Core.Services.IShoppingCartService>(),
             Notifications.Object,
@@ -177,6 +177,18 @@ public class RenewalTestHarness
     }
 
     public Store Store { get; }
+
+    /// <summary>The customers' saved cards the subscription manager finds by search (the card that paid an order).</summary>
+    public List<StoredPaymentMethod> StoredCards { get; } = [];
+
+    public Mock<ISubscriptionSearchService> SubscriptionSearchServiceMock { get; } = new();
+
+    public Mock<ICustomerOrderService> CustomerOrderServiceMock { get; } = new();
+
+    public void AddOrder(CustomerOrder order)
+    {
+        Write(() => _orders[order.Id] = order).GetAwaiter().GetResult();
+    }
 
     public StoredPaymentMethod Card { get; }
 
@@ -258,6 +270,27 @@ public class RenewalTestHarness
     public IList<Renewal> GetRenewalsOf(string subscriptionId) => GetRenewals().Where(x => x.Items.Any(i => i.SubscriptionId == subscriptionId)).ToList();
 
     public CustomerOrder GetOrder(string id) => Read(() => _orders[id]);
+
+    private IStoredPaymentMethodSearchService StoredPaymentMethodSearchService()
+    {
+        var service = new Mock<IStoredPaymentMethodSearchService>();
+        service
+            .Setup(x => x.SearchAsync(It.IsAny<StoredPaymentMethodSearchCriteria>(), It.IsAny<bool>()))
+            .ReturnsAsync((StoredPaymentMethodSearchCriteria criteria, bool _) =>
+            {
+                var results = StoredCards
+                    .Where(x => string.IsNullOrEmpty(criteria.InitialOrderId) || x.InitialOrderId == criteria.InitialOrderId)
+                    .Where(x => string.IsNullOrEmpty(criteria.CustomerId) || x.CustomerId == criteria.CustomerId)
+                    .Where(x => string.IsNullOrEmpty(criteria.StoreId) || x.StoreId == criteria.StoreId)
+                    .Where(x => string.IsNullOrEmpty(criteria.PaymentMethodCode) || x.PaymentMethodCode == criteria.PaymentMethodCode)
+                    .Where(x => criteria.Statuses == null || criteria.Statuses.Count == 0 || criteria.Statuses.Contains(x.Status))
+                    .ToList();
+
+                return new StoredPaymentMethodSearchResult { TotalCount = results.Count, Results = results.Skip(criteria.Skip).Take(criteria.Take).ToList() };
+            });
+
+        return service.Object;
+    }
 
     private SubscriptionSearchResult SearchSubscriptions(SubscriptionSearchCriteria criteria)
     {
