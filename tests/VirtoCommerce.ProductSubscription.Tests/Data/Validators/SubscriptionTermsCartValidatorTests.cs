@@ -73,15 +73,33 @@ public class SubscriptionTermsCartValidatorTests
         result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.ErrorCode);
     }
 
+    // VCST-6863: the storefront tells "the terms changed, accept the new ones" apart from "accept the terms".
     [Fact]
-    public async Task ConsentToTermsThatHaveSinceChanged_RefusesTheOrder()
+    public async Task ConsentToTermsThatHaveSinceChanged_RefusesTheOrderAsTermsChanged()
     {
         SetupChoice("line-1");
         SetupConsents(1, termsHash: "hash-v1");
 
         var result = await Validate(Cart(new LineItem { Id = "line-1" }), OrderCreate);
 
-        result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.ErrorCode);
+        result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.TermsChangedErrorCode);
+    }
+
+    // VCST-6863: a consent given right after a refusal counts at once; nothing of the refusal is kept.
+    [Fact]
+    public async Task AConsentGivenAfterARefusal_PlacesTheOrder()
+    {
+        SetupChoice("line-1");
+        SetupConsents(0);
+        var cart = Cart(new LineItem { Id = "line-1" });
+        var validator = new SubscriptionTermsCartValidator(_choices.Object, _consents.Object, _terms.Object);
+
+        var refused = await Validate(validator, cart, OrderCreate);
+        SetupConsents(1);
+        var accepted = await Validate(validator, cart, OrderCreate);
+
+        refused.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.ErrorCode);
+        accepted.Errors.Should().BeEmpty();
     }
 
     // VCST-6995: the terms are per language; the consent records the hash of the text the customer read.
@@ -119,7 +137,7 @@ public class SubscriptionTermsCartValidatorTests
 
         var result = await Validate(Cart(new LineItem { Id = "line-1" }, languageCode: "pt-BR"), OrderCreate);
 
-        result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.ErrorCode);
+        result.Errors.Should().ContainSingle().Which.ErrorCode.Should().Be(SubscriptionTermsCartValidator.TermsChangedErrorCode);
     }
 
     [Fact]
@@ -158,7 +176,11 @@ public class SubscriptionTermsCartValidatorTests
 
     private Task<FluentValidation.Results.ValidationResult> Validate(ShoppingCart cart, string ruleSet)
     {
-        var validator = new SubscriptionTermsCartValidator(_choices.Object, _consents.Object, _terms.Object);
+        return Validate(new SubscriptionTermsCartValidator(_choices.Object, _consents.Object, _terms.Object), cart, ruleSet);
+    }
+
+    private static Task<FluentValidation.Results.ValidationResult> Validate(SubscriptionTermsCartValidator validator, ShoppingCart cart, string ruleSet)
+    {
         var context = new CartValidationContext { CartAggregate = new TestCartAggregate(cart) };
         return validator.ValidateAsync(context, options => options.IncludeRuleSets(ruleSet));
     }

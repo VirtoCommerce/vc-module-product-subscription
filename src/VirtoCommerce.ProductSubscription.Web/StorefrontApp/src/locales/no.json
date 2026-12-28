@@ -179,6 +179,11 @@
       "deliver_every": "Leveringsintervall",
       "agree": "Jeg godtar abonnementsvilkårene og at kortet mitt lagres for automatiske betalinger.",
       "required": "Godta vilkårene for å legge inn bestillingen.",
+      "terms_changed": "Abonnementsvilkårene er endret. Les de nye vilkårene og godta dem på nytt for å legge inn bestillingen.",
+      "place_order_hints": {
+        "terms_not_accepted": "Godta abonnementsvilkårene under «Ditt abonnement» for å legge inn bestillingen.",
+        "check_failed": "Vi kunne ikke sjekke denne handlekurven for abonnementer. Velg «Prøv igjen» under «Ditt abonnement» for å legge inn bestillingen."
+      },
       "items_failed": "Vi kunne ikke sjekke handlekurven for abonnementer. Prøv igjen for å legge inn bestillingen.",
       "terms_failed": "Vi kunne ikke laste inn abonnementsvilkårene.",
       "retry": "Prøv igjen",

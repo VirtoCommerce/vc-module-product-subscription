@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,6 +25,12 @@ namespace VirtoCommerce.ProductSubscription.Data.Validators;
 public class SubscriptionTermsCartValidator : AbstractValidator<CartValidationContext>, ICartValidator<CartValidationContext>
 {
     public const string ErrorCode = "SUBSCRIPTION_TERMS_NOT_ACCEPTED";
+
+    /// <summary>
+    /// The customer accepted the terms for this checkout, but the store has changed them since: the storefront shows the
+    /// new text and asks for consent again.
+    /// </summary>
+    public const string TermsChangedErrorCode = "SUBSCRIPTION_TERMS_CHANGED";
 
     private readonly ISubscriptionCartItemSearchService _cartItemSearchService;
     private readonly IPaymentConsentSearchService _consentSearchService;
@@ -52,9 +59,14 @@ public class SubscriptionTermsCartValidator : AbstractValidator<CartValidationCo
             return;
         }
 
-        if (!await HasConsentAsync(cart))
+        var consents = await GetActiveConsentsAsync(cart);
+        if (consents.Count == 0)
         {
             context.AddFailure(new CartValidationError(cart, "Please accept the subscription terms to place this order.", ErrorCode));
+        }
+        else if (!await CoversCurrentTermsAsync(cart, consents))
+        {
+            context.AddFailure(new CartValidationError(cart, "The subscription terms have changed since you accepted them. Please review the new terms and accept them to place this order.", TermsChangedErrorCode));
         }
     }
 
@@ -78,13 +90,10 @@ public class SubscriptionTermsCartValidator : AbstractValidator<CartValidationCo
     }
 
     /// <summary>
-    /// A consent given for this checkout (the cart's CheckoutId, which xOrder replaces after each order), not revoked, to
-    /// the store's current terms: a consent from an earlier order, or to terms that have changed since, doesn't count.
-    /// The terms are per language, and the consent records the hash of the text the customer read: it counts when that is
-    /// the current text in the order's language or in another store language (the storefront language can differ from the
-    /// cart's).
+    /// The consents given for this checkout (the cart's CheckoutId, which xOrder replaces after each order) and not
+    /// revoked, whatever terms they cover: a consent from an earlier order doesn't count.
     /// </summary>
-    protected virtual async Task<bool> HasConsentAsync(ShoppingCart cart)
+    protected virtual async Task<IList<PaymentConsent>> GetActiveConsentsAsync(ShoppingCart cart)
     {
         var criteria = AbstractTypeFactory<PaymentConsentSearchCriteria>.TryCreateInstance();
         criteria.CustomerId = cart.CustomerId;
@@ -94,12 +103,17 @@ public class SubscriptionTermsCartValidator : AbstractValidator<CartValidationCo
         criteria.Take = ModuleConstants.SearchPageSize;
 
         var consents = (await _consentSearchService.SearchAsync(criteria))?.Results ?? [];
-        var activeConsents = consents.Where(x => x.RevokedDate == null).ToList();
-        if (activeConsents.Count == 0)
-        {
-            return false;
-        }
+        return consents.Where(x => x.RevokedDate == null).ToList();
+    }
 
+    /// <summary>
+    /// Whether one of the checkout's consents is to the store's current terms: a consent to terms that have changed since
+    /// doesn't count. The terms are per language, and the consent records the hash of the text the customer read: it counts
+    /// when that is the current text in the order's language or in another store language (the storefront language can
+    /// differ from the cart's).
+    /// </summary>
+    protected virtual async Task<bool> CoversCurrentTermsAsync(ShoppingCart cart, IList<PaymentConsent> activeConsents)
+    {
         var orderLanguageTerms = await _termsService.GetTermsAsync(cart.StoreId, cart.LanguageCode);
         if (string.IsNullOrEmpty(orderLanguageTerms?.Hash))
         {

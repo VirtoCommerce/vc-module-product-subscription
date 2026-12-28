@@ -9,6 +9,7 @@ import {
   needsCardPaymentMethodNotice,
   parseIntervalKey,
   isOutdatedPageRefusal,
+  isTermsChangedRefusal,
   subscriptionErrorMessage,
 } from "./utils";
 
@@ -195,5 +196,19 @@ describe("isOutdatedPageRefusal", () => {
     expect(isOutdatedPageRefusal(refused("NO_OWN_PRICE"))).toBe(false);
     expect(isOutdatedPageRefusal(new Error("network"))).toBe(false);
     expect(isOutdatedPageRefusal(undefined)).toBe(false);
+  });
+});
+
+// VCST-6863: the store changed the terms after they were shown; the block shows the new ones and asks again.
+describe("isTermsChangedRefusal", () => {
+  it("is true only for a refusal of terms that changed", () => {
+    const refused = (reason: string) => ({
+      graphQLErrors: [{ extensions: { code: "SUBSCRIPTION_ERROR", data: { reason } } }],
+    });
+
+    expect(isTermsChangedRefusal(refused("TERMS_CHANGED"))).toBe(true);
+    expect(isTermsChangedRefusal(refused("NO_OWN_PRICE"))).toBe(false);
+    expect(isTermsChangedRefusal({ graphQLErrors: [{ extensions: { code: "SUBSCRIPTION_ERROR" } }] })).toBe(false);
+    expect(isTermsChangedRefusal(new Error("network"))).toBe(false);
   });
 });

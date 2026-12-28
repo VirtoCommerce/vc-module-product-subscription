@@ -15,7 +15,7 @@ import { MOCK_PAYMENT_TYPE_NAME, TERMS_GUARD_ID } from "./constants";
 import { loadLocales } from "./i18n";
 import { menuItems } from "./menu";
 import { publicRoutes, routes } from "./routes";
-import type { PreparedLineItemType, Product } from "@vc-frontend/core";
+import type { CheckoutGuardType, PreparedLineItemType, Product } from "@vc-frontend/core";
 
 const PurchaseOptions = defineAsyncComponent(() => import("./components/purchase-options.vue"));
 const CartLineSubscription = defineAsyncComponent(() => import("./components/cart-line-subscription.vue"));
@@ -32,6 +32,21 @@ let registered = false;
 
 function isMockPayment({ paymentTypeName }: { paymentTypeName: string }) {
   return paymentTypeName === MOCK_PAYMENT_TYPE_NAME;
+}
+
+/**
+ * Holds Place order while the cart's subscriptions are unknown or their terms aren't accepted. Its `reason` is shown next
+ * to the button, so the shopper sees why it is closed; a storefront without guard reasons ignores it.
+ */
+function createTermsGuard(): CheckoutGuardType & { reason: () => string | undefined } {
+  const { canPlaceOrder, blockReason } = useSubscriptionCheckout();
+  return {
+    canPlaceOrder,
+    reason: () =>
+      blockReason.value
+        ? globals.i18n.global.t(`product_subscriptions.checkout.place_order_hints.${blockReason.value}`)
+        : undefined,
+  };
 }
 
 export function init(): void {
@@ -99,7 +114,7 @@ export function init(): void {
     condition: () => isAuthenticated.value,
   });
 
-  useCheckoutGuards().registerGuard(TERMS_GUARD_ID, { canPlaceOrder: useSubscriptionCheckout().canPlaceOrder });
+  useCheckoutGuards().registerGuard(TERMS_GUARD_ID, createTermsGuard());
 
   register("checkoutReview", EXTENSION_NAMES.checkoutReview.beforePlaceOrder, {
     component: CheckoutSubscriptionTerms,

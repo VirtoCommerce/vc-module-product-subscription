@@ -181,6 +181,11 @@
       "deliver_every": "Frecuencia de entrega",
       "agree": "Acepto las condiciones de la suscripción y que se guarde mi tarjeta para pagos automáticos.",
       "required": "Acepta las condiciones para realizar el pedido.",
+      "terms_changed": "Las condiciones de la suscripción han cambiado. Lee las nuevas condiciones y vuelve a aceptarlas para realizar el pedido.",
+      "place_order_hints": {
+        "terms_not_accepted": "Acepta las condiciones de la suscripción en «Tu suscripción» para realizar el pedido.",
+        "check_failed": "No hemos podido comprobar si este carrito tiene suscripciones. Selecciona «Intentar de nuevo» en «Tu suscripción» para realizar el pedido."
+      },
       "items_failed": "No hemos podido comprobar si este carrito contiene suscripciones. Vuelve a intentarlo para realizar el pedido.",
       "terms_failed": "No hemos podido cargar las condiciones de la suscripción.",
       "retry": "Intentar de nuevo",

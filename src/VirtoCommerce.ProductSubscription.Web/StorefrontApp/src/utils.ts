@@ -20,6 +20,8 @@ const OUTDATED_PAGE_REASONS = new Set([
   "DELIVERY_DATE_CHANGED",
   "SUBSCRIPTION_NOT_ACTIVE",
 ]);
+/** The store changed the subscription terms after they were shown (see `isTermsChangedRefusal`). */
+const TERMS_CHANGED_REASON = "TERMS_CHANGED";
 const KNOWN_REASONS = new Set(["PRODUCT_IN_CART_MORE_THAN_ONCE", "NO_OWN_PRICE", ...OUTDATED_PAGE_REASONS]);
 
 type SubscriptionGraphQLErrorType = {
@@ -166,6 +168,14 @@ export function isOutdatedPageRefusal(error: unknown): boolean {
     graphQLErrors.some((x) => x.extensions?.code === ACTION_DISABLED_ERROR_CODE) ||
     (typeof reason === "string" && OUTDATED_PAGE_REASONS.has(reason))
   );
+}
+
+/**
+ * Whether the server refused the consent because the store changed the subscription terms after they were shown: the
+ * new text is shown and the customer accepts it again.
+ */
+export function isTermsChangedRefusal(error: unknown): boolean {
+  return refusalReason(graphQLErrorsOf(error)) === TERMS_CHANGED_REASON;
 }
 
 export function subscriptionErrorMessage(

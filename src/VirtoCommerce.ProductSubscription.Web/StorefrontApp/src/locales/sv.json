@@ -179,6 +179,11 @@
       "deliver_every": "Leveransintervall",
       "agree": "Jag godkänner prenumerationsvillkoren och att mitt kort sparas för automatiska betalningar.",
       "required": "Godkänn villkoren för att lägga din beställning.",
+      "terms_changed": "Prenumerationsvillkoren har ändrats. Läs de nya villkoren och godkänn dem igen för att lägga din beställning.",
+      "place_order_hints": {
+        "terms_not_accepted": "Godkänn prenumerationsvillkoren under ”Din prenumeration” för att lägga din beställning.",
+        "check_failed": "Vi kunde inte kontrollera prenumerationerna i den här varukorgen. Välj ”Försök igen” under ”Din prenumeration” för att lägga din beställning."
+      },
       "items_failed": "Vi kunde inte kontrollera varukorgen för prenumerationer. Försök igen för att lägga beställningen.",
       "terms_failed": "Vi kunde inte läsa in prenumerationsvillkoren.",
       "retry": "Försök igen",

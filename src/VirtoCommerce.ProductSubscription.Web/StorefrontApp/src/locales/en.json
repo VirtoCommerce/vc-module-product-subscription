@@ -179,6 +179,11 @@
       "deliver_every": "Deliver every",
       "agree": "I agree to the subscription terms and to saving my card for automatic payments.",
       "required": "Please accept the terms to place your order.",
+      "terms_changed": "The subscription terms have changed. Read the new terms and accept them again to place your order.",
+      "place_order_hints": {
+        "terms_not_accepted": "Accept the subscription terms in “Your subscription” to place your order.",
+        "check_failed": "We couldn't check this cart for subscriptions. Select “Try again” in “Your subscription” to place your order."
+      },
       "items_failed": "We couldn't check this cart for subscriptions. Try again to place the order.",
       "terms_failed": "We couldn't load the subscription terms.",
       "retry": "Try again",

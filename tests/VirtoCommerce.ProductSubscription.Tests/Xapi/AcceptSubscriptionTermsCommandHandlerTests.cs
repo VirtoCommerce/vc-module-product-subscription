@@ -5,15 +5,19 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using GraphQL;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using VirtoCommerce.CartModule.Core.Model;
 using VirtoCommerce.CartModule.Core.Services;
 using VirtoCommerce.PaymentModule.Core.Model.StoredCredentials;
 using VirtoCommerce.PaymentModule.Core.Services;
+using VirtoCommerce.Platform.Caching;
+using VirtoCommerce.ProductSubscription.Core.Exceptions;
 using VirtoCommerce.ProductSubscription.Core.Models;
 using VirtoCommerce.ProductSubscription.Core.Services;
 using VirtoCommerce.ProductSubscription.Xapi.Commands;
 using Xunit;
+using CartAggregate = VirtoCommerce.XCart.Core.CartAggregate;
 
 namespace VirtoCommerce.ProductSubscription.Tests.Xapi;
 
@@ -72,8 +76,35 @@ public class AcceptSubscriptionTermsCommandHandlerTests
     {
         var act = () => Handle(cultureName: "pt-BR", termsHash: "hash-en-US");
 
-        await act.Should().ThrowAsync<ExecutionError>().WithMessage("*terms have changed*");
+        var error = (await act.Should().ThrowAsync<ExecutionError>().WithMessage("*terms have changed*")).Which;
+        error.Data["reason"].Should().Be(SubscriptionErrorReasons.TermsChanged);
         _saved.Should().BeEmpty();
+    }
+
+    // VCST-6863: xCart caches the cart with the result of its last order validation. Accepting the terms drops that
+    // cached cart, so an order refused for a missing consent is placed right after the customer accepts the terms.
+    [Fact]
+    public async Task AcceptingTheTerms_DropsTheCachedCartWithItsValidation()
+    {
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var options = new MemoryCacheEntryOptions();
+        options.AddExpirationToken(GenericCachingRegion<CartAggregate>.CreateChangeTokenForKey("cart-1"));
+        cache.Set("cart-1-aggregate", "refused for SUBSCRIPTION_TERMS_NOT_ACCEPTED", options);
+
+        await Handle(cultureName: null, termsHash: "hash-en-US");
+
+        cache.TryGetValue("cart-1-aggregate", out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task RefusedTerms_KeepTheCachedCart()
+    {
+        var token = GenericCachingRegion<CartAggregate>.CreateChangeTokenForKey("cart-1");
+
+        await FluentActions.Awaiting(() => Handle(cultureName: "pt-BR", termsHash: "hash-en-US")).Should().ThrowAsync<ExecutionError>();
+
+        _saved.Should().BeEmpty();
+        token.HasChanged.Should().BeFalse();
     }
 
     private Task<string> Handle(string cultureName, string termsHash)
