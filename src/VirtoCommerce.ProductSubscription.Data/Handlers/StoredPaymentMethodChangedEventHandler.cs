@@ -31,14 +31,13 @@ public class StoredPaymentMethodChangedEventHandler(
         foreach (var entry in message.ChangedEntries)
         {
             var card = entry.NewEntry;
-            if (card == null || card.Status != StoredPaymentMethodStatus.Active || string.IsNullOrEmpty(card.CustomerId))
+            if (!IsActiveCustomerCard(card))
             {
                 continue;
             }
 
-            var isSavedWithOrder = entry.EntryState == EntryState.Added && !string.IsNullOrEmpty(card.InitialOrderId);
-            var isChargedAgain = entry.EntryState == EntryState.Modified && entry.OldEntry?.LastUsedDate != card.LastUsedDate;
-            if (!isSavedWithOrder && !isChargedAgain)
+            var isSavedWithOrder = IsSavedWithOrder(entry);
+            if (!isSavedWithOrder && !IsChargedAgain(entry))
             {
                 continue;
             }
@@ -58,6 +57,23 @@ public class StoredPaymentMethodChangedEventHandler(
                 logger.LogError(ex, "Failed to give card {CardId} to the subscriptions it paid for", card.Id);
             }
         }
+    }
+
+    private static bool IsActiveCustomerCard(StoredPaymentMethod card)
+    {
+        return card != null && card.Status == StoredPaymentMethodStatus.Active && !string.IsNullOrEmpty(card.CustomerId);
+    }
+
+    /// <summary>A card saved by the payment of a checkout order.</summary>
+    private static bool IsSavedWithOrder(GenericChangedEntry<StoredPaymentMethod> entry)
+    {
+        return entry.EntryState == EntryState.Added && !string.IsNullOrEmpty(entry.NewEntry.InitialOrderId);
+    }
+
+    /// <summary>A card saved before that has just paid again, or been saved again.</summary>
+    private static bool IsChargedAgain(GenericChangedEntry<StoredPaymentMethod> entry)
+    {
+        return entry.EntryState == EntryState.Modified && entry.OldEntry?.LastUsedDate != entry.NewEntry.LastUsedDate;
     }
 
     /// <summary>
