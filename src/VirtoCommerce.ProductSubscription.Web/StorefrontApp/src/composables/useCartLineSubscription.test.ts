@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCartLineSubscription } from "./useCartLineSubscription";
 import type { PreparedLineItemType } from "@vc-frontend/core";
 
 const h = vi.hoisted(() => ({
   isAuthenticated: { value: true },
-  subscriptions: new Map<string, { intervalUnit: string; intervalCount: number }>(),
+  subscriptions: new Map<string, { planId?: string; intervalUnit: string; intervalCount: number }>(),
+  commonRenewalDate: undefined as string | undefined,
   choice: undefined as string | undefined,
   setSubscription: vi.fn(),
   forget: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock("./useSubscriptionOffers", () => ({
     offerFor: () => ({
       productId: "product-1",
       planId: "plan-1",
+      commonRenewalDate: h.commonRenewalDate,
       intervals: [
         { unit: "WEEK", count: 2 },
         { unit: "MONTH", count: 1, isDefault: true },
@@ -93,5 +95,36 @@ describe("useCartLineSubscription, a choice made as a guest", () => {
     expect(h.openModal).toHaveBeenCalledWith(
       expect.objectContaining({ props: expect.objectContaining({ currentKey: undefined, suggestedKey: "WEEK:2" }) }),
     );
+  });
+});
+
+describe("useCartLineSubscription, the next renewal", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-12-30T10:00:00Z") });
+    h.commonRenewalDate = "2028-01-01T12:00:00Z";
+    h.subscriptions.clear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    h.commonRenewalDate = undefined;
+    h.subscriptions.clear();
+  });
+
+  const nextDelivery = (planId: string) => {
+    h.subscriptions.set("line-1", { planId, intervalUnit: "YEAR", intervalCount: 1 });
+    return useCartLineSubscription(lineItem).nextDelivery.value?.toISOString();
+  };
+
+  it("is the common date of the line's plan", () => {
+    expect(nextDelivery("plan-1")).toBe("2028-01-01T12:00:00.000Z");
+  });
+
+  it("is a year from today when the offer is of another plan", () => {
+    expect(nextDelivery("plan-2")).toBe("2027-12-30T10:00:00.000Z");
+  });
+
+  it("is empty for a line that is not subscribed", () => {
+    expect(useCartLineSubscription(lineItem).nextDelivery.value).toBeUndefined();
   });
 });

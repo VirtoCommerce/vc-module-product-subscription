@@ -72,6 +72,21 @@ export function addInterval(from: Date, unit: SubscriptionIntervalUnit, count: n
   }
 }
 
+/**
+ * The first renewal of a subscription ordered at `from`: the plan's common renewal date (`commonDate`, from the offer)
+ * for a yearly one that has it, otherwise one interval later.
+ */
+export function firstRenewalDate(
+  from: Date,
+  unit: SubscriptionIntervalUnit,
+  count: number,
+  commonDate?: string | null,
+): Date {
+  return unit === SubscriptionIntervalUnit.Year && commonDate
+    ? addInterval(new Date(commonDate), unit, Math.max(1, count) - 1)
+    : addInterval(from, unit, count);
+}
+
 function addMonths(from: Date, count: number): Date {
   const result = new Date(from);
   const day = result.getUTCDate();

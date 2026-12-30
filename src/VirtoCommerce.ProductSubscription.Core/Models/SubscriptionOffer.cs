@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace VirtoCommerce.ProductSubscription.Core.Models;
@@ -14,6 +15,12 @@ public class SubscriptionOffer
     public SubscriptionDiscountType DiscountType { get; set; }
     public decimal DiscountValue { get; set; }
     public IList<SubscriptionPlanInterval> Intervals { get; set; } = new List<SubscriptionPlanInterval>();
+
+    /// <summary>
+    /// The first renewal of a yearly subscription ordered now, when the plan has a common renewal date; null when a
+    /// subscription renews one interval after its order.
+    /// </summary>
+    public DateTime? CommonRenewalDate { get; set; }
 
     /// <summary>Code of the currency of <see cref="Price"/>, <see cref="DiscountAmount"/> and <see cref="SubscriptionPrice"/>.</summary>
     public string Currency { get; set; }

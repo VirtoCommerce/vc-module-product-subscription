@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -107,6 +108,9 @@ public class SubscriptionOfferService(
             DiscountType = plan.DiscountType,
             DiscountValue = plan.DiscountValue,
             Intervals = plan.Intervals.Select(x => (SubscriptionPlanInterval)x.Clone()).ToList(),
+            CommonRenewalDate = plan is { RenewalMonth: not null, RenewalDay: not null }
+                ? SubscriptionSchedule.NextCommonDate(DateTime.UtcNow, plan.RenewalMonth.Value, plan.RenewalDay.Value, plan.MinTermDays)
+                : null,
         };
     }
 }

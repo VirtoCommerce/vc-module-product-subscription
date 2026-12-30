@@ -3,7 +3,7 @@ import { useI18n } from "vue-i18n";
 import { useCurrentCart, useModal, useUser } from "@vc-frontend/core";
 import type { PreparedLineItemType } from "@vc-frontend/core";
 import PurchaseOptionsModal from "../components/purchase-options-modal.vue";
-import { addInterval, intervalKey, intervalLabel, parseIntervalKey } from "../utils";
+import { firstRenewalDate, intervalKey, intervalLabel, parseIntervalKey } from "../utils";
 import { useCurrentCartSubscriptions } from "./useCartSubscriptions";
 import { usePendingSubscriptionChoices } from "./usePendingSubscriptionChoices";
 import { useSubscriptionOffers } from "./useSubscriptionOffers";
@@ -29,11 +29,15 @@ export function useCartLineSubscription(lineItemSource: MaybeRefOrGetter<Prepare
     subscription.value ? intervalLabel(t, subscription.value.intervalUnit, subscription.value.intervalCount) : "",
   );
   /** Counted from today: the first delivery is the order itself. */
-  const nextDelivery = computed(() =>
-    subscription.value
-      ? addInterval(new Date(), subscription.value.intervalUnit, subscription.value.intervalCount)
-      : undefined,
-  );
+  const nextDelivery = computed(() => {
+    if (!subscription.value) {
+      return undefined;
+    }
+    const { planId, intervalUnit, intervalCount } = subscription.value;
+    // The offer can be of another plan, when the plans changed after the line was subscribed.
+    const commonDate = offer.value?.planId === planId ? offer.value?.commonRenewalDate : undefined;
+    return firstRenewalDate(new Date(), intervalUnit, intervalCount, commonDate);
+  });
 
   /**
    * The frequency chosen as a guest on the product page, before the product went in the cart as a one-time purchase:

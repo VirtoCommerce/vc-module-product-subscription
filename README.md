@@ -99,7 +99,7 @@ The module follows the layered architecture of Virto Commerce modules:
 
 ### Common Renewal Date
 
-A yearly plan can set `renewalMonth` and `renewalDay` (1 January: `1` and `1`). Its subscriptions renew on that date instead of a year after each purchase; the time is noon UTC. `minTermDays` is the shortest first term: a purchase closer to the date than that is first renewed on it a year later, so with `90` a membership bought in December runs to the January after next. The subscription keeps the date it was sold with. A next order date set by hand moves one renewal, up to two years ahead for a yearly subscription; the renewal after it is back on the common date.
+A yearly plan can set `renewalMonth` and `renewalDay` (1 January: `1` and `1`). Its subscriptions renew on that date instead of a year after each purchase; the time is noon UTC. `minTermDays` is the shortest first term: a purchase closer to the date than that is first renewed on it a year later, so with `90` a membership bought in December runs to the January after next. The offer carries that date (`commonRenewalDate`), so the cart shows the day the subscription will really renew. The subscription keeps the date it was sold with. A next order date set by hand moves one renewal, up to two years ahead for a yearly subscription; the renewal after it is back on the common date.
 
 The first order is always charged in full: the module does not prorate a shorter or longer first term.
 

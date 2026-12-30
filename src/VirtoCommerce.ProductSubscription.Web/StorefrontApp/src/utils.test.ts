@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SubscriptionIntervalUnit } from "./api/graphql/types";
 import {
   addInterval,
+  firstRenewalDate,
   configurationSummary,
   fetchAllPages,
   intervalKey,
@@ -12,6 +13,22 @@ import {
   isTermsChangedRefusal,
   subscriptionErrorMessage,
 } from "./utils";
+
+describe("firstRenewalDate", () => {
+  const from = new Date("2026-12-30T10:00:00.000Z");
+  const next = (unit: SubscriptionIntervalUnit, count: number, commonDate?: string) =>
+    firstRenewalDate(from, unit, count, commonDate).toISOString();
+
+  it("is the plan's common date for a yearly subscription, later by the further years of a longer frequency", () => {
+    expect(next(SubscriptionIntervalUnit.Year, 1, "2028-01-01T12:00:00Z")).toBe("2028-01-01T12:00:00.000Z");
+    expect(next(SubscriptionIntervalUnit.Year, 2, "2028-01-01T12:00:00Z")).toBe("2029-01-01T12:00:00.000Z");
+  });
+
+  it("is one interval later without a common date, or for a frequency that is not yearly", () => {
+    expect(next(SubscriptionIntervalUnit.Year, 1)).toBe("2027-12-30T10:00:00.000Z");
+    expect(next(SubscriptionIntervalUnit.Month, 1, "2028-01-01T12:00:00Z")).toBe("2027-01-30T10:00:00.000Z");
+  });
+});
 
 describe("addInterval", () => {
   const add = (iso: string, unit: SubscriptionIntervalUnit, count: number) =>

@@ -13,6 +13,7 @@ query GetSubscriptionOffers($storeId: String!, $productIds: [String!]!, $currenc
     description
     discountType
     discountValue
+    commonRenewalDate
     price {
       amount
       formattedAmount

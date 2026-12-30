@@ -18,6 +18,9 @@ public class SubscriptionOfferType : ExtendableGraphType<SubscriptionOffer>
         Field<NonNullGraphType<SubscriptionDiscountTypeEnum>>("discountType").Resolve(x => x.Source.DiscountType);
         Field(x => x.DiscountValue);
         Field<NonNullGraphType<ListGraphType<NonNullGraphType<SubscriptionIntervalType>>>>("intervals").Resolve(x => x.Source.Intervals);
+        Field<DateTimeGraphType>("commonRenewalDate")
+            .Description("The first renewal of a yearly subscription ordered now, when the plan has a common renewal date; null when a subscription renews one interval after its order")
+            .Resolve(x => x.Source.CommonRenewalDate);
         Field(x => x.Currency, nullable: true).Description("Code of the currency of the prices below");
         Field<MoneyType>("price")
             .Description("The product's price for the customer, after its regular discounts; null when the product has no price")
