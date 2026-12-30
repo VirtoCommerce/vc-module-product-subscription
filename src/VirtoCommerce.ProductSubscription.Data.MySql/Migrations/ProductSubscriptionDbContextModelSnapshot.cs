@@ -17,7 +17,7 @@ namespace VirtoCommerce.ProductSubscription.Data.MySql.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
@@ -515,6 +515,9 @@ namespace VirtoCommerce.ProductSubscription.Data.MySql.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("varchar(64)");
 
+                    b.Property<int>("MinTermDays")
+                        .HasColumnType("int");
+
                     b.Property<string>("ModifiedBy")
                         .HasMaxLength(64)
                         .HasColumnType("varchar(64)");
@@ -571,6 +574,12 @@ namespace VirtoCommerce.ProductSubscription.Data.MySql.Migrations
                     b.Property<decimal?>("ReferencePrice")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("RenewalDay")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RenewalMonth")
+                        .HasColumnType("int");
 
                     b.Property<string>("ShippingAddressJson")
                         .HasColumnType("longtext");
@@ -698,6 +707,9 @@ namespace VirtoCommerce.ProductSubscription.Data.MySql.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<int>("MinTermDays")
+                        .HasColumnType("int");
+
                     b.Property<string>("ModifiedBy")
                         .HasMaxLength(64)
                         .HasColumnType("varchar(64)");
@@ -711,6 +723,12 @@ namespace VirtoCommerce.ProductSubscription.Data.MySql.Migrations
                         .HasColumnType("varchar(256)");
 
                     b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RenewalDay")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RenewalMonth")
                         .HasColumnType("int");
 
                     b.Property<string>("StoreId")

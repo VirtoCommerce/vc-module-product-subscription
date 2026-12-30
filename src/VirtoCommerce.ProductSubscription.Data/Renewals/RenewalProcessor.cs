@@ -571,7 +571,7 @@ public class RenewalProcessor(
             foreach (var subscription in subscriptions)
             {
                 subscription.SkippedOrderDate = subscription.NextOrderDate;
-                subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, UtcNow, subscription.EffectiveAnchorDay);
+                subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription, UtcNow);
                 subscription.SkipCount++;
                 if (subscription.CurrentRenewalId == renewal.Id)
                 {
@@ -602,7 +602,7 @@ public class RenewalProcessor(
             var subscriptions = await LoadSubscriptionsAsync(renewal, onlyActive: false);
             foreach (var subscription in subscriptions)
             {
-                subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, UtcNow, subscription.EffectiveAnchorDay);
+                subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription, UtcNow);
                 if (subscription.CurrentRenewalId == renewal.Id)
                 {
                     subscription.CurrentRenewalId = null;
@@ -746,7 +746,7 @@ public class RenewalProcessor(
                 renewal.ChangeState(RenewalState.Completed, "Payment captured");
                 changed = true;
             }
-            else if (IsShipped(freshOrder))
+            else if (IsReadyToCapture(freshOrder))
             {
                 await CaptureAsync(renewal, freshOrder, payment);
                 changed = true;
@@ -833,7 +833,7 @@ public class RenewalProcessor(
                     case RenewalState.Authorized:
                         var order = await customerOrderService.GetByIdAsync(renewal.OrderId);
                         var payment = order?.InPayments?.FirstOrDefault(x => x.Id == renewal.PaymentId) ?? order?.InPayments?.FirstOrDefault();
-                        if (payment != null && IsShipped(order) && payment.PaymentStatus == PaymentStatus.Authorized)
+                        if (payment != null && IsReadyToCapture(order) && payment.PaymentStatus == PaymentStatus.Authorized)
                         {
                             await CaptureAsync(renewal, order, payment);
                         }
@@ -997,7 +997,7 @@ public class RenewalProcessor(
             return new RenewalReviewReason(RenewalReviewReasonCode.ItemsUnavailable, $"Some items are not available: {string.Join(", ", names)}.");
         }
 
-        if (cart.Problems.Count > 0 && cart.Aggregate.Cart.Shipments.Count == 0)
+        if (cart.RequiresShipping && cart.Problems.Count > 0 && cart.Aggregate.Cart.Shipments.Count == 0)
         {
             return new RenewalReviewReason(RenewalReviewReasonCode.NoShippingMethod, "No shipping method is available for the delivery address.");
         }
@@ -1102,7 +1102,7 @@ public class RenewalProcessor(
             Usage = StoredCredentialUsage.Recurring,
             Sequence = StoredCredentialSequence.Subsequent,
             Reason = renewal.AttemptCount > 1 ? MerchantInitiatedReason.Resubmission : MerchantInitiatedReason.Recurring,
-            CaptureMode = StoredPaymentCaptureMode.AuthorizeOnly,
+            CaptureMode = IsDigital(order) ? StoredPaymentCaptureMode.AuthorizeAndCapture : StoredPaymentCaptureMode.AuthorizeOnly,
         };
 
         ProcessStoredPaymentRequestResult result;
@@ -1197,7 +1197,7 @@ public class RenewalProcessor(
         }
         else
         {
-            renewal.ChangeState(RenewalState.Authorized, "Payment authorized; it is captured when the order ships");
+            renewal.ChangeState(RenewalState.Authorized, IsDigital(order) ? "Payment authorized" : "Payment authorized; it is captured when the order ships");
         }
 
         var subscriptions = await LoadSubscriptionsAsync(renewal, onlyActive: false);
@@ -1406,8 +1406,8 @@ public class RenewalProcessor(
         if (result.Succeeded)
         {
             renewal.CapturedDate = UtcNow;
-            renewal.AddEvent(RenewalEventType.Captured, $"Captured {payment.Sum:0.00} {order.Currency} after shipment");
-            renewal.ChangeState(RenewalState.Completed, "Order shipped; payment captured");
+            renewal.AddEvent(RenewalEventType.Captured, IsShipped(order) ? $"Captured {payment.Sum:0.00} {order.Currency} after shipment" : $"Captured {payment.Sum:0.00} {order.Currency}");
+            renewal.ChangeState(RenewalState.Completed, IsShipped(order) ? "Order shipped; payment captured" : "Payment captured");
         }
         else
         {
@@ -1509,13 +1509,13 @@ public class RenewalProcessor(
 
             if (renewal.IsManual)
             {
-                // "Order now" restarts the schedule from today.
+                // "Order now" restarts the schedule from today (a common renewal date stays where it is).
                 subscription.AnchorDay = now.Day;
-                subscription.NextOrderDate = SubscriptionSchedule.AddInterval(now, subscription.IntervalUnit, subscription.IntervalCount, subscription.AnchorDay);
+                subscription.NextOrderDate = SubscriptionSchedule.Next(subscription, now);
             }
             else
             {
-                subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, now, subscription.EffectiveAnchorDay);
+                subscription.NextOrderDate = SubscriptionSchedule.NextAfter(subscription, now);
             }
 
             if (subscription.CurrentRenewalId == renewal.Id)
@@ -1570,6 +1570,21 @@ public class RenewalProcessor(
     {
         return order?.Shipments?.Any(x => x.Status is "Sent" or "Completed") == true
             || order?.Status is "Completed" or "Sent";
+    }
+
+    /// <summary>
+    /// Whether an authorized payment is captured now: the order has shipped, or it has nothing to ship. Waiting for a
+    /// shipment that never comes would leave a digital order unpaid until its authorization expires.
+    /// </summary>
+    protected virtual bool IsReadyToCapture(CustomerOrder order)
+    {
+        return IsShipped(order) || IsDigital(order);
+    }
+
+    /// <summary>Whether every item of the order is digital.</summary>
+    protected virtual bool IsDigital(CustomerOrder order)
+    {
+        return order?.Items?.Count > 0 && order.Items.All(x => x.ProductType.EqualsIgnoreCase(ModuleConstants.DigitalProductType));
     }
 
     protected static IList<int> ParseRetrySchedule(string value)

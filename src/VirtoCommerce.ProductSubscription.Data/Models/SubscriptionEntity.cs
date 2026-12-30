@@ -75,6 +75,9 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
     public DateTime StartDate { get; set; }
     public DateTime NextOrderDate { get; set; }
     public int? AnchorDay { get; set; }
+    public int? RenewalMonth { get; set; }
+    public int? RenewalDay { get; set; }
+    public int MinTermDays { get; set; }
     public DateTime? PausedUntil { get; set; }
     public int SkipCount { get; set; }
     public DateTime? SkippedOrderDate { get; set; }
@@ -162,6 +165,9 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
         model.StartDate = StartDate;
         model.NextOrderDate = NextOrderDate;
         model.AnchorDay = AnchorDay;
+        model.RenewalMonth = RenewalMonth;
+        model.RenewalDay = RenewalDay;
+        model.MinTermDays = MinTermDays;
         model.PausedUntil = PausedUntil;
         model.SkipCount = SkipCount;
         model.SkippedOrderDate = SkippedOrderDate;
@@ -224,6 +230,9 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
         StartDate = model.StartDate;
         NextOrderDate = model.NextOrderDate;
         AnchorDay = model.AnchorDay;
+        RenewalMonth = model.RenewalMonth;
+        RenewalDay = model.RenewalDay;
+        MinTermDays = model.MinTermDays;
         PausedUntil = model.PausedUntil;
         SkipCount = model.SkipCount;
         SkippedOrderDate = model.SkippedOrderDate;
@@ -278,6 +287,9 @@ public class SubscriptionEntity : AuditableEntity, IDataEntity<SubscriptionEntit
         target.StartDate = StartDate;
         target.NextOrderDate = NextOrderDate;
         target.AnchorDay = AnchorDay;
+        target.RenewalMonth = RenewalMonth;
+        target.RenewalDay = RenewalDay;
+        target.MinTermDays = MinTermDays;
         target.PausedUntil = PausedUntil;
         target.SkipCount = SkipCount;
         target.SkippedOrderDate = SkippedOrderDate;

@@ -39,11 +39,27 @@ public class RenewalCartShipmentTests
         shipment.DiscountAmount.Should().Be(1m);
     }
 
+    [Theory]
+    [InlineData(false, "Digital", "digital")]
+    [InlineData(true, "Digital", "Physical")]
+    [InlineData(true, "Physical")]
+    // Older products can have no type: they are delivered, as before.
+    [InlineData(true, "Digital", null)]
+    public void OnlyACartOfDigitalItems_NeedsNoShipping(bool expected, params string[] productTypes)
+    {
+        var builder = new ShipmentBuilder(Mock.Of<ICartAvailMethodsService>());
+        var cart = new ShoppingCart { Items = productTypes.Select(x => new LineItem { ProductType = x }).ToList() };
+
+        builder.NeedsShipping(cart).Should().Be(expected);
+    }
+
     private static ShippingMethod Method(string code) => new Mock<ShippingMethod>(code) { CallBase = true }.Object;
 
     private sealed class ShipmentBuilder(ICartAvailMethodsService availMethods)
         : RenewalCartBuilder(Mock.Of<ICartAggregateRepository>(), availMethods, Mock.Of<ICustomerOrderBuilder>(), Mock.Of<IRenewalConfiguredLineBuilder>())
     {
+        public bool NeedsShipping(ShoppingCart cart) => RequiresShipping(cart);
+
         public Task AddShipment(CartAggregate aggregate, Renewal renewal) => AddShipmentAsync(aggregate, renewal, deliveryAddress: null);
     }
 

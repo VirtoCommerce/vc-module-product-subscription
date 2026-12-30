@@ -22,6 +22,19 @@ public class SubscriptionPlan : AuditableEntity, ICloneable
     public SubscriptionDiscountType DiscountType { get; set; } = SubscriptionDiscountType.Percent;
     public decimal DiscountValue { get; set; }
 
+    /// <summary>
+    /// With <see cref="RenewalDay"/>: the date all yearly subscriptions of this plan renew on (1 January: month 1, day 1),
+    /// whenever they started. Null: each one renews a year after its own purchase.
+    /// </summary>
+    public int? RenewalMonth { get; set; }
+    public int? RenewalDay { get; set; }
+
+    /// <summary>
+    /// For a common renewal date: when it is closer than this many days, the subscription renews on it a year later.
+    /// With 90 days and 1 January, a purchase in November is first renewed fourteen months later, not after two.
+    /// </summary>
+    public int MinTermDays { get; set; }
+
     public IList<SubscriptionPlanInterval> Intervals { get; set; } = new List<SubscriptionPlanInterval>();
 
     public IList<string> ProductIds { get; set; } = new List<string>();

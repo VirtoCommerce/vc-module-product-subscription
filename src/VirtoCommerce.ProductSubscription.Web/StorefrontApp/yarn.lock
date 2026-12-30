@@ -2807,9 +2807,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vc-frontend/core@https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.22-alpha.14.vcst-6507/vc-frontend-core-0.2.22-alpha.14.vcst-6507.tgz":
-  version: 0.2.22-alpha.14.vcst-6507
-  resolution: "@vc-frontend/core@https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.22-alpha.14.vcst-6507/vc-frontend-core-0.2.22-alpha.14.vcst-6507.tgz"
+"@vc-frontend/core@file:./vc-frontend-core.tgz::locator=product-subscription%40workspace%3A.":
+  version: 0.2.30
+  resolution: "@vc-frontend/core@file:./vc-frontend-core.tgz#./vc-frontend-core.tgz::hash=d31199&locator=product-subscription%40workspace%3A."
   peerDependencies:
     "@apollo/client": ^3.14.0
     "@floating-ui/vue": ^2.0.1
@@ -2837,7 +2837,7 @@ __metadata:
       optional: true
     tw-elements:
       optional: true
-  checksum: 10c0/3e709a4e0e83e2b7c29459f848ecb91a36b348ce2c2bd1ee7cac3355398ca55102a82596cf34e0684cf1ded72a382c65440e9f7e70c6907fc6bcc86f00e2cbd5
+  checksum: 10c0/3f49db15ebe636a3f77c073df0e0829a6cdd1c23220c5527233904c923e7f4465873805b2ce6f0f514386c0e7ab7bfda8b93929151fec204abde661117569492
   languageName: node
   linkType: hard
 
@@ -6409,7 +6409,7 @@ __metadata:
     "@tailwindcss/container-queries": "npm:^0.1.1"
     "@types/lodash-es": "npm:^4.17.12"
     "@unhead/vue": "npm:^3.2.1"
-    "@vc-frontend/core": "https://github.com/VirtoCommerce/vc-frontend/releases/download/core-v0.2.22-alpha.14.vcst-6507/vc-frontend-core-0.2.22-alpha.14.vcst-6507.tgz"
+    "@vc-frontend/core": "file:./vc-frontend-core.tgz"
     "@vitejs/plugin-vue": "npm:^6.0.10"
     "@vue/apollo-composable": "npm:^4.2.2"
     "@vue/eslint-config-typescript": "npm:^14.9.0"

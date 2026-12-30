@@ -17,7 +17,7 @@ namespace VirtoCommerce.ProductSubscription.Data.PostgreSql.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -515,6 +515,9 @@ namespace VirtoCommerce.ProductSubscription.Data.PostgreSql.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<int>("MinTermDays")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ModifiedBy")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
@@ -571,6 +574,12 @@ namespace VirtoCommerce.ProductSubscription.Data.PostgreSql.Migrations
                     b.Property<decimal?>("ReferencePrice")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<int?>("RenewalDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RenewalMonth")
+                        .HasColumnType("integer");
 
                     b.Property<string>("ShippingAddressJson")
                         .HasColumnType("text");
@@ -698,6 +707,9 @@ namespace VirtoCommerce.ProductSubscription.Data.PostgreSql.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("MinTermDays")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ModifiedBy")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
@@ -711,6 +723,12 @@ namespace VirtoCommerce.ProductSubscription.Data.PostgreSql.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RenewalDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RenewalMonth")
                         .HasColumnType("integer");
 
                     b.Property<string>("StoreId")

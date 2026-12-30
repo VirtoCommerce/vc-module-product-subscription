@@ -146,6 +146,47 @@
         </VcCard>
 
         <VcCard
+          v-if="canHaveRenewalDate"
+          :header="$t('PRODUCT_SUBSCRIPTION.PAGES.PLAN.RENEWAL_DATE')"
+          icon="lucide-calendar-check"
+        >
+          <div class="ps-card">
+            <VcHint>{{ $t("PRODUCT_SUBSCRIPTION.PAGES.PLAN.RENEWAL_DATE_HINT") }}</VcHint>
+            <VcSwitch
+              v-model="hasRenewalDate"
+              :label="$t('PRODUCT_SUBSCRIPTION.PAGES.PLAN.RENEWAL_DATE_ON')"
+              :disabled="readonly"
+            />
+            <template v-if="hasRenewalDate">
+              <div class="ps-grid">
+                <VcSelect
+                  v-model="item.renewalMonth"
+                  :label="$t('PRODUCT_SUBSCRIPTION.PAGES.PLAN.RENEWAL_MONTH')"
+                  :options="months"
+                  :clearable="false"
+                  :disabled="readonly"
+                />
+                <VcInput
+                  :model-value="item.renewalDay ?? 1"
+                  type="integer"
+                  :label="$t('PRODUCT_SUBSCRIPTION.PAGES.PLAN.RENEWAL_DAY')"
+                  :disabled="readonly"
+                  @update:model-value="(v) => (item.renewalDay = Math.min(31, Math.max(1, Number(v) || 1)))"
+                />
+              </div>
+              <VcInput
+                :model-value="item.minTermDays ?? 0"
+                type="integer"
+                :label="$t('PRODUCT_SUBSCRIPTION.PAGES.PLAN.MIN_TERM')"
+                :hint="$t('PRODUCT_SUBSCRIPTION.PAGES.PLAN.MIN_TERM_HINT')"
+                :disabled="readonly"
+                @update:model-value="(v) => (item.minTermDays = Math.min(364, Math.max(0, Number(v) || 0)))"
+              />
+            </template>
+          </div>
+        </VcCard>
+
+        <VcCard
           :header="$t('PRODUCT_SUBSCRIPTION.FIELDS.APPLIES_TO')"
           icon="lucide-boxes"
         >
@@ -275,6 +316,20 @@ const discountTypes = computed(() =>
   })),
 );
 
+// Everybody renews on one date: only for a plan sold by the year.
+const canHaveRenewalDate = computed(
+  () => !!item.value.intervals?.length && item.value.intervals.every((x) => x.unit === SubscriptionIntervalUnit.Year),
+);
+const hasRenewalDate = computed({
+  get: () => !!item.value.renewalMonth,
+  set: (on: boolean) => {
+    item.value.renewalMonth = on ? 1 : undefined;
+    item.value.renewalDay = on ? 1 : undefined;
+    item.value.minTermDays = 0;
+  },
+});
+const months = computed(() => Array.from({ length: 12 }, (_, i) => ({ id: i + 1, title: f.month(i + 1) })));
+
 const form = useBladeForm({
   data: item,
   closeConfirmMessage: computed(() => t("PRODUCT_SUBSCRIPTION.ALERTS.CLOSE_CONFIRMATION")),
@@ -317,7 +372,10 @@ const { loading: fetching, action: load } = useAction(async () => {
 
 const { loading: saving, action: save } = useAction(async () => {
   const client = await getApiClient();
-  const saved = await withServerMessage(() => client.savePlan({ ...item.value, name: item.value.name?.trim() }));
+  const plan = { ...item.value, name: item.value.name?.trim() };
+  // The card is hidden once a plan has another frequency: don't send a date the operator can't see.
+  if (!canHaveRenewalDate.value) Object.assign(plan, { renewalMonth: undefined, renewalDay: undefined, minTermDays: 0 });
+  const saved = await withServerMessage(() => client.savePlan(plan));
   form.setBaseline();
   callParent("reload").catch(() => undefined);
   if (isNew.value) await replaceWith({ name: "ProductSubscriptionPlanDetails", param: saved.id });

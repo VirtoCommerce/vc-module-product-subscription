@@ -2,14 +2,14 @@
 
 ## Overview
 
-The Product Subscription module adds Subscribe & Save to Virto Commerce: item-level subscriptions for physical products. A store defines subscription plans with delivery frequencies and a discount, and assigns them to products and categories. A customer subscribes a cart line at checkout; each delivery then becomes a new order, priced through the cart and charged to the customer's saved card without the customer present. Customers manage their subscriptions in the storefront through xAPI, and operators manage them in the Admin Shell.
+The Product Subscription module adds Subscribe & Save to Virto Commerce: item-level subscriptions for physical and digital products. A store defines subscription plans with delivery frequencies and a discount, and assigns them to products and categories. A customer subscribes a cart line at checkout; each delivery then becomes a new order, priced through the cart and charged to the customer's saved card without the customer present. Customers manage their subscriptions in the storefront through xAPI, and operators manage them in the Admin Shell.
 
 ## Key Features
 
-* **Subscription plans** — delivery frequencies (days, weeks, months, years) with a default, a percent or per-item discount, priority, and the products and categories a plan applies to
+* **Subscription plans** — delivery frequencies (days, weeks, months, years) with a default, a percent or per-item discount, priority, and the products and categories a plan applies to; a yearly plan can renew everybody on one common date
 * **Item-level subscriptions** — a subscription per subscribed cart line, with its own quantity, frequency, next order date and saved card; pack size and minimum and maximum quantity are enforced on every change
 * **Renewals** — due subscriptions of a customer are grouped into one renewal order, priced through the cart (prices, promotions, tax, stock); a reminder before each order states the maximum price, and a price increase or an unavailable item sends the renewal to review
-* **Payments without the customer present** — saved cards are charged through the Payment module's stored credential contract: authorization at order creation, capture at shipment, re-authorization when it expires, retries after a soft decline within the card network limit, and a 3-D Secure recovery path for the customer
+* **Payments without the customer present** — saved cards are charged through the Payment module's stored credential contract: authorization at order creation, capture at shipment (at once for an order of digital items only), re-authorization when it expires, retries after a soft decline within the card network limit, and a 3-D Secure recovery path for the customer
 * **US auto-renewal compliance** — terms shown before the card fields with an unchecked consent box, recorded consents (terms version and hash, channel, IP address), a reminder before each order, a yearly reminder, and one-step cancellation
 * **Customer self-service (xAPI)** — list and detail, skip, pause and resume, change frequency, quantity, next date and card, order now, cancel, and saved cards
 * **Back office (Admin Shell)** — subscriptions, renewals and plans, a run scheduler command, and a subscriptions widget on the contact; desktop and phone, in the Admin Shell's 15 languages
@@ -97,13 +97,19 @@ The module follows the layered architecture of Virto Commerce modules:
 3. **Consent** — at checkout the customer accepts the terms with `acceptSubscriptionTerms`, which records a `PaymentConsent`
 4. **Order** — when the order is created, `OrderChangedEventHandler` creates a subscription per subscribed line and attaches the card the payment saved
 
+### Common Renewal Date
+
+A yearly plan can set `renewalMonth` and `renewalDay` (1 January: `1` and `1`). Its subscriptions renew on that date instead of a year after each purchase; the time is noon UTC. `minTermDays` is the shortest first term: a purchase closer to the date than that is first renewed on it a year later, so with `90` a membership bought in December runs to the January after next. The subscription keeps the date it was sold with. A next order date set by hand moves one renewal, up to two years ahead for a yearly subscription; the renewal after it is back on the common date.
+
+The first order is always charged in full: the module does not prorate a shorter or longer first term.
+
 ### Renewal Flow
 
 1. **Schedule** — `RenewalSchedulerJob` (a platform background job on the `ProductSubscription.Scheduler.CronExpression` schedule) runs `IRenewalProcessor`, which groups a customer's due subscriptions into one renewal (`Scheduled`)
 2. **Remind** — `ReminderLeadDays` before the delivery the customer gets a reminder with the maximum price (`Notified`)
 3. **Cutoff** — `CutoffHours` before the delivery the renewal is priced again through the cart; a higher price or an unavailable item moves it to `ReviewRequired`, otherwise the order is placed (`Ordered`)
 4. **Charge** — the saved card is authorized with `ProcessStoredPaymentAsync` (`Authorized`); a soft decline schedules a retry (`RetryScheduled`), 3-D Secure asks the customer to confirm (`PaymentActionRequired`), a hard decline fails the renewal and marks the card for update (`Failed`). A failed renewal leaves the order's payment `Declined`, whatever the reason (a hard decline, the retries ran out, no card to charge), and the buyer sees why on the order (`orderSubscriptionInfos.paymentFailureReason`) and the delivery (`SubscriptionRenewal.paymentFailureReason`)
-5. **Capture** — the payment is captured at shipment, re-authorized first if the authorization expired (`Completed`)
+5. **Capture** — the payment is captured at shipment, re-authorized first if the authorization expired (`Completed`). An order whose items are all digital (product type `Digital`) needs no shipping method, and its payment is captured with the charge
 6. Each step is recorded in the renewal's history; renewals can also be skipped or cancelled before the order (`Skipped`, `Cancelled`)
 
 ## Components

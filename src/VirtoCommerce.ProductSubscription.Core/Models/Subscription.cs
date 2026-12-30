@@ -57,6 +57,14 @@ public class Subscription : AuditableEntity, ICloneable
     /// <summary>The anchor day in effect.</summary>
     public int EffectiveAnchorDay => AnchorDay ?? StartDate.Day;
 
+    /// <summary>
+    /// The common renewal date agreed at sign-up (copied from the plan); null when the subscription follows its own start
+    /// date. It holds while the subscription is yearly. A date set by hand moves one renewal, the next one is back on it.
+    /// </summary>
+    public int? RenewalMonth { get; set; }
+    public int? RenewalDay { get; set; }
+    public int MinTermDays { get; set; }
+
     public DateTime? PausedUntil { get; set; }
     public int SkipCount { get; set; }
 

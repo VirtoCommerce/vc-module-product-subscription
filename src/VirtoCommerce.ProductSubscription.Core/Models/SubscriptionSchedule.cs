@@ -9,6 +9,8 @@ public static class SubscriptionSchedule
     private const int MaxDayOfMonth = 31;
     // Stops a runaway loop on bad data; a real schedule never skips this many intervals.
     private const int MaxSkippedIntervals = 1000;
+    // Noon UTC: a common renewal date reads as the same calendar day for customers from UTC-11 to UTC+11.
+    private const int CommonDateHour = 12;
     private const decimal FullPercent = 100m;
     private const int MoneyDecimals = 2;
 
@@ -62,6 +64,67 @@ public static class SubscriptionSchedule
         }
 
         return next;
+    }
+
+    /// <summary>The order date that follows <paramref name="from"/> on the subscription's own schedule.</summary>
+    public static DateTime Next(Subscription subscription, DateTime from)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+
+        return Next(subscription, from, subscription.IntervalUnit, subscription.IntervalCount);
+    }
+
+    /// <summary>
+    /// The order date that follows <paramref name="from"/> with the given frequency: the plan's common renewal date for a
+    /// yearly subscription that has one, otherwise one interval later.
+    /// </summary>
+    public static DateTime Next(Subscription subscription, DateTime from, SubscriptionIntervalUnit unit, int count)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+
+        return unit == SubscriptionIntervalUnit.Year && subscription is { RenewalMonth: not null, RenewalDay: not null }
+            ? NextCommonDate(from, subscription.RenewalMonth.Value, subscription.RenewalDay.Value, subscription.MinTermDays, count)
+            : AddInterval(from, unit, count, subscription.EffectiveAnchorDay);
+    }
+
+    /// <summary>
+    /// Advances the subscription from its previous order date (never from "now") until the next one is in the future, so a
+    /// late scheduler run never shifts the schedule.
+    /// </summary>
+    public static DateTime NextAfter(Subscription subscription, DateTime utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+
+        var next = Next(subscription, subscription.NextOrderDate);
+        var guard = 0;
+        while (next <= utcNow && guard++ < MaxSkippedIntervals)
+        {
+            next = Next(subscription, next);
+        }
+
+        return next;
+    }
+
+    /// <summary>
+    /// The first <paramref name="month"/>/<paramref name="day"/> after <paramref name="from"/> that is at least
+    /// <paramref name="minTermDays"/> away, plus the further years of a frequency longer than one. 29 February falls on
+    /// the 28th in a common year.
+    /// </summary>
+    public static DateTime NextCommonDate(DateTime from, int month, int day, int minTermDays, int years = 1)
+    {
+        var earliest = from.Date.AddDays(Math.Max(1, minTermDays));
+        var year = earliest.Year;
+        if (CommonDate(year, month, day) < earliest)
+        {
+            year++;
+        }
+
+        return CommonDate(year + Math.Max(1, years) - 1, month, day);
+    }
+
+    private static DateTime CommonDate(int year, int month, int day)
+    {
+        return new DateTime(year, month, Math.Min(day, DateTime.DaysInMonth(year, month)), CommonDateHour, 0, 0, DateTimeKind.Utc);
     }
 
     /// <summary>

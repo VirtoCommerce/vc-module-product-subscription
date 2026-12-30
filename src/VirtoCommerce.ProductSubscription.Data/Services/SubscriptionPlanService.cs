@@ -24,6 +24,10 @@ public class SubscriptionPlanService(
 {
     private const int MaxIntervalCount = 365;
     private const decimal FullPercent = 100;
+    private const int MonthsPerYear = 12;
+    // Any leap year: 29 February is a valid common date.
+    private const int LeapYear = 2028;
+    private const int MaxMinTermDays = 364;
 
     protected override Task<IList<SubscriptionPlanEntity>> LoadEntities(IRepository repository, IList<string> ids, string responseGroup)
     {
@@ -71,6 +75,8 @@ public class SubscriptionPlanService(
             throw new SubscriptionOperationException("Each frequency can be listed only once.");
         }
 
+        ValidateRenewalDate(plan);
+
         if (plan.DiscountType == SubscriptionDiscountType.Percent && (plan.DiscountValue < 0 || plan.DiscountValue > FullPercent))
         {
             throw new SubscriptionOperationException("A percent discount must be between 0 and 100.");
@@ -89,6 +95,33 @@ public class SubscriptionPlanService(
             }
 
             plan.Intervals[0].IsDefault = true;
+        }
+    }
+
+    protected virtual void ValidateRenewalDate(SubscriptionPlan plan)
+    {
+        if (plan.RenewalMonth == null && plan.RenewalDay == null)
+        {
+            plan.MinTermDays = 0;
+            return;
+        }
+
+        if (plan.RenewalMonth is not (>= 1 and <= MonthsPerYear)
+            || plan.RenewalDay == null
+            || plan.RenewalDay < 1
+            || plan.RenewalDay > DateTime.DaysInMonth(LeapYear, plan.RenewalMonth.Value))
+        {
+            throw new SubscriptionOperationException("The common renewal date must be a real month and day.");
+        }
+
+        if (plan.Intervals.Any(x => x.Unit != SubscriptionIntervalUnit.Year))
+        {
+            throw new SubscriptionOperationException("A common renewal date works only with yearly frequencies.");
+        }
+
+        if (plan.MinTermDays is < 0 or > MaxMinTermDays)
+        {
+            throw new SubscriptionOperationException($"The shortest first term must be between 0 and {MaxMinTermDays} days.");
         }
     }
 }

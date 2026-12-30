@@ -28,6 +28,10 @@ public class SubscriptionPlanEntity : AuditableEntity, IDataEntity<SubscriptionP
 
     public decimal DiscountValue { get; set; }
 
+    public int? RenewalMonth { get; set; }
+    public int? RenewalDay { get; set; }
+    public int MinTermDays { get; set; }
+
     public virtual ObservableCollection<SubscriptionPlanIntervalEntity> Intervals { get; set; } = new NullCollection<SubscriptionPlanIntervalEntity>();
     public virtual ObservableCollection<SubscriptionPlanAssignmentEntity> Assignments { get; set; } = new NullCollection<SubscriptionPlanAssignmentEntity>();
 
@@ -48,6 +52,9 @@ public class SubscriptionPlanEntity : AuditableEntity, IDataEntity<SubscriptionP
         model.Priority = Priority;
         model.DiscountType = EnumUtility.SafeParse(DiscountType, SubscriptionDiscountType.None);
         model.DiscountValue = DiscountValue;
+        model.RenewalMonth = RenewalMonth;
+        model.RenewalDay = RenewalDay;
+        model.MinTermDays = MinTermDays;
 
         model.Intervals = Intervals.OrderBy(x => x.SortOrder).Select(x => x.ToModel(AbstractTypeFactory<SubscriptionPlanInterval>.TryCreateInstance())).ToList();
         model.ProductIds = Assignments.Where(x => x.ObjectType == SubscriptionPlanAssignmentEntity.ProductObjectType).Select(x => x.ObjectId).ToList();
@@ -75,6 +82,9 @@ public class SubscriptionPlanEntity : AuditableEntity, IDataEntity<SubscriptionP
         Priority = model.Priority;
         DiscountType = model.DiscountType.ToString();
         DiscountValue = model.DiscountValue;
+        RenewalMonth = model.RenewalMonth;
+        RenewalDay = model.RenewalDay;
+        MinTermDays = model.MinTermDays;
 
         if (model.Intervals != null)
         {
@@ -109,6 +119,9 @@ public class SubscriptionPlanEntity : AuditableEntity, IDataEntity<SubscriptionP
         target.Priority = Priority;
         target.DiscountType = DiscountType;
         target.DiscountValue = DiscountValue;
+        target.RenewalMonth = RenewalMonth;
+        target.RenewalDay = RenewalDay;
+        target.MinTermDays = MinTermDays;
 
         if (!Intervals.IsNullCollection())
         {

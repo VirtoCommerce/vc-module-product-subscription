@@ -102,7 +102,12 @@ public class RenewalCartBuilder(
 
         if (aggregate.Cart.Items.Count > 0)
         {
-            await AddShipmentAsync(aggregate, renewal, deliveryAddress);
+            result.RequiresShipping = RequiresShipping(aggregate.Cart);
+            if (result.RequiresShipping)
+            {
+                await AddShipmentAsync(aggregate, renewal, deliveryAddress);
+            }
+
             await AddPaymentAsync(aggregate, renewal, deliveryAddress);
         }
 
@@ -185,7 +190,7 @@ public class RenewalCartBuilder(
             result.Items.Add(copy);
         }
 
-        if (aggregate.Cart.Items.Count > 0 && aggregate.Cart.Shipments.Count == 0)
+        if (aggregate.Cart.Items.Count > 0 && result.RequiresShipping && aggregate.Cart.Shipments.Count == 0)
         {
             result.Problems.Add("No shipping method is available for the delivery address.");
         }
@@ -285,6 +290,15 @@ public class RenewalCartBuilder(
                 && ((!string.IsNullOrEmpty(lineItem?.Id) && x.ObjectId == lineItem.Id) || x.ObjectId == productId))
             .Select(x => x.ErrorMessage)
             .ToList();
+    }
+
+    /// <summary>
+    /// Whether anything in the cart has to be delivered. The checkout asks for no delivery when every item is digital, so
+    /// neither does the renewal.
+    /// </summary>
+    protected virtual bool RequiresShipping(ShoppingCart cart)
+    {
+        return !cart.Items.All(x => x.ProductType.EqualsIgnoreCase(Core.ModuleConstants.DigitalProductType));
     }
 
     protected virtual async Task AddShipmentAsync(CartAggregate aggregate, Renewal renewal, CartAddress deliveryAddress)

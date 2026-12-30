@@ -65,14 +65,14 @@ public static class SubscriptionSkipRules
         {
             // An order placed in the second half of the interval before the shown delivery is that delivery's order
             // (scheduled, or "Order now" from another tab); the previous delivery's order is placed around its start.
-            var interval = SubscriptionSchedule.AddInterval(shown, subscription.IntervalUnit, subscription.IntervalCount) - shown;
+            var interval = SubscriptionSchedule.Next(subscription, shown) - shown;
             if (subscription.LastOrderDate != null && ToUtc(subscription.LastOrderDate.Value) > shown - (interval * OwnOrderWindowShare))
             {
                 return SubscriptionErrorReasons.DeliveryAlreadyOrdered;
             }
 
             // Moved on by exactly one interval with no order: the shown delivery was skipped.
-            var afterSkip = SubscriptionSchedule.AddInterval(shown, subscription.IntervalUnit, subscription.IntervalCount, subscription.EffectiveAnchorDay);
+            var afterSkip = SubscriptionSchedule.Next(subscription, shown);
             if (subscription.SkipCount > 0 && IsSameDate(afterSkip, current))
             {
                 return SubscriptionErrorReasons.DeliveryAlreadySkipped;

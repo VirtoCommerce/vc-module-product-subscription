@@ -213,7 +213,10 @@ public class SubscriptionManager(
             : SubscriptionStatus.PendingActivation;
         subscription.StartDate = defaults.Now;
         subscription.AnchorDay = defaults.PlacedDate.Day;
-        subscription.NextOrderDate = SubscriptionSchedule.AddInterval(defaults.PlacedDate, subscription.IntervalUnit, subscription.IntervalCount, subscription.AnchorDay);
+        subscription.RenewalMonth = plan.RenewalMonth;
+        subscription.RenewalDay = plan.RenewalDay;
+        subscription.MinTermDays = plan.MinTermDays;
+        subscription.NextOrderDate = SubscriptionSchedule.Next(subscription, defaults.PlacedDate);
         subscription.Currency = order.Currency;
         subscription.LanguageCode = order.LanguageCode;
         subscription.ShippingAddress = (Address)defaults.ShippingAddress?.Clone();
@@ -375,7 +378,7 @@ public class SubscriptionManager(
             await DetachFromOpenRenewalAsync(subscription, "Skipped by customer");
 
             var skippedDate = subscription.NextOrderDate;
-            subscription.NextOrderDate = SubscriptionSchedule.AddInterval(subscription.NextOrderDate, subscription.IntervalUnit, subscription.IntervalCount, subscription.EffectiveAnchorDay);
+            subscription.NextOrderDate = SubscriptionSchedule.Next(subscription, subscription.NextOrderDate);
             subscription.SkipCount++;
             subscription.SkippedOrderDate = skippedDate;
             await subscriptionService.SaveChangesAsync([subscription]);
@@ -497,7 +500,7 @@ public class SubscriptionManager(
                     var anchor = subscription.IsSkipPending
                         ? subscription.SkippedOrderDate!.Value
                         : subscription.LastOrderDate ?? subscription.StartDate;
-                    var next = SubscriptionSchedule.AddInterval(anchor, unit, count, subscription.EffectiveAnchorDay);
+                    var next = SubscriptionSchedule.Next(subscription, anchor, unit, count);
                     var earliest = await GetEarliestNextOrderDateAsync(subscription);
                     subscription.NextOrderDate = next < earliest ? earliest : next;
                     subscription.IntervalUnit = unit;
@@ -524,9 +527,11 @@ public class SubscriptionManager(
             if (change.NextOrderDate != null)
             {
                 var date = change.NextOrderDate.Value.ToUniversalTime();
-                if (date.Date < DateTime.UtcNow.Date.AddDays(1) || date > DateTime.UtcNow.AddYears(1))
+                // A year, or two for a yearly subscription: one paid in December for the next year renews over a year later.
+                var maxYears = subscription.IntervalUnit == SubscriptionIntervalUnit.Year ? 2 : 1;
+                if (date.Date < DateTime.UtcNow.Date.AddDays(1) || date > DateTime.UtcNow.AddYears(maxYears))
                 {
-                    throw new SubscriptionOperationException("The next delivery date must be between tomorrow and one year from now.");
+                    throw new SubscriptionOperationException($"The next delivery date must be between tomorrow and {(maxYears == 1 ? "one year" : "two years")} from now.");
                 }
 
                 subscription.NextOrderDate = date;

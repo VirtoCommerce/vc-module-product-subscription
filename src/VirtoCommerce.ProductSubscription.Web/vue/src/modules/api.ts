@@ -184,6 +184,9 @@ export function useFormat() {
   const date = (value?: Date | string | null) => format(value, { dateStyle: "medium" });
   const dateTime = (value?: Date | string | null) => format(value, { dateStyle: "medium", timeStyle: "short" });
 
+  /** The name of a month, 1 to 12. */
+  const month = (value: number) => new Intl.DateTimeFormat(locale.value, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2028, value - 1, 1)));
+
   const address = (a?: Address) => {
     if (!a) return "";
     const name = [a.firstName, a.lastName].filter(Boolean).join(" ");
@@ -191,7 +194,7 @@ export function useFormat() {
     return [name, a.line1, a.line2, a.city, region, a.countryCode].filter(Boolean).join(", ");
   };
 
-  return { t, status, interval, intervalKey, money, discount, date, dateTime, address };
+  return { t, status, interval, intervalKey, money, discount, date, dateTime, month, address };
 }
 
 /**

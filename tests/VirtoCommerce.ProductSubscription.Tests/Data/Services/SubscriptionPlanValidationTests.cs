@@ -66,6 +66,63 @@ public class SubscriptionPlanValidationTests
         plan.Intervals.Select(x => x.IsDefault).Should().Equal(true, false);
     }
 
+    [Theory]
+    [InlineData(1, 1, 90, true)]
+    [InlineData(2, 29, 0, true)]
+    [InlineData(null, null, 0, true)]
+    [InlineData(13, 1, 0, false)]
+    [InlineData(4, 31, 0, false)]
+    [InlineData(1, null, 0, false)]
+    [InlineData(null, 1, 0, false)]
+    [InlineData(1, 1, 365, false)]
+    [InlineData(1, 1, -1, false)]
+    public void CommonRenewalDate_MustBeARealDate(int? month, int? day, int minTermDays, bool isValid)
+    {
+        var plan = YearlyPlan(month, day, minTermDays);
+
+        var validate = () => _service.Check(plan);
+
+        if (isValid)
+        {
+            validate.Should().NotThrow();
+        }
+        else
+        {
+            validate.Should().Throw<SubscriptionOperationException>();
+        }
+    }
+
+    [Fact]
+    public void CommonRenewalDate_WithAMonthlyFrequency_IsRejected()
+    {
+        var plan = YearlyPlan(1, 1, 0);
+        plan.Intervals.Add(new SubscriptionPlanInterval { Unit = SubscriptionIntervalUnit.Month, Count = 1 });
+
+        var validate = () => _service.Check(plan);
+
+        validate.Should().Throw<SubscriptionOperationException>().WithMessage("A common renewal date works only with yearly frequencies.");
+    }
+
+    [Fact]
+    public void ShortestFirstTerm_WithoutACommonDate_IsCleared()
+    {
+        var plan = YearlyPlan(null, null, 90);
+
+        _service.Check(plan);
+
+        plan.MinTermDays.Should().Be(0);
+    }
+
+    private static SubscriptionPlan YearlyPlan(int? month, int? day, int minTermDays)
+    {
+        var plan = ValidPlan();
+        plan.Intervals = [new SubscriptionPlanInterval { Unit = SubscriptionIntervalUnit.Year, Count = 1 }];
+        plan.RenewalMonth = month;
+        plan.RenewalDay = day;
+        plan.MinTermDays = minTermDays;
+        return plan;
+    }
+
     private static SubscriptionPlan ValidPlan() => new()
     {
         Name = "Monthly",

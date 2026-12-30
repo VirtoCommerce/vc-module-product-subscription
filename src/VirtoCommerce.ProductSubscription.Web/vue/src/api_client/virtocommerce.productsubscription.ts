@@ -1661,6 +1661,9 @@ export interface Subscription {
     startDate?: Date;
     nextOrderDate?: Date;
     anchorDay?: number | undefined;
+    renewalMonth?: number | undefined;
+    renewalDay?: number | undefined;
+    minTermDays?: number;
     readonly effectiveAnchorDay?: number;
     pausedUntil?: Date | undefined;
     skipCount?: number;
@@ -1755,6 +1758,9 @@ export interface SubscriptionPlan {
     priority?: number;
     discountType?: SubscriptionDiscountType;
     discountValue?: number;
+    renewalMonth?: number | undefined;
+    renewalDay?: number | undefined;
+    minTermDays?: number;
     intervals?: SubscriptionPlanInterval[] | undefined;
     productIds?: string[] | undefined;
     categoryIds?: string[] | undefined;

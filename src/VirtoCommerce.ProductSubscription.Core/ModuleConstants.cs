@@ -21,6 +21,12 @@ public static class ModuleConstants
     /// </summary>
     public const int SearchPageSize = 100;
 
+    /// <summary>
+    /// The catalog's product type for goods with nothing to deliver. A renewal with only such items needs no shipping
+    /// method, and its payment is captured at once.
+    /// </summary>
+    public const string DigitalProductType = "Digital";
+
     private const int MinutesPerDay = 24 * 60;
     // Most card networks keep an authorization for 7 days.
     private const int DefaultAuthorizationLifetimeDays = 7;

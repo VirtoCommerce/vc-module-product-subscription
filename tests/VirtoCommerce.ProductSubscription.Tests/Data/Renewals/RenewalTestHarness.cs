@@ -148,7 +148,7 @@ public class RenewalTestHarness
             renewalSearchService.Object,
             CartBuilder.Object,
             customerOrderService.Object,
-            Mock.Of<IPaymentFlowService>(),
+            PaymentFlow.Object,
             paymentMethodsSearchService.Object,
             storedPaymentMethodService.Object,
             storeService.Object,
@@ -193,6 +193,12 @@ public class RenewalTestHarness
     public StoredPaymentMethod Card { get; }
 
     public ScriptedStoredCardPaymentMethod PaymentMethod { get; } = new();
+
+    /// <summary>Captures the payment of an order, as the Orders module does.</summary>
+    public Mock<IPaymentFlowService> PaymentFlow { get; } = new();
+
+    /// <summary>The catalog product type of each line of a renewal order; none means an order without lines.</summary>
+    public IList<string> OrderLineTypes { get; set; } = [];
 
     public InProcessDistributedLock Lock { get; } = new();
 
@@ -436,6 +442,7 @@ public class RenewalTestHarness
             CustomerId = renewal.CustomerId,
             Currency = renewal.Currency,
             Total = cart.Total,
+            Items = OrderLineTypes.Select(x => new LineItem { Id = Guid.NewGuid().ToString("N"), ProductType = x }).ToList(),
             InPayments =
             [
                 new PaymentIn
