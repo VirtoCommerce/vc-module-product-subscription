@@ -105,10 +105,10 @@ import {
   initializePayment,
   Logger,
   SavedCardPicker,
-  useCardSavingRequirement,
   useSavedPaymentMethods,
 } from "@vc-frontend/core";
 import type { BankCardType, CustomerOrderType } from "@vc-frontend/core";
+import { getOrderCardSavingRequired } from "../api/graphql";
 import { MOCK_PAYMENT_CODE, MOCK_TEST_CARDS, THREE_DS_ON_RENEWAL_LAST4, THREE_DS_ON_SAVE_LAST4 } from "../constants";
 import ThreeDsModal from "./three-ds-modal.vue";
 
@@ -131,7 +131,6 @@ const order = toRef(props, "order");
 const { t } = useI18n();
 const route = useRoute();
 const { methodsFor, fetch: fetchSavedMethods } = useSavedPaymentMethods();
-const cardSaving = useCardSavingRequirement();
 
 const loading = ref(false);
 const initError = ref<string>();
@@ -144,10 +143,9 @@ const cardFormKey = ref(0);
 const saveCard = ref(true);
 const showThreeDs = ref(false);
 
-// Only for an order placed from the cart whose subscription terms were accepted: the requirement is matched by the
-// order's shoppingCartId.
-const subscriptionCheckout = cardSaving.read({ order: order.value });
-const requiresSavedCard = computed(() => !!subscriptionCheckout);
+// The server's rule: paying an order with a subscription saves the card whatever this form sends, with the consent the
+// server takes from the subscription.
+const requiresSavedCard = ref(false);
 
 const savedMethods = computed(() => methodsFor(MOCK_PAYMENT_CODE));
 const payment = computed(() => order.value.inPayments?.[0]);
@@ -195,7 +193,6 @@ function buildParameters(threeDsCompleted: boolean): { key: string; value: strin
     { key: "expYear", value: card.value.year },
     { key: "cardholderName", value: card.value.cardholderName },
     { key: "storeForFutureUse", value: String(saveCard.value || requiresSavedCard.value) },
-    { key: "consentId", value: subscriptionCheckout?.consentId ?? "" },
     { key: "threeDsCompleted", value: String(threeDsCompleted) },
   ];
 }
@@ -207,8 +204,6 @@ async function authorize(threeDsCompleted: boolean): Promise<void> {
 
   loading.value = true;
   paymentError.value = undefined;
-  // Only a new card is sent with the consent (see buildParameters), so only its payment fulfils the requirement.
-  const usedRequirement = selected.value === NEW_CARD && !!subscriptionCheckout;
 
   try {
     const result = await authorizePayment({
@@ -218,9 +213,6 @@ async function authorize(threeDsCompleted: boolean): Promise<void> {
     });
 
     if (result.isSuccess) {
-      if (usedRequirement) {
-        cardSaving.clear();
-      }
       emit("success");
       return;
     }
@@ -271,6 +263,8 @@ onMounted(async () => {
       selected.value = preferred.id;
     }
   });
+
+  void getOrderCardSavingRequired(order.value.id).then((isRequired) => (requiresSavedCard.value = isRequired));
 
   if (!payment.value) {
     initError.value = t("product_subscriptions.errors.generic");
