@@ -1,0 +1,1 @@
+{% if lines.size > 1 %}Suas assinaturas foram canceladas{% else %}Sua assinatura foi cancelada{% endif %}

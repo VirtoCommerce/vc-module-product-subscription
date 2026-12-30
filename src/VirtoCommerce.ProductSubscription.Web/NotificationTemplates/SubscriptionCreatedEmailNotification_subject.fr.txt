@@ -1,0 +1,1 @@
+Votre abonnement chez {{ store_name }} est activé

@@ -1,0 +1,1 @@
+{% if lines.size == 1 %}Sua assinatura de {{ lines[0].product_name }} está pausada{% else %}Suas assinaturas estão pausadas{% endif %}

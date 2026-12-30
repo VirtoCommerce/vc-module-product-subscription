@@ -1,0 +1,1 @@
+A sua entrega de {{ delivery_date_text }} foi saltada
